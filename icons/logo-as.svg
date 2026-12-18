@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="153 159 763 300">
+  <defs>
+    <linearGradient id="gA" x1="153" y1="0" x2="519" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#26012F"/>
+      <stop offset="0.55" stop-color="#62037A"/>
+      <stop offset="1" stop-color="#7A0A92"/>
+    </linearGradient>
+    <linearGradient id="gS" x1="556" y1="0" x2="916" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7A0590"/>
+      <stop offset="0.5" stop-color="#650779"/>
+      <stop offset="1" stop-color="#1A0226"/>
+    </linearGradient>
+    <linearGradient id="sombra" x1="0" y1="159" x2="0" y2="459" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#000" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.35"/>
+    </linearGradient>
+    <path id="A" fill-rule="evenodd" d="M169 159 H503 L519 175 V443 L503 459 H449 L433 443 V395 L419 381 H259 L245 395 V443 L229 459 H169 L153 443 V175 Z M259 233 H420 L434 270.5 L420 308 H259 L244 270.5 Z"/>
+    <path id="S" d="M571 159 H900 L916 175 V211 L896 231 H656 V273 H896 L916 293 V439 L896 459 H576 L556 439 V394 L570 380 H800 L826 362.5 L800 345 H576 L556 325 V174 Z"/>
+  </defs>
+  <use href="#A" fill="url(#gA)"/>
+  <use href="#A" fill="url(#sombra)"/>
+  <use href="#S" fill="url(#gS)"/>
+  <use href="#S" fill="url(#sombra)"/>
+</svg>
