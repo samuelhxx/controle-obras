@@ -503,6 +503,10 @@
   .mat-total-box { background:rgba(115,1,140,0.06); border-radius:10px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
   .mat-total-label { font-size:12px; font-weight:700; color:var(--purple); text-transform:uppercase; letter-spacing:1px; }
   .mat-total-valor { font-size:20px; font-weight:800; color:var(--purple); letter-spacing:-0.4px; }
+  .mat-item.cliente { border-style:dashed; }
+  .mat-item.cliente .mat-item-valor { color:var(--ink-3); text-decoration:line-through; text-decoration-thickness:1px; }
+  .mat-badge-cliente { display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; color:var(--amber); background:rgba(217,119,6,0.1); border-radius:6px; padding:2px 7px; margin-top:5px; }
+  .mat-total-cliente { font-size:12px; color:var(--ink-3); margin:-8px 0 16px; padding:0 4px; }
   [data-theme="dark"] .mat-item { border-color:rgba(255,255,255,0.08); }
   [data-theme="dark"] .mat-total-box { background:rgba(115,1,140,0.12); }
 
@@ -827,14 +831,16 @@
       const saldo = Math.max(0, Number(e.valor||0) - ads);
       return s + ads + (e.pago ? saldo : 0) + (e.bonusPago ? Number(e.bonus||0) : 0);
     }, 0);
-    const totalMateriais = (obra.materiais || []).reduce((s,m) => s + Number(m.quantidade||0) * Number(m.valorUnit||0), 0);
+    // Materiais faturados direto ao cliente não entram no custo da AS
+    const totalMateriais = (obra.materiais || []).filter(m => m.faturadoPor !== 'cliente').reduce((s,m) => s + Number(m.quantidade||0) * Number(m.valorUnit||0), 0);
+    const totalMateriaisCliente = (obra.materiais || []).filter(m => m.faturadoPor === 'cliente').reduce((s,m) => s + Number(m.quantidade||0) * Number(m.valorUnit||0), 0);
     const custoTotal = totalDiarias + totalAvulsos + totalEmp + totalMateriais;
     const imposto = Number(obra.contrato || 0) * (Number(obra.impostoPct || 0) / 100);
     const lucro = Number(obra.contrato || 0) - custoTotal - imposto;
     const margem = obra.contrato > 0 ? (lucro / obra.contrato) * 100 : 0;
     const totalRecebido = (obra.recebimentos || []).filter(r => r.previsto !== true).reduce((s,r) => s + Number(r.valor || 0), 0);
     const saldoReceber = Number(obra.contrato || 0) - totalRecebido;
-    return { totalDiarias, totalAvulsos, totalEmp, totalMateriais, custoTotal, imposto, lucro, margem, totalRecebido, saldoReceber };
+    return { totalDiarias, totalAvulsos, totalEmp, totalMateriais, totalMateriaisCliente, custoTotal, imposto, lucro, margem, totalRecebido, saldoReceber };
   }
 
   function render() {
@@ -1067,6 +1073,7 @@
     html += '<div class="linha"><div class="linha-label">Gastos Avulsos</div><div class="linha-valor">' + brl(c.totalAvulsos) + '</div></div>';
     html += '<div class="linha"><div class="linha-label">Empreitadas</div><div class="linha-valor">' + brl(c.totalEmp) + '</div></div>';
     html += '<div class="linha"><div class="linha-label">Materiais</div><div class="linha-valor">' + brl(c.totalMateriais) + '</div></div>';
+    if (c.totalMateriaisCliente > 0) html += '<div class="linha" style="opacity:0.6;"><div class="linha-label">Materiais faturados pelo cliente (fora do custo)</div><div class="linha-valor">' + brl(c.totalMateriaisCliente) + '</div></div>';
     html += '<div class="divider"><div class="linha bold"><div class="linha-label">Custo Total Operacional</div><div class="linha-valor">' + brl(c.custoTotal) + '</div></div></div>';
     html += '</div>';
 
@@ -2107,9 +2114,9 @@
     }
 
     if ((obra.materiais || []).length > 0) {
-      ctx += '\nMATERIAIS (' + obra.materiais.length + '): total ' + brl(c.totalMateriais) + '\n';
+      ctx += '\nMATERIAIS (' + obra.materiais.length + '): total no custo da AS ' + brl(c.totalMateriais) + (c.totalMateriaisCliente > 0 ? ' | faturados pelo cliente ' + brl(c.totalMateriaisCliente) : '') + '\n';
       obra.materiais.forEach(function(m) {
-        ctx += '- ' + m.nome + ': ' + m.quantidade + ' ' + m.unidade + ' x ' + brl(m.valorUnit) + ' = ' + brl(m.quantidade * m.valorUnit) + '\n';
+        ctx += '- ' + m.nome + ': ' + m.quantidade + ' ' + m.unidade + ' x ' + brl(m.valorUnit) + ' = ' + brl(m.quantidade * m.valorUnit) + (m.faturadoPor === 'cliente' ? ' (faturado direto ao cliente — fora do custo da AS)' : '') + '\n';
       });
     }
 
@@ -3692,6 +3699,7 @@
     const vData = editando ? (editando.data || '') : '';
     const vForn = editando ? escapeHtml(editando.fornecedor || '') : '';
     const vDesc = editando ? escapeHtml(editando.descricao || '') : '';
+    const vFat  = (editando && editando.faturadoPor === 'cliente') ? 'cliente' : 'as';
     const unitIsCustom = UNIDADES.indexOf(vUnit) === -1;
 
     html += '<label class="field-label">Nome do material *</label>';
@@ -3710,6 +3718,12 @@
     html += '</div></div></div>';
     html += '<label class="field-label" style="margin-top:14px;">Valor unitário (R$) *</label>';
     html += '<input type="number" id="mat-valor" min="0" step="any" placeholder="32,00" value="' + vVal + '">';
+    html += '<label class="field-label" style="margin-top:14px;">Faturado por</label>';
+    html += '<input type="hidden" id="mat-faturado" value="' + vFat + '">';
+    html += '<div class="btn-row" id="mat-faturado-btns">';
+    html += '<button type="button" class="btn-toggle' + (vFat === 'as' ? ' active' : '') + '" data-v="as" onclick="setMatFaturado(\'as\')">AS (nosso custo)</button>';
+    html += '<button type="button" class="btn-toggle' + (vFat === 'cliente' ? ' active' : '') + '" data-v="cliente" onclick="setMatFaturado(\'cliente\')">Cliente (fora do custo)</button>';
+    html += '</div>';
     html += '<label class="field-label" style="margin-top:14px;">Data da compra</label>';
     html += '<input type="date" id="mat-data" value="' + vData + '">';
     html += '<label class="field-label" style="margin-top:14px;">Fornecedor</label>';
@@ -3730,10 +3744,12 @@
     html += '<div class="card-title">MATERIAIS' + (mats.length > 0 ? ' (' + mats.length + ')' : '') + '</div>';
 
     if (mats.length > 0) {
-      html += '<div class="mat-total-box"><span class="mat-total-label">Total em materiais</span><span class="mat-total-valor">' + brl(c.totalMateriais) + '</span></div>';
+      html += '<div class="mat-total-box"><span class="mat-total-label">Total em materiais (AS)</span><span class="mat-total-valor">' + brl(c.totalMateriais) + '</span></div>';
+      if (c.totalMateriaisCliente > 0) html += '<div class="mat-total-cliente">+ ' + brl(c.totalMateriaisCliente) + ' faturados direto ao cliente (não entram no custo)</div>';
       mats.slice().sort(function(a,b) { return (b.criadoEm || '').localeCompare(a.criadoEm || ''); }).forEach(function(m) {
         const totalItem = Number(m.quantidade||0) * Number(m.valorUnit||0);
-        html += '<div class="mat-item" id="mat-item-' + m.id + '">';
+        const doCliente = m.faturadoPor === 'cliente';
+        html += '<div class="mat-item' + (doCliente ? ' cliente' : '') + '" id="mat-item-' + m.id + '">';
         html += '<div class="mat-item-header">';
         html += '<div><div class="mat-item-nome">' + escapeHtml(m.nome) + '</div>';
         html += '<div class="mat-item-sub">' + m.quantidade + ' ' + m.unidade + ' × ' + brl(m.valorUnit) + '/un';
@@ -3741,11 +3757,13 @@
         if (m.data) html += ' · ' + dateBR(m.data);
         html += '</div>';
         if (m.descricao) html += '<div class="mat-item-sub" style="font-style:italic;">' + escapeHtml(m.descricao) + '</div>';
+        if (doCliente) html += '<div class="mat-badge-cliente">Faturado pelo cliente</div>';
         html += '</div>';
         html += '<div class="mat-item-valor">' + brl(totalItem) + '</div>';
         html += '</div>';
         html += '<div class="mat-item-actions">';
         html += '<button class="btn-mini" onclick="editarMaterial(\'' + m.id + '\')">Editar</button>';
+        html += '<button class="btn-mini" onclick="alternarFaturamentoMaterial(\'' + m.id + '\')">' + (doCliente ? 'Passar p/ AS' : 'Faturado pelo cliente') + '</button>';
         html += '<button class="btn-remove" onclick="removerMaterial(\'' + m.id + '\')">×</button>';
         html += '</div>';
         html += '</div>';
@@ -3783,6 +3801,30 @@
     return sel.value;
   }
 
+  function setMatFaturado(v) {
+    const inp = document.getElementById('mat-faturado');
+    if (inp) inp.value = v;
+    document.querySelectorAll('#mat-faturado-btns .btn-toggle').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-v') === v);
+    });
+  }
+
+  function _getMatFaturado() {
+    const inp = document.getElementById('mat-faturado');
+    return (inp && inp.value === 'cliente') ? 'cliente' : 'as';
+  }
+
+  function alternarFaturamentoMaterial(id) {
+    const obra = getObra(obraAtualId);
+    if (!obra) return;
+    const m = (obra.materiais || []).find(function(x) { return x.id === id; });
+    if (!m) return;
+    m.faturadoPor = m.faturadoPor === 'cliente' ? 'as' : 'cliente';
+    salvar();
+    render();
+    toast(m.faturadoPor === 'cliente' ? '"' + m.nome + '" faturado pelo cliente — fora do custo' : '"' + m.nome + '" faturado pela AS');
+  }
+
   function lancarMaterial() {
     const obra = getObra(obraAtualId);
     if (!obra) return;
@@ -3802,6 +3844,7 @@
       data: document.getElementById('mat-data').value || '',
       fornecedor: (document.getElementById('mat-fornecedor').value || '').trim(),
       descricao: (document.getElementById('mat-descricao').value || '').trim(),
+      faturadoPor: _getMatFaturado(),
       criadoEm: new Date().toISOString()
     });
     salvar();
@@ -3839,6 +3882,7 @@
     m.data      = document.getElementById('mat-data').value || '';
     m.fornecedor = (document.getElementById('mat-fornecedor').value || '').trim();
     m.descricao = (document.getElementById('mat-descricao').value || '').trim();
+    m.faturadoPor = _getMatFaturado();
     salvar();
     materialEditandoId = null;
     render();
@@ -3901,13 +3945,16 @@
 
     doc.setFont('helvetica', 'normal'); doc.setTextColor(0, 0, 0); doc.setFontSize(9);
     let totalGeral = 0;
+    let totalCliente = 0;
     (obra.materiais || []).forEach(function(m) {
+      var doCliente = m.faturadoPor === 'cliente';
       var nomeLines = doc.splitTextToSize(m.nome, 100);
-      var fornLines = m.fornecedor ? doc.splitTextToSize(m.fornecedor, 100) : [];
+      var subTxt = [m.fornecedor, doCliente ? 'FATURADO PELO CLIENTE (fora do custo)' : ''].filter(Boolean).join(' · ');
+      var fornLines = subTxt ? doc.splitTextToSize(subTxt, 100) : [];
       var rowH = nomeLines.length * 5 + (fornLines.length > 0 ? fornLines.length * 4.5 + 1 : 0) + 3;
       if (y + rowH > 270) { doc.addPage(); y = 20; }
       const total = Number(m.quantidade||0) * Number(m.valorUnit||0);
-      totalGeral += total;
+      if (doCliente) totalCliente += total; else totalGeral += total;
       doc.text(nomeLines, ML + 2, y);
       doc.text(String(m.quantidade), 120, y);
       doc.text(m.unidade, 138, y);
@@ -3928,8 +3975,14 @@
     doc.setFillColor(115, 1, 140);
     doc.rect(ML, y, MR - ML, 9, 'F');
     doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
-    doc.text('TOTAL', ML + 2, y + 6.5);
+    doc.text(totalCliente > 0 ? 'TOTAL AS' : 'TOTAL', ML + 2, y + 6.5);
     doc.text('R$ ' + totalGeral.toLocaleString('pt-BR', {minimumFractionDigits:2}), MR - 2, y + 6.5, { align: 'right' });
+    if (totalCliente > 0) {
+      y += 14;
+      doc.setTextColor(100, 100, 100); doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      doc.text('Faturado direto ao cliente (fora do custo)', ML + 2, y);
+      doc.text('R$ ' + totalCliente.toLocaleString('pt-BR', {minimumFractionDigits:2}), MR - 2, y, { align: 'right' });
+    }
 
     const slug = (obra.nome || 'obra').toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g,'-');
     doc.save('lista-compras-' + slug + '.pdf');
@@ -6717,7 +6770,7 @@
     secTitle('3. SAÚDE OPERACIONAL');
     var nDiarias = (obra.diarias || []).length;
     var nEmps = (obra.empreitadas || []).length;
-    var nMats = (obra.materiais || []).length;
+    var nMats = (obra.materiais || []).filter(function(m) { return m.faturadoPor !== 'cliente'; }).length;
     var nAvulsos = (obra.gastosAvulsos || []).length;
     row('Diárias lançadas (' + nDiarias + ')', brl(c.totalDiarias));
     row('Empreitadas (' + nEmps + ')', brl(c.totalEmp));
