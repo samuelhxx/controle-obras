@@ -658,6 +658,7 @@
   .lanc-item-sub { font-size:12px; color:var(--ink-3); margin-bottom:6px; }
   .lanc-item-fields { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .lanc-item-fields input, .lanc-item-fields select { font-size:12px; padding:5px 8px; border-radius:7px; border:1px solid rgba(0,0,0,0.12); background:var(--bg); color:var(--ink); font-family:inherit; width:auto; }
+  .lanc-item-fields select.sel-subetapa { flex:1 1 100%; width:100%; min-width:0; max-width:100%; text-overflow:ellipsis; }
   .lanc-incerto { background:rgba(217,119,6,0.07); border:1.5px solid rgba(217,119,6,0.2); border-radius:10px; padding:8px 12px; margin-bottom:6px; font-size:12px; color:var(--amber); }
   .sidebar-item-destaque { font-weight:700 !important; color:var(--purple) !important; }
   .sidebar-item-destaque.active { background:rgba(115,1,140,0.10) !important; }
@@ -686,6 +687,32 @@
   .crono-geral-fill { height:14px; border-radius:100px; background:var(--purple); transition:width 0.4s ease; }
   [data-theme="dark"] .crono-etapa-card { border-bottom-color:rgba(255,255,255,0.05); }
   [data-theme="dark"] .crono-bar-track { background:rgba(255,255,255,0.08); }
+
+  /* ── Cronograma em 2 níveis: etapas principais + sub-etapas ── */
+  .crono-principal { border:1.5px solid rgba(115,1,140,0.14); border-radius:14px; margin-bottom:12px; overflow:hidden; background:var(--surface); }
+  .crono-principal-head { display:block; width:100%; text-align:left; background:rgba(115,1,140,0.045); padding:14px 14px 12px; cursor:pointer; color:var(--ink); -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  .crono-principal-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:4px; }
+  .crono-principal-nome { font-size:15px; font-weight:800; color:var(--ink); line-height:1.3; }
+  .crono-principal-pct { font-size:20px; font-weight:800; color:var(--purple); white-space:nowrap; line-height:1.1; }
+  .crono-principal-datas { font-size:12px; color:var(--ink-3); margin-bottom:8px; display:flex; align-items:center; gap:4px 12px; flex-wrap:wrap; }
+  .crono-principal-chevron { display:inline-block; margin-left:auto; color:var(--purple); font-size:11px; transition:transform 0.2s ease; }
+  .crono-principal.aberta .crono-principal-chevron { transform:rotate(180deg); }
+  .crono-principal-body { display:none; padding:2px 14px 10px; }
+  .crono-principal.aberta .crono-principal-body { display:block; }
+  .crono-principal-acoes { display:flex; gap:6px; flex-wrap:wrap; padding:12px 0 4px; }
+  .crono-principal-acoes .btn-mini { flex:1 1 auto; }
+  .crono-principal-acoes .btn-relatorio-etapa { flex:1 1 100%; border-color:rgba(115,1,140,0.35); color:var(--purple); font-weight:700; }
+  .crono-principal-vazia { font-size:13px; color:var(--ink-3); padding:12px 0; text-align:center; }
+  .crono-sem-principal { border-style:dashed; }
+  .crono-aviso { background:rgba(115,1,140,0.06); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--ink-2); margin-bottom:12px; line-height:1.5; }
+  .crono-rev-principal { border:1.5px solid rgba(115,1,140,0.18); border-radius:12px; padding:10px; margin-bottom:10px; }
+  .crono-rev-principal.desmarcado { opacity:0.45; }
+  [data-theme="dark"] .crono-principal { border-color:rgba(255,255,255,0.10); }
+  [data-theme="dark"] .crono-principal-head { background:rgba(255,255,255,0.04); }
+  @media (max-width: 767px) {
+    .crono-layout { display:flex; flex-direction:column; }
+    .crono-layout > .crono-col-lista { order:-1; }
+  }
 </style>
 </head>
 <body>
@@ -756,6 +783,8 @@
   let cronoIAModo          = 'montar';   // 'montar'|'andamento'
   let cronoIARevisao       = null;
   let cronoIATexto         = '';
+  let cronoPrincipaisAbertos  = {};   // etapas principais abertas na tela (começam todas fechadas)
+  let cronoNovaSubPrincipalId = '';   // etapa principal pré-escolhida ao criar sub-etapa
 
   function carregar() {
     try {
@@ -770,7 +799,7 @@
 
   // Migra obras antigas para o novo formato sem perder dados
   function migrarObras(obras) {
-    return obras.map(o => {
+    const lista = obras.map(o => {
       // Campos novos com defaults seguros
       if (!o.status) o.status = 'andamento';
       if (!o.dataInicio) o.dataInicio = '';
@@ -807,7 +836,125 @@
       }
       return o;
     });
+    _migrarCronogramaEmEtapasPrincipais(lista);
+    return lista;
   }
+
+  // ── Cronograma em 2 níveis: etapas principais + sub-etapas ──
+  // O formato novo só ACRESCENTA campos (o antigo continua válido):
+  //   obra.cronograma.principais = [{ id, nome, dataInicio, dataFim, ordem }]
+  //   obra.cronograma.etapas[i].principalId  → as etapas passam a ser sub-etapas
+  // Obras sem "principais" continuam funcionando como lista simples.
+  // Obs.: tudo aqui é declarado como function porque roda no carregamento,
+  // antes das const/let declaradas mais abaixo no arquivo.
+
+  // Organização pedida para a obra "Reforma de 7 banheiros, 175 m2".
+  function _cronoReorganizacaoPedida() {
+    return {
+      nomeObra: 'Reforma de 7 banheiros, 175 m2',
+      principais: [
+        { nome: 'Etapa 1 – 2 banheiros',               dataInicio: '2026-11-30', dataFim: '2026-12-22' },
+        { nome: 'Etapa 2 – 1 vestiário e 1 banheiro',  dataInicio: '2026-12-23', dataFim: '2027-01-29' },
+        { nome: 'Etapa 3 – 1 vestiário e 2 banheiros', dataInicio: '2027-02-01', dataFim: '2027-02-26' }
+      ]
+    };
+  }
+
+  // Texto sem acento, sem pontuação e minúsculo ("175 m²" → "175m2"), para comparar nomes.
+  function _normTexto(s) {
+    return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+
+  function _cronoBackupKey(obraId) { return 'asConstruction_backup_cronograma_' + obraId; }
+
+  // Etapa principal em cujo período a data cai. Se nenhuma contém a data, a mais próxima
+  // (empate fica com a seguinte). Etapas principais sem datas são ignoradas.
+  function _principalPorData(principais, data) {
+    if (!data || !principais || !principais.length) return null;
+    var comDatas = principais.filter(function(p) { return p.dataInicio && p.dataFim; });
+    var dentro = comDatas.filter(function(p) { return data >= p.dataInicio && data <= p.dataFim; });
+    if (dentro.length) return dentro[0];
+    var melhor = null, melhorDist = Infinity;
+    comDatas.forEach(function(p) {
+      var dist = data < p.dataInicio ? _diasEntre(data, p.dataInicio) : _diasEntre(p.dataFim, data);
+      if (dist <= melhorDist) { melhor = p; melhorDist = dist; }
+    });
+    return melhor;
+  }
+
+  function _migrarCronogramaEmEtapasPrincipais(obras) {
+    var pedido = _cronoReorganizacaoPedida();
+    var alvoNorm = _normTexto(pedido.nomeObra);
+    function temEtapas(o) { return !!(o && o.cronograma && Array.isArray(o.cronograma.etapas) && o.cronograma.etapas.length); }
+    var alvos = obras.filter(function(o) { return o && _normTexto(o.nome) === alvoNorm; });
+    if (!alvos.length) {
+      // Nome escrito um pouco diferente: só aceita se houver exatamente uma candidata com etapas.
+      var parecidas = obras.filter(function(o) {
+        var n = _normTexto(o && o.nome);
+        return n.indexOf('7banheiros') !== -1 && n.indexOf('175') !== -1 && temEtapas(o);
+      });
+      if (parecidas.length === 1) alvos = parecidas;
+    }
+    alvos.forEach(function(o) {
+      if (o.cronogramaReorganizadoEm) return;   // já foi feito (ou o usuário restaurou o antigo)
+      if (!temEtapas(o)) return;
+      if (Array.isArray(o.cronograma.principais) && o.cronograma.principais.length) return;
+      _reorganizarCronogramaObra(o, pedido.principais);
+    });
+  }
+
+  function _reorganizarCronogramaObra(o, defs) {
+    var agora = new Date().toISOString();
+    var etapas = o.cronograma.etapas;
+    var principais = defs.map(function(d, i) {
+      return { id: 'principal_' + (i + 1), nome: d.nome, dataInicio: d.dataInicio, dataFim: d.dataFim, ordem: i + 1, criadaEm: agora };
+    });
+
+    // Cada etapa vai para a etapa principal em cujo período a data de início dela cai.
+    var destino = [], foraDoPeriodo = [];
+    etapas.forEach(function(e, idx) {
+      var p = _principalPorData(principais, e.dataInicioPrevisto || e.dataFimPrevisto || '');
+      if (!p) {
+        // Sem data nenhuma: fica junto da etapa vizinha (anterior; se não houver, a seguinte).
+        var k;
+        for (k = idx - 1; k >= 0 && !p; k--) p = _principalPorData(principais, etapas[k].dataInicioPrevisto || etapas[k].dataFimPrevisto || '');
+        for (k = idx + 1; k < etapas.length && !p; k++) p = _principalPorData(principais, etapas[k].dataInicioPrevisto || etapas[k].dataFimPrevisto || '');
+        if (!p) p = principais[0];
+      }
+      if (!(e.dataInicioPrevisto && e.dataInicioPrevisto >= p.dataInicio && e.dataInicioPrevisto <= p.dataFim)) {
+        foraDoPeriodo.push(e.nome + ' → ' + p.nome);
+      }
+      destino.push(p.id);
+    });
+
+    // 1) BACKUP antes de mexer: dentro da própria obra (vai junto para a nuvem) e no aparelho.
+    var backup = {
+      criadoEm: agora,
+      motivo: 'Cronograma como estava antes de ser organizado em etapas principais',
+      obraId: o.id,
+      obraNome: o.nome,
+      totalEtapas: etapas.length,
+      foraDoPeriodo: foraDoPeriodo,
+      cronograma: JSON.parse(JSON.stringify(o.cronograma))
+    };
+    o.cronogramaBackup = backup;
+    try { localStorage.setItem(_cronoBackupKey(o.id), JSON.stringify(backup)); } catch (e) {}
+
+    // 2) Reorganiza (nomes, datas, percentuais e status das etapas ficam como estavam).
+    etapas.forEach(function(e, idx) { e.principalId = destino[idx]; });
+    o.cronograma.principais = principais;
+    o.cronogramaReorganizadoEm = agora;
+    window.__cronoReorganizadoAgora = true;
+  }
+
+  // Mantém no aparelho uma cópia de cada backup de cronograma que está na nuvem.
+  function _guardarBackupsCronogramaNoAparelho() {
+    (estado.obras || []).forEach(function(o) {
+      if (!o.cronogramaBackup || !o.cronogramaBackup.cronograma) return;
+      try { localStorage.setItem(_cronoBackupKey(o.id), JSON.stringify(o.cronogramaBackup)); } catch (e) {}
+    });
+  }
+
 
   function salvar() {
     try {
@@ -1610,6 +1757,8 @@
 
   function abrirObra(id) {
     chatMensagens = [];
+    cronoPrincipaisAbertos = {};
+    cronoNovaSubPrincipalId = '';
     obraAtualId = id;
     telaAtual = 'obra';
     abaAtual = 'resumo';
@@ -1640,6 +1789,8 @@
     cronoIAModo          = 'montar';
     cronoIARevisao       = null;
     cronoIATexto         = '';
+    cronoPrincipaisAbertos  = {};
+    cronoNovaSubPrincipalId = '';
     relatorioPeriodoCustom = false;
     render();
     window.scrollTo(0, 0);
@@ -4606,8 +4757,9 @@
         if (d.percentual !== null && d.percentual !== undefined && d.percentual !== '') {
           html += '<span class="diario-badge">' + d.percentual + '%</span>';
         }
-        if (d.etapa) {
-          html += '<span class="diario-badge">' + escapeHtml(d.etapa) + '</span>';
+        if (d.etapa || d.etapaId) {
+          var etapaDoReg = d.etapaId ? ((obra.cronograma && obra.cronograma.etapas) || []).find(function(e) { return e.id === d.etapaId; }) : null;
+          html += '<span class="diario-badge">' + escapeHtml(etapaDoReg ? _nomeCompletoSub(obra, etapaDoReg) : d.etapa) + '</span>';
         }
         html += '<div style="margin-top:8px;display:flex;gap:6px;">';
         html += '<button class="btn-secondary" style="padding:4px 10px;font-size:12px;width:auto;margin-top:0;" onclick="editarRegistroDiario(\'' + d.id + '\')">Editar</button>';
@@ -4638,6 +4790,8 @@
     if (diarioEditandoId) {
       var idx = obra.diario.findIndex(function(d) { return d.id === diarioEditandoId; });
       if (idx !== -1) {
+        // Trocou o texto da etapa: desfaz a ligação com a sub-etapa do cronograma
+        if ((obra.diario[idx].etapa || '') !== etapa) { delete obra.diario[idx].etapaId; delete obra.diario[idx].principalId; }
         obra.diario[idx].data = data;
         obra.diario[idx].descricao = descricao;
         obra.diario[idx].percentual = percentual;
@@ -4949,9 +5103,16 @@
         html += '<div class="lanc-item-fields">';
         html += '<input type="text" value="' + escapeHtml(d.descricao) + '" placeholder="Descrição" oninput="setLancItemField(\'diario\',' + i + ',\'descricao\',this.value)" style="flex:1;">';
         var pctV = (d.percentual !== undefined && d.percentual !== null) ? d.percentual : '';
-        html += '<input type="number" value="' + pctV + '" min="0" max="100" placeholder="%" oninput="setLancItemField(\'diario\',' + i + ',\'percentual\',this.value===\'\'?null:Number(this.value))" style="width:50px;">';
-        html += '<input type="text" value="' + escapeHtml(d.etapa || '') + '" placeholder="Etapa" oninput="setLancItemField(\'diario\',' + i + ',\'etapa\',this.value)" style="width:90px;">';
-        html += '</div></div></div>';
+        var temCrono = ((obra.cronograma && obra.cronograma.etapas) || []).length > 0;
+        html += '<input type="number" value="' + pctV + '" min="0" max="100" placeholder="%" oninput="setLancItemField(\'diario\',' + i + ',\'percentual\',this.value===\'\'?null:Number(this.value));_atualizarLinhaCronoDiario(' + i + ')" style="width:50px;">';
+        if (temCrono) {
+          html += '<select class="sel-subetapa" onchange="setLancDiarioEtapa(' + i + ',this.value)">' + _opcoesSubEtapas(obra, d.etapaId || '', true) + '</select>';
+        } else {
+          html += '<input type="text" value="' + escapeHtml(d.etapa || '') + '" placeholder="Etapa" oninput="setLancItemField(\'diario\',' + i + ',\'etapa\',this.value)" style="width:90px;">';
+        }
+        html += '</div>';
+        if (temCrono) html += '<div class="lanc-item-sub" id="lanc-diario-crono-' + i + '" style="margin-top:6px;">' + _textoCronoDiario(obra, d) + '</div>';
+        html += '</div></div>';
       });
       html += '</div>';
     }
@@ -5038,12 +5199,78 @@
     if (di) conts.push(di + ' registro' + (di > 1 ? 's no diário' : ' no diário'));
     if (r) conts.push(r + ' recebimento' + (r > 1 ? 's' : ''));
     if (ad) conts.push(ad + ' adiantamento' + (ad > 1 ? 's' : ''));
+    var ec = rev.etapasCronoAtualizadas || 0;
+    if (ec) conts.push(ec + ' etapa' + (ec > 1 ? 's' : '') + ' do cronograma atualizada' + (ec > 1 ? 's' : ''));
     return '<div class="card" style="text-align:center;padding:32px 24px;">'
       + '<div style="font-size:18px;font-weight:700;color:var(--purple);margin-bottom:10px;">Lançado com sucesso!</div>'
       + (conts.length > 0 ? '<div style="font-size:14px;color:var(--ink-2);margin-bottom:20px;">' + conts.join(', ') + '</div>' : '')
       + '<button class="btn-primary" onclick="trocarAba(\'resumo\')" style="margin-bottom:8px;">Ver Resumo</button>'
       + '<button class="btn-secondary" onclick="novoLancamento()">Novo Lançamento</button>'
       + '</div>';
+  }
+
+  // ── Lançamento do dia × cronograma ──
+
+  // Acha a sub-etapa pelo nome. Se o nome existe em mais de uma etapa principal,
+  // fica com a que tem a data no período; depois a em andamento; depois a da etapa
+  // principal daquela data; por fim a de início mais próximo.
+  function _acharSubEtapaPorNome(obra, nome, data) {
+    var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
+    var alvo = _normTexto(nome);
+    if (!alvo || !etapas.length) return null;
+    var cands = etapas.filter(function(e) { return _normTexto(e.nome) === alvo; });
+    if (!cands.length) cands = etapas.filter(function(e) { var n = _normTexto(e.nome); return n.length >= 4 && (alvo.indexOf(n) !== -1 || n.indexOf(alvo) !== -1); });
+    if (!cands.length) return null;
+    if (cands.length === 1) return cands[0];
+    var d = data || hojeISO();
+    var dentro = cands.filter(function(e) { return e.dataInicioPrevisto && e.dataFimPrevisto && d >= e.dataInicioPrevisto && d <= e.dataFimPrevisto; });
+    if (dentro.length) return dentro[0];
+    var andando = cands.filter(function(e) { return e.status === 'em_andamento'; });
+    if (andando.length === 1) return andando[0];
+    var pDia = _principalPorData(_cronoPrincipais(obra), d);
+    if (pDia) {
+      var naEtapa = cands.filter(function(e) { return e.principalId === pDia.id; });
+      if (naEtapa.length) return naEtapa[0];
+    }
+    return cands.slice().sort(function(a, b) {
+      return Math.abs(_diasEntre(a.dataInicioPrevisto || d, d)) - Math.abs(_diasEntre(b.dataInicioPrevisto || d, d));
+    })[0];
+  }
+
+  function _resolverEtapaDoDiario(obra, d) {
+    var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
+    if (!d || !etapas.length) return null;
+    if (d.etapaId) {
+      var porId = etapas.find(function(e) { return e.id === d.etapaId; });
+      if (porId) return porId;
+    }
+    return d.etapa ? _acharSubEtapaPorNome(obra, d.etapa, d.data) : null;
+  }
+
+  function _textoCronoDiario(obra, d) {
+    var etapa = d.etapaId ? ((obra.cronograma && obra.cronograma.etapas) || []).find(function(e) { return e.id === d.etapaId; }) : null;
+    if (!etapa) return 'Não atualiza o cronograma.';
+    var nome = escapeHtml(_nomeCompletoSub(obra, etapa));
+    var temPct = d.percentual !== undefined && d.percentual !== null && d.percentual !== '' && !isNaN(Number(d.percentual));
+    if (!temPct) return 'Ligado a <strong>' + nome + '</strong> (sem % — o andamento da etapa não muda).';
+    return 'Vai atualizar <strong>' + nome + '</strong>: ' + (Number(etapa.percentual) || 0) + '% → ' + Math.min(100, Math.max(0, Number(d.percentual))) + '%';
+  }
+
+  function _atualizarLinhaCronoDiario(i) {
+    var obra = getObra(obraAtualId);
+    var el = document.getElementById('lanc-diario-crono-' + i);
+    if (!obra || !el || !lancamentoRevisao || !lancamentoRevisao.diario || !lancamentoRevisao.diario[i]) return;
+    el.innerHTML = _textoCronoDiario(obra, lancamentoRevisao.diario[i]);
+  }
+
+  function setLancDiarioEtapa(i, etapaId) {
+    var obra = getObra(obraAtualId);
+    if (!obra || !lancamentoRevisao || !lancamentoRevisao.diario || !lancamentoRevisao.diario[i]) return;
+    var d = lancamentoRevisao.diario[i];
+    var etapa = etapaId ? ((obra.cronograma && obra.cronograma.etapas) || []).find(function(e) { return e.id === etapaId; }) : null;
+    d.etapaId = etapa ? etapa.id : '';
+    if (etapa) d.etapa = etapa.nome;
+    _atualizarLinhaCronoDiario(i);
   }
 
   async function interpretarLancamento() {
@@ -5071,6 +5298,8 @@
       ? obra.empreitadas.map(function(e) { return e.id + ' | ' + e.nome; }).join('\n')
       : 'Nenhuma empreitada cadastrada.';
 
+    var cronoCtx = ((obra.cronograma && obra.cronograma.etapas) || []).length > 0 ? _listaEtapasParaIA(obra, false) : '';
+
     var system = 'Você é um assistente de lançamento para o app AS Construction.\n'
       + 'Interprete o relato do dia em linguagem natural e retorne APENAS JSON válido (sem markdown, sem comentários).\n\n'
       + 'REGRAS:\n'
@@ -5083,8 +5312,13 @@
       + '4. Execução ou serviço realizado → "diario".\n'
       + '5. Categorias de gasto AVULSO (somente despesas operacionais, NUNCA materiais de obra): combustivel|alimentacao|ferramenta|transporte|outros.\n'
       + '6. "meio período" ou "meio dia" → periodo:"meio". Padrão → "completo".\n'
-      + '7. Adiantamento a empreiteiro → "adiantamentos" com empreitadaId se mapeável.\n\n'
+      + '7. Adiantamento a empreiteiro → "adiantamentos" com empreitadaId se mapeável.\n'
+      + (cronoCtx
+        ? '8. DIÁRIO × CRONOGRAMA: se o serviço do dia corresponde a uma etapa do CRONOGRAMA abaixo, preencha "etapaId" com o id dela e "etapa" com o nome. Os nomes se repetem entre etapas principais (ex.: "Demolição" na Etapa 1 e na Etapa 2): use a etapa principal citada no relato; se não citar, a etapa cujo período inclui a data do lançamento; se ainda houver dúvida, incerto:true. "percentual" = andamento total daquela etapa dito no relato (ex.: "demolição em 60%"); se não foi dito, null.\n'
+        : '')
+      + '\n'
       + 'CONTEXTO DA OBRA:\n' + gerarContextoObra(obra, c) + '\n\n'
+      + (cronoCtx ? 'CRONOGRAMA DA OBRA (etapaId | etapa | período | % atual):\n' + cronoCtx + '\n\n' : '')
       + 'TRABALHADORES CADASTRADOS:\n' + trabCtx + '\n\n'
       + 'EMPREITADAS CADASTRADAS:\n' + empCtx + '\n\n'
       + 'VALOR MARMITA: R$ ' + (obra.valorMarmita || 30) + '\n'
@@ -5093,7 +5327,7 @@
       + '{"diarias":[{"trabId":"","trabNome":"","data":"YYYY-MM-DD","periodo":"completo","marmita":false,"diaria":0,"incerto":false}],'
       + '"avulsos":[{"categoria":"combustivel","descricao":"","valor":0,"data":"YYYY-MM-DD","incerto":false}],'
       + '"materiais":[{"nome":"","quantidade":0,"unidade":"","valorUnit":0,"data":"YYYY-MM-DD","incerto":false}],'
-      + '"diario":[{"data":"YYYY-MM-DD","descricao":"","percentual":null,"etapa":"","incerto":false}],'
+      + '"diario":[{"data":"YYYY-MM-DD","descricao":"","percentual":null,"etapa":"","etapaId":"","incerto":false}],'
       + '"recebimentos":[{"descricao":"","valor":0,"data":"YYYY-MM-DD","incerto":false}],'
       + '"adiantamentos":[{"empreitadaId":"","empreitadaNome":"","descricao":"","valor":0,"data":"YYYY-MM-DD","incerto":false}],'
       + '"incertos":["texto explicativo"]}';
@@ -5108,6 +5342,11 @@
       ['diarias','avulsos','materiais','diario','recebimentos','adiantamentos'].forEach(function(t) {
         if (!Array.isArray(parsed[t])) parsed[t] = [];
         parsed[t].forEach(function(item) { item.incluir = true; });
+      });
+      parsed.diario.forEach(function(d) {
+        var etapaCrono = _resolverEtapaDoDiario(obra, d);
+        d.etapaId = etapaCrono ? etapaCrono.id : '';
+        if (etapaCrono) d.etapa = etapaCrono.nome;
       });
       if (!Array.isArray(parsed.incertos)) parsed.incertos = [];
       lancamentoRevisao = parsed;
@@ -5198,16 +5437,32 @@
     });
 
     if (!obra.diario) obra.diario = [];
+    var etapasCronoAtualizadas = 0;
     (rev.diario || []).forEach(function(d) {
       if (!d.incluir || !d.descricao) return;
-      obra.diario.push({
+      var etapaCrono = d.etapaId ? ((obra.cronograma && obra.cronograma.etapas) || []).find(function(e) { return e.id === d.etapaId; }) : null;
+      var pctDiario = (d.percentual !== undefined && d.percentual !== null && d.percentual !== '' && !isNaN(Number(d.percentual))) ? Number(d.percentual) : null;
+      var registro = {
         id: 'diario_' + Date.now() + '_' + Math.random().toString(36).slice(2,5),
         data: d.data || hoje, descricao: d.descricao,
-        percentual: (d.percentual !== undefined && d.percentual !== null) ? Number(d.percentual) : null,
-        etapa: d.etapa || '', criadoEm: new Date().toISOString()
-      });
+        percentual: pctDiario,
+        etapa: etapaCrono ? etapaCrono.nome : (d.etapa || ''), criadoEm: new Date().toISOString()
+      };
+      if (etapaCrono) {
+        registro.etapaId = etapaCrono.id;
+        if (etapaCrono.principalId) registro.principalId = etapaCrono.principalId;
+        // O andamento informado no dia atualiza a sub-etapa certa do cronograma.
+        if (pctDiario !== null) {
+          var pctNovo = Math.min(100, Math.max(0, pctDiario));
+          etapaCrono.percentual = pctNovo;
+          etapaCrono.status = _statusPorPct(pctNovo);
+          etapasCronoAtualizadas++;
+        }
+      }
+      obra.diario.push(registro);
       totalGravado++;
     });
+    rev.etapasCronoAtualizadas = etapasCronoAtualizadas;
 
     if (!obra.recebimentos) obra.recebimentos = [];
     (rev.recebimentos || []).forEach(function(r) {
@@ -5544,12 +5799,228 @@
     return Math.round(soma / etapas.length);
   }
 
+  // ── Cronograma em 2 níveis: cálculos ──
+
+  // Duração em dias corridos, contando o primeiro e o último dia (mínimo 1).
+  function _duracaoDias(ini, fim) {
+    if (!ini || !fim) return 1;
+    return Math.max(1, _diasEntre(ini, fim) + 1);
+  }
+
+  // Etapas principais em ordem de data de início.
+  function _cronoPrincipais(obra) {
+    var c = obra && obra.cronograma;
+    var ps = (c && Array.isArray(c.principais)) ? c.principais : [];
+    return ps.slice().sort(function(a, b) {
+      var ia = a.dataInicio || '9999-99-99', ib = b.dataInicio || '9999-99-99';
+      if (ia !== ib) return ia < ib ? -1 : 1;
+      return (Number(a.ordem) || 0) - (Number(b.ordem) || 0);
+    });
+  }
+
+  function _temHierarquia(obra) { return _cronoPrincipais(obra).length > 0; }
+
+  // Sub-etapas em ordem de início (empate: ordem em que foram cadastradas).
+  function _ordenarSubEtapas(lista) {
+    return lista.map(function(e, i) { return { e: e, i: i }; }).sort(function(a, b) {
+      var ia = a.e.dataInicioPrevisto || '9999-99-99', ib = b.e.dataInicioPrevisto || '9999-99-99';
+      if (ia !== ib) return ia < ib ? -1 : 1;
+      return a.i - b.i;
+    }).map(function(x) { return x.e; });
+  }
+
+  function _subEtapasDe(obra, principalId) {
+    var etapas = (obra && obra.cronograma && obra.cronograma.etapas) || [];
+    return _ordenarSubEtapas(etapas.filter(function(e) { return e.principalId === principalId; }));
+  }
+
+  function _subEtapasSemPrincipal(obra) {
+    var etapas = (obra && obra.cronograma && obra.cronograma.etapas) || [];
+    var ids = {};
+    _cronoPrincipais(obra).forEach(function(p) { ids[p.id] = true; });
+    return _ordenarSubEtapas(etapas.filter(function(e) { return !e.principalId || !ids[e.principalId]; }));
+  }
+
+  // Média dos percentuais ponderada pela duração (dias) de cada sub-etapa.
+  function _pctPonderado(subs) {
+    var somaPesos = 0, soma = 0;
+    (subs || []).forEach(function(e) {
+      var peso = _duracaoDias(e.dataInicioPrevisto, e.dataFimPrevisto);
+      var pct = Math.min(100, Math.max(0, Number(e.percentual) || 0));
+      somaPesos += peso;
+      soma += pct * peso;
+    });
+    return somaPesos > 0 ? soma / somaPesos : 0;
+  }
+
+  function _pctPrincipal(obra, p) { return Math.round(_pctPonderado(_subEtapasDe(obra, p.id))); }
+
+  // Conclusão geral: com etapas principais, ponderada pela duração de todas as sub-etapas;
+  // sem elas, a média simples de sempre.
+  function _pctGeralObra(obra) {
+    var etapas = (obra && obra.cronograma && obra.cronograma.etapas) || [];
+    if (_temHierarquia(obra)) return Math.round(_pctPonderado(etapas));
+    return _pctGeralCronograma(etapas);
+  }
+
+  function _statusPrincipal(subs) {
+    if (!subs || subs.length === 0) return 'nao_iniciada';
+    if (subs.every(function(e) { return e.status === 'concluida' || Number(e.percentual) >= 100; })) return 'concluida';
+    if (subs.some(function(e) { return (e.status && e.status !== 'nao_iniciada') || Number(e.percentual) > 0; })) return 'em_andamento';
+    return 'nao_iniciada';
+  }
+
+  function _statusLabel(st) { return st === 'concluida' ? 'Concluída' : st === 'em_andamento' ? 'Em andamento' : 'Não iniciada'; }
+
+  function _indicadorPrincipal(p, subs) {
+    return _calcIndicadorEtapa({ dataInicioPrevisto: p.dataInicio, dataFimPrevisto: p.dataFim, percentual: Math.round(_pctPonderado(subs)), status: _statusPrincipal(subs) });
+  }
+
+  function _nomePrincipalDe(obra, etapa) {
+    if (!etapa || !etapa.principalId) return '';
+    var p = _cronoPrincipais(obra).find(function(x) { return x.id === etapa.principalId; });
+    return p ? p.nome : '';
+  }
+
+  // "Etapa 1 – 2 banheiros › Demolição" (ou só o nome, se não tiver etapa principal)
+  function _nomeCompletoSub(obra, etapa) {
+    var pn = _nomePrincipalDe(obra, etapa);
+    return pn ? pn + ' › ' + etapa.nome : etapa.nome;
+  }
+
+  function _periodoTxt(e) {
+    if (!e.dataInicioPrevisto && !e.dataFimPrevisto) return 'sem datas';
+    return (e.dataInicioPrevisto ? dateBR(e.dataInicioPrevisto) : '?') + ' a ' + (e.dataFimPrevisto ? dateBR(e.dataFimPrevisto) : '?');
+  }
+
+  function _dataHoraBR(iso) {
+    var d = new Date(iso || '');
+    if (isNaN(d.getTime())) return '';
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear()
+      + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function _slugArquivo(s) {
+    return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'arquivo';
+  }
+
+  // Linhas do cronograma na ordem de exibição (usado nos PDFs): cada etapa principal
+  // seguida das suas sub-etapas. Sem etapas principais, a lista simples de antes.
+  function _cronoLinhas(obra) {
+    var etapas = (obra && obra.cronograma && obra.cronograma.etapas) || [];
+    var principais = _cronoPrincipais(obra);
+    if (!principais.length) return etapas.map(function(e, i) { return { tipo: 'etapa', etapa: e, num: String(i + 1) }; });
+    var linhas = [];
+    principais.forEach(function(p, pi) {
+      var subs = _subEtapasDe(obra, p.id);
+      linhas.push({ tipo: 'principal', principal: p, subs: subs, pct: Math.round(_pctPonderado(subs)), num: String(pi + 1) });
+      subs.forEach(function(e, si) { linhas.push({ tipo: 'etapa', etapa: e, num: (pi + 1) + '.' + (si + 1), principal: p }); });
+    });
+    var soltas = _subEtapasSemPrincipal(obra);
+    if (soltas.length) {
+      linhas.push({ tipo: 'principal', semPrincipal: true, principal: { id: '', nome: 'Sem etapa principal', dataInicio: '', dataFim: '' }, subs: soltas, pct: Math.round(_pctPonderado(soltas)), num: '' });
+      soltas.forEach(function(e) { linhas.push({ tipo: 'etapa', etapa: e, num: '-', principal: null }); });
+    }
+    return linhas;
+  }
+
+  // Texto seguro para as fontes padrão do PDF (a seta "→" sai como lixo nelas).
+  function _txtPDF(s) { return String(s == null ? '' : s).replace(/\s*→\s*/g, ' a ').replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); }
+
   // ── Render principal ──
+
+  function _placeholderCronoIA(modo) {
+    return modo === 'montar'
+      ? 'Ex:\nETAPA 1 – 2 banheiros (30/11/2026 a 22/12/2026)\nDemolição 30/11 a 02/12\nHidráulica 03/12 a 08/12\nETAPA 2 – 1 vestiário e 1 banheiro (23/12/2026 a 29/01/2027)\nDemolição 23/12 a 28/12...'
+      : 'Ex: Etapa 1: demolição 100% concluída, hidráulica em 40%. Etapa 2 ainda não começou.';
+  }
+
+  function _renderCronoEtapaCard(etapa) {
+    var ind = _calcIndicadorEtapa(etapa);
+    var pct = Number(etapa.percentual) || 0;
+    var stClasse = etapa.status === 'concluida' ? 'crono-status-conc' : etapa.status === 'em_andamento' ? 'crono-status-and' : 'crono-status-nao';
+    var duracaoTxt = '';
+    if (etapa.dataInicioPrevisto && etapa.dataFimPrevisto) {
+      var d = _duracaoDias(etapa.dataInicioPrevisto, etapa.dataFimPrevisto);
+      duracaoTxt = ' · ' + d + ' dia' + (d !== 1 ? 's' : '');
+    }
+    var html = '<div class="crono-etapa-card" data-etapa-id="' + escapeHtml(etapa.id) + '">';
+    html += '<div class="crono-etapa-header">';
+    html += '<div class="crono-etapa-nome">' + escapeHtml(etapa.nome) + '</div>';
+    html += '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">';
+    html += '<button class="btn-mini" onclick="editarEtapa(\'' + etapa.id + '\')">Editar</button>';
+    html += '<button class="btn-mini btn-mini-danger" onclick="removerEtapa(\'' + etapa.id + '\')">×</button>';
+    html += '</div></div>';
+    if (etapa.dataInicioPrevisto && etapa.dataFimPrevisto) {
+      html += '<div class="crono-etapa-datas">' + dateBR(etapa.dataInicioPrevisto) + ' → ' + dateBR(etapa.dataFimPrevisto) + duracaoTxt + '</div>';
+    }
+    html += '<div class="crono-bar-track"><div class="crono-bar-fill' + (etapa.status === 'concluida' ? ' conc' : '') + '" style="width:' + Math.min(100, Math.max(0, pct)) + '%;"></div></div>';
+    html += '<div class="crono-meta">';
+    html += '<span class="crono-pct">' + pct + '%</span>';
+    html += '<span class="crono-status-badge ' + stClasse + '">' + _statusLabel(etapa.status) + '</span>';
+    html += '<span class="crono-indicador ' + ind.cls + '">' + ind.label + '</span>';
+    html += '</div>';
+    if (etapa.descricao) html += '<div style="font-size:12px;color:var(--ink-3);margin-top:6px;">' + escapeHtml(etapa.descricao) + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  // Etapa principal: fechada mostra nome, datas e % (ponderado); aberta mostra as sub-etapas.
+  function _renderCronoPrincipalCard(obra, p) {
+    var subs = _subEtapasDe(obra, p.id);
+    var pct = Math.round(_pctPonderado(subs));
+    var st = _statusPrincipal(subs);
+    var ind = _indicadorPrincipal(p, subs);
+    var aberta = !!cronoPrincipaisAbertos[p.id];
+    var dias = (p.dataInicio && p.dataFim) ? _duracaoDias(p.dataInicio, p.dataFim) : 0;
+    var html = '<div class="crono-principal' + (aberta ? ' aberta' : '') + '" id="crono-p-' + p.id + '" data-principal-id="' + escapeHtml(p.id) + '">';
+    html += '<div class="crono-principal-head" role="button" tabindex="0" aria-expanded="' + aberta + '" onclick="toggleCronoPrincipal(\'' + p.id + '\')">';
+    html += '<div class="crono-principal-top"><div class="crono-principal-nome">' + escapeHtml(p.nome) + '</div>';
+    html += '<div class="crono-principal-pct">' + pct + '%</div></div>';
+    html += '<div class="crono-principal-datas">';
+    html += '<span class="crono-principal-periodo">' + (p.dataInicio ? dateBR(p.dataInicio) : '—') + ' → ' + (p.dataFim ? dateBR(p.dataFim) : '—') + (dias ? ' · ' + dias + ' dias' : '') + '</span>';
+    html += '<span>' + subs.length + ' sub-etapa' + (subs.length !== 1 ? 's' : '') + '</span>';
+    html += '<span class="crono-indicador ' + ind.cls + '">' + ind.label + '</span>';
+    html += '<span class="crono-principal-chevron">▼</span>';
+    html += '</div>';
+    html += '<div class="crono-bar-track" style="margin-bottom:0;"><div class="crono-bar-fill' + (st === 'concluida' ? ' conc' : '') + '" style="width:' + pct + '%;"></div></div>';
+    html += '</div>';
+    html += '<div class="crono-principal-body">';
+    html += '<div class="crono-principal-acoes">';
+    html += '<button class="btn-mini btn-relatorio-etapa" onclick="gerarRelatorioEtapaPrincipal(\'' + p.id + '\')">Gerar relatório desta etapa</button>';
+    html += '<button class="btn-mini" onclick="novaSubEtapaEm(\'' + p.id + '\')">+ Sub-etapa</button>';
+    html += '<button class="btn-mini" onclick="abrirModalPrincipal(\'' + p.id + '\')">Editar</button>';
+    html += '<button class="btn-mini danger" onclick="removerPrincipal(\'' + p.id + '\')">Excluir</button>';
+    html += '</div>';
+    if (!subs.length) html += '<div class="crono-principal-vazia">Nenhuma sub-etapa nesta etapa principal.</div>';
+    subs.forEach(function(e) { html += _renderCronoEtapaCard(e); });
+    html += '</div></div>';
+    return html;
+  }
+
+  function _renderCronoSemPrincipalCard(subs) {
+    var aberta = !!cronoPrincipaisAbertos.__sem__;
+    var pct = Math.round(_pctPonderado(subs));
+    var html = '<div class="crono-principal crono-sem-principal' + (aberta ? ' aberta' : '') + '" id="crono-p-__sem__">';
+    html += '<div class="crono-principal-head" role="button" tabindex="0" aria-expanded="' + aberta + '" onclick="toggleCronoPrincipal(\'__sem__\')">';
+    html += '<div class="crono-principal-top"><div class="crono-principal-nome">Sem etapa principal</div><div class="crono-principal-pct">' + pct + '%</div></div>';
+    html += '<div class="crono-principal-datas"><span>' + subs.length + ' etapa' + (subs.length !== 1 ? 's' : '') + ' fora das etapas principais</span><span class="crono-principal-chevron">▼</span></div>';
+    html += '</div>';
+    html += '<div class="crono-principal-body">';
+    html += '<div style="font-size:12px;color:var(--ink-3);padding:10px 0 4px;">Para colocar numa etapa principal, toque em Editar e escolha a etapa principal.</div>';
+    subs.forEach(function(e) { html += _renderCronoEtapaCard(e); });
+    html += '</div></div>';
+    return html;
+  }
 
   function renderAbaCronograma(obra) {
     var etapas = (obra.cronograma && obra.cronograma.etapas) ? obra.cronograma.etapas : [];
+    var principais = _cronoPrincipais(obra);
+    var hier = principais.length > 0;
     var editando = cronoEtapaEditandoId ? etapas.find(function(e) { return e.id === cronoEtapaEditandoId; }) : null;
-    var pctGeral = _pctGeralCronograma(etapas);
+    var pctGeral = _pctGeralObra(obra);
+    var rotulo = hier ? 'SUB-ETAPA' : 'ETAPA';
 
     var html = '';
 
@@ -5559,12 +6030,24 @@
     html += '<button class="btn-primary" onclick="gerarRelatorioAndamento()" style="flex:1;min-width:160px;margin-top:0;">Gerar Relatório de Andamento</button>';
     html += '</div>';
 
-    html += '<div class="two-col-layout">';
+    html += '<div class="two-col-layout crono-layout">';
 
-    // Col esquerda: formulário
-    html += '<div><div class="card">';
-    html += '<div class="card-title">' + (editando ? 'EDITAR ETAPA' : 'NOVA ETAPA') + '</div>';
-    html += '<label class="form-label">Nome da etapa *</label>';
+    // Col esquerda: formulário + IA + backup (no celular aparece depois da lista)
+    html += '<div class="crono-col-form"><div class="card" id="crono-form-card">';
+    html += '<div class="card-title">' + (editando ? 'EDITAR ' + rotulo : 'NOVA ' + rotulo) + '</div>';
+    if (hier) {
+      html += '<label class="form-label">Etapa principal</label>';
+      html += '<select id="crono-principal">';
+      if (!editando) html += '<option value="__auto__"' + (cronoNovaSubPrincipalId ? '' : ' selected') + '>Automático (pela data de início)</option>';
+      principais.forEach(function(p) {
+        var sel = editando ? editando.principalId === p.id : cronoNovaSubPrincipalId === p.id;
+        html += '<option value="' + escapeHtml(p.id) + '"' + (sel ? ' selected' : '') + '>' + escapeHtml(p.nome) + '</option>';
+      });
+      var semSel = editando ? !principais.some(function(p) { return p.id === editando.principalId; }) : false;
+      html += '<option value=""' + (semSel ? ' selected' : '') + '>Sem etapa principal</option>';
+      html += '</select>';
+    }
+    html += '<label class="form-label">Nome da ' + (hier ? 'sub-etapa' : 'etapa') + ' *</label>';
     html += '<input type="text" id="crono-nome" placeholder="Ex: Impermeabilização" value="' + escapeHtml(editando ? editando.nome : '') + '">';
     html += '<label class="form-label">Descrição <span style="color:var(--ink-3);font-weight:400;">(opcional)</span></label>';
     html += '<textarea id="crono-desc" rows="3" placeholder="O que será feito nessa etapa...">' + escapeHtml(editando ? (editando.descricao || '') : '') + '</textarea>';
@@ -5582,14 +6065,15 @@
         html += '<option value="' + o[0] + '"' + (editando.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       });
       html += '</select>';
-      html += '<button class="btn-primary" onclick="salvarEtapa()">Atualizar Etapa</button>';
+      html += '<button class="btn-primary" onclick="salvarEtapa()">Atualizar ' + (hier ? 'Sub-etapa' : 'Etapa') + '</button>';
       html += '<button class="btn-secondary" onclick="cancelarEdicaoEtapa()" style="margin-top:8px;">Cancelar</button>';
     } else {
-      html += '<button class="btn-primary" onclick="salvarEtapa()">Salvar Etapa</button>';
+      html += '<button class="btn-primary" onclick="salvarEtapa()">Salvar ' + (hier ? 'Sub-etapa' : 'Etapa') + '</button>';
+      if (cronoNovaSubPrincipalId) html += '<button class="btn-secondary" onclick="cancelarEdicaoEtapa()" style="margin-top:8px;">Cancelar</button>';
     }
     html += '</div>';
 
-    // Card IA dentro da col esquerda
+    // Card IA
     html += '<div class="card" style="margin-top:0;">';
     html += '<div class="card-title">ASSISTENTE IA — CRONOGRAMA</div>';
 
@@ -5606,94 +6090,123 @@
       html += '<button class="btn-secondary" onclick="novoCronoIA()" style="width:auto;padding:8px 20px;">Novo</button>';
       html += '</div>';
     } else if (cronoIAEstado === 'revisao' && cronoIARevisao) {
-      html += cronoIAModo === 'montar' ? _renderCronoRevisaoMontar() : _renderCronoRevisaoAndamento(etapas);
+      html += cronoIAModo === 'montar' ? _renderCronoRevisaoMontar() : _renderCronoRevisaoAndamento(etapas, obra);
     } else {
       html += '<div style="display:flex;gap:8px;margin-bottom:12px;">';
       html += '<button class="rel-quinzena-pill' + (cronoIAModo === 'montar' ? ' active' : '') + '" data-cronomodo="montar" onclick="setCronoIAModo(\'montar\')" style="font-size:12px;">📋 Montar Cronograma</button>';
       html += '<button class="rel-quinzena-pill' + (cronoIAModo === 'andamento' ? ' active' : '') + '" data-cronomodo="andamento" onclick="setCronoIAModo(\'andamento\')" style="font-size:12px;">📊 Atualizar Andamento</button>';
       html += '</div>';
-      html += '<p style="font-size:12px;color:var(--ink-3);margin-bottom:10px;">' + (cronoIAModo === 'montar'
-        ? 'Descreva as etapas em texto livre. A IA estrutura o cronograma — você revisa antes de salvar.'
-        : 'Descreva o progresso atual de cada etapa. A IA atualiza os percentuais — você confirma antes de salvar.') + '</p>';
-      html += '<textarea id="crono-ia-input" rows="4" placeholder="' + (cronoIAModo === 'montar'
-        ? 'Ex: A obra tem 4 etapas: remoção de rejunte de 27/05 a 05/06, impermeabilização de 06/06 a 20/06...'
-        : 'Ex: A remoção está 100% concluída, impermeabilização em 40%, o resto não começou.') + '" style="width:100%;">' + escapeHtml(cronoIATexto) + '</textarea>';
+      html += '<p id="crono-ia-ajuda" style="font-size:12px;color:var(--ink-3);margin-bottom:10px;">' + _ajudaCronoIA(cronoIAModo) + '</p>';
+      html += '<textarea id="crono-ia-input" rows="5" placeholder="' + escapeHtml(_placeholderCronoIA(cronoIAModo)).replace(/\n/g, '&#10;') + '" style="width:100%;">' + escapeHtml(cronoIATexto) + '</textarea>';
       html += '<button class="btn-primary" onclick="interpretarCronograma()" style="margin-top:8px;">Interpretar →</button>';
       html += '<button class="btn-secondary" onclick="cronoIATexto=\'\';var el=document.getElementById(\'crono-ia-input\');if(el)el.value=\'\';" style="margin-top:6px;">Limpar</button>';
       html += '<p style="font-size:11px;color:var(--ink-3);margin-top:8px;text-align:center;">A IA nunca grava sem sua confirmação.</p>';
     }
-    html += '</div></div>'; // card IA + col esquerda
+    html += '</div>'; // card IA
 
-    // Col direita: lista de etapas
-    html += '<div><div class="card">';
-    html += '<div class="card-title">ETAPAS DO CRONOGRAMA (' + etapas.length + ')</div>';
+    // Card do backup do cronograma (existe quando o cronograma foi reorganizado)
+    var bk = obra.cronogramaBackup;
+    if (bk && bk.cronograma) {
+      var nBk = (bk.cronograma.etapas || []).length;
+      var nBkP = (bk.cronograma.principais || []).length;
+      html += '<div class="card" id="crono-backup-card"><div class="card-title">BACKUP DO CRONOGRAMA</div>';
+      html += '<div style="font-size:13px;color:var(--ink-2);line-height:1.55;margin-bottom:12px;">';
+      html += escapeHtml(bk.motivo || 'Cópia do cronograma') + '.<br>';
+      html += 'Feito em <strong>' + escapeHtml(_dataHoraBR(bk.criadoEm)) + '</strong> · ' + nBk + ' etapa' + (nBk !== 1 ? 's' : '') + (nBkP ? ' em ' + nBkP + ' etapa' + (nBkP !== 1 ? 's' : '') + ' principa' + (nBkP !== 1 ? 'is' : 'l') : ' soltas') + '.<br>';
+      html += '<span style="color:var(--ink-3);">Guardado dentro da obra (vai junto para a nuvem) e neste aparelho.</span>';
+      html += '</div>';
+      if (bk.foraDoPeriodo && bk.foraDoPeriodo.length) {
+        html += '<div class="crono-aviso">Começavam fora dos períodos das etapas principais e foram para a mais próxima: ' + escapeHtml(bk.foraDoPeriodo.join('; ')) + '.</div>';
+      }
+      html += '<button class="btn-secondary" onclick="baixarBackupCronograma()">Baixar backup (.json)</button>';
+      html += '<button class="btn-secondary" onclick="restaurarBackupCronograma()" style="margin-top:8px;">Restaurar este backup</button>';
+      html += '</div>';
+    }
+    html += '</div>'; // col form
 
-    if (etapas.length === 0) {
+    // Col direita: lista (no celular aparece primeiro)
+    html += '<div class="crono-col-lista"><div class="card">';
+    if (hier) {
+      html += '<div class="card-title">CRONOGRAMA — ' + principais.length + ' ETAPA' + (principais.length !== 1 ? 'S' : '') + ' PRINCIPA' + (principais.length !== 1 ? 'IS' : 'L') + ' · ' + etapas.length + ' SUB-ETAPA' + (etapas.length !== 1 ? 'S' : '') + '</div>';
+    } else {
+      html += '<div class="card-title">ETAPAS DO CRONOGRAMA (' + etapas.length + ')</div>';
+    }
+
+    if (etapas.length === 0 && !hier) {
       html += '<div style="text-align:center;padding:24px 0;color:var(--ink-3);font-size:14px;">Nenhuma etapa cadastrada.<br>Adicione manualmente ou use o Assistente IA.</div>';
     } else {
       // Barra geral
       html += '<div style="margin-bottom:16px;">';
       html += '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">';
       html += '<span style="font-size:12px;color:var(--ink-3);font-weight:600;">CONCLUSÃO GERAL</span>';
-      html += '<span style="font-size:18px;font-weight:800;color:var(--purple);">' + pctGeral + '%</span>';
+      html += '<span id="crono-pct-geral" style="font-size:18px;font-weight:800;color:var(--purple);">' + pctGeral + '%</span>';
       html += '</div>';
       html += '<div class="crono-geral-bar"><div class="crono-geral-fill" style="width:' + pctGeral + '%;"></div></div>';
       var concluidas = etapas.filter(function(e) { return e.status === 'concluida'; }).length;
-      html += '<div style="font-size:11px;color:var(--ink-3);">' + concluidas + ' de ' + etapas.length + ' etapa' + (etapas.length !== 1 ? 's' : '') + ' concluída' + (etapas.length !== 1 ? 's' : '') + '</div>';
+      var palavra = hier ? 'sub-etapa' : 'etapa';
+      html += '<div style="font-size:11px;color:var(--ink-3);">' + concluidas + ' de ' + etapas.length + ' ' + palavra + (etapas.length !== 1 ? 's' : '') + ' concluída' + (etapas.length !== 1 ? 's' : '') + (hier ? ' · % ponderado pela duração de cada sub-etapa' : '') + '</div>';
       html += '</div>';
 
-      etapas.forEach(function(etapa) {
-        var ind = _calcIndicadorEtapa(etapa);
-        var pct = Number(etapa.percentual) || 0;
-        var stClasse = etapa.status === 'concluida' ? 'crono-status-conc' : etapa.status === 'em_andamento' ? 'crono-status-and' : 'crono-status-nao';
-        var stLabel  = etapa.status === 'concluida' ? 'Concluída' : etapa.status === 'em_andamento' ? 'Em andamento' : 'Não iniciada';
-        var duracaoTxt = '';
-        if (etapa.dataInicioPrevisto && etapa.dataFimPrevisto) {
-          var d = _diasEntre(etapa.dataInicioPrevisto, etapa.dataFimPrevisto);
-          duracaoTxt = ' · ' + d + ' dia' + (d !== 1 ? 's' : '');
-        }
-
-        html += '<div class="crono-etapa-card">';
-        html += '<div class="crono-etapa-header">';
-        html += '<div class="crono-etapa-nome">' + escapeHtml(etapa.nome) + '</div>';
-        html += '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">';
-        html += '<button class="btn-mini" onclick="editarEtapa(\'' + etapa.id + '\')">Editar</button>';
-        html += '<button class="btn-mini btn-mini-danger" onclick="removerEtapa(\'' + etapa.id + '\')">×</button>';
-        html += '</div></div>';
-        if (etapa.dataInicioPrevisto && etapa.dataFimPrevisto) {
-          html += '<div class="crono-etapa-datas">' + dateBR(etapa.dataInicioPrevisto) + ' → ' + dateBR(etapa.dataFimPrevisto) + duracaoTxt + '</div>';
-        }
-        html += '<div class="crono-bar-track"><div class="crono-bar-fill' + (etapa.status === 'concluida' ? ' conc' : '') + '" style="width:' + pct + '%;"></div></div>';
-        html += '<div class="crono-meta">';
-        html += '<span class="crono-pct">' + pct + '%</span>';
-        html += '<span class="crono-status-badge ' + stClasse + '">' + stLabel + '</span>';
-        html += '<span class="crono-indicador ' + ind.cls + '">' + ind.label + '</span>';
+      if (hier) {
+        html += '<div class="crono-principais-lista">';
+        principais.forEach(function(p) { html += _renderCronoPrincipalCard(obra, p); });
+        var soltas = _subEtapasSemPrincipal(obra);
+        if (soltas.length) html += _renderCronoSemPrincipalCard(soltas);
         html += '</div>';
-        if (etapa.descricao) html += '<div style="font-size:12px;color:var(--ink-3);margin-top:6px;">' + escapeHtml(etapa.descricao) + '</div>';
-        html += '</div>';
-      });
+      } else {
+        etapas.forEach(function(etapa) { html += _renderCronoEtapaCard(etapa); });
+      }
     }
+    html += '<button class="btn-secondary" onclick="abrirModalPrincipal()" style="margin-top:12px;">+ Nova etapa principal</button>';
     html += '</div></div>'; // card lista + col direita
     html += '</div>'; // two-col-layout
 
     return html;
   }
 
-  // ── CRUD manual de etapas ──
+  function toggleCronoPrincipal(id) {
+    var aberta = !cronoPrincipaisAbertos[id];
+    if (aberta) cronoPrincipaisAbertos[id] = true; else delete cronoPrincipaisAbertos[id];
+    var el = document.getElementById('crono-p-' + id);
+    if (!el) { render(); return; }
+    el.classList.toggle('aberta', aberta);
+    var head = el.querySelector('.crono-principal-head');
+    if (head) head.setAttribute('aria-expanded', String(aberta));
+  }
+
+  function _rolarParaFormCrono() {
+    var el = document.getElementById('crono-form-card');
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo(0, 0);
+  }
+
+  // ── CRUD manual de etapas (sub-etapas) ──
 
   function salvarEtapa() {
     var obra = getObra(obraAtualId);
     if (!obra) return;
     if (!obra.cronograma) obra.cronograma = { etapas: [] };
+    if (!Array.isArray(obra.cronograma.etapas)) obra.cronograma.etapas = [];
 
     var nome = (document.getElementById('crono-nome') || {}).value || '';
     var desc = (document.getElementById('crono-desc') || {}).value || '';
     var ini  = (document.getElementById('crono-ini')  || {}).value || '';
     var fim  = (document.getElementById('crono-fim')  || {}).value || '';
+    var selP = document.getElementById('crono-principal');
 
     if (!nome.trim()) { alert('Informe o nome da etapa.'); return; }
     if (!ini || !fim) { alert('Informe as datas de início e término.'); return; }
     if (fim < ini)    { alert('A data de término deve ser igual ou posterior ao início.'); return; }
+
+    // Etapa principal escolhida ('' = sem etapa principal; undefined = obra sem etapas principais)
+    var principalId;
+    if (selP) {
+      principalId = selP.value;
+      if (principalId === '__auto__') {
+        var pAuto = _principalPorData(_cronoPrincipais(obra), ini);
+        principalId = pAuto ? pAuto.id : '';
+      }
+    }
 
     if (cronoEtapaEditandoId) {
       var idx = obra.cronograma.etapas.findIndex(function(e) { return e.id === cronoEtapaEditandoId; });
@@ -5706,12 +6219,16 @@
         obra.cronograma.etapas[idx].dataFimPrevisto = fim;
         obra.cronograma.etapas[idx].percentual = pct;
         obra.cronograma.etapas[idx].status = st;
+        if (principalId !== undefined) {
+          if (principalId) obra.cronograma.etapas[idx].principalId = principalId;
+          else delete obra.cronograma.etapas[idx].principalId;
+        }
       }
       cronoEtapaEditandoId = null;
       toast('Etapa atualizada.');
     } else {
       var ordem = obra.cronograma.etapas.length + 1;
-      obra.cronograma.etapas.push({
+      var nova = {
         id: 'etapa_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         nome: nome.trim(),
         descricao: desc.trim(),
@@ -5721,21 +6238,27 @@
         percentual: 0,
         status: 'nao_iniciada',
         criadaEm: new Date().toISOString()
-      });
-      toast('Etapa adicionada.');
+      };
+      if (principalId) nova.principalId = principalId;
+      obra.cronograma.etapas.push(nova);
+      toast(principalId ? 'Sub-etapa adicionada em ' + _nomePrincipalDe(obra, nova) + '.' : 'Etapa adicionada.');
     }
+    if (principalId) cronoPrincipaisAbertos[principalId] = true;  // mostra onde a etapa ficou
+    cronoNovaSubPrincipalId = '';
     salvar();
     render();
   }
 
   function editarEtapa(id) {
     cronoEtapaEditandoId = id;
+    cronoNovaSubPrincipalId = '';
     render();
-    window.scrollTo(0, 0);
+    _rolarParaFormCrono();
   }
 
   function cancelarEdicaoEtapa() {
     cronoEtapaEditandoId = null;
+    cronoNovaSubPrincipalId = '';
     render();
   }
 
@@ -5749,18 +6272,151 @@
     toast('Etapa removida.');
   }
 
+  // Nova sub-etapa já dentro de uma etapa principal
+  function novaSubEtapaEm(principalId) {
+    cronoEtapaEditandoId = null;
+    cronoNovaSubPrincipalId = principalId;
+    render();
+    _rolarParaFormCrono();
+  }
+
+  // ── Etapas principais: criar, editar, excluir ──
+
+  function abrirModalPrincipal(id) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = id ? _cronoPrincipais(obra).find(function(x) { return x.id === id; }) : null;
+    var html = '<div class="modal-title">' + (p ? 'Editar etapa principal' : 'Nova etapa principal') + '</div>'
+      + '<label class="field-label">Nome *</label><input type="text" id="princ-nome" placeholder="Ex.: Etapa 1 – 2 banheiros" value="' + escapeHtml(p ? p.nome : '') + '">'
+      + '<label class="field-label">Data de início *</label><input type="date" id="princ-ini" value="' + escapeHtml(p ? (p.dataInicio || '') : '') + '">'
+      + '<label class="field-label">Data de fim *</label><input type="date" id="princ-fim" value="' + escapeHtml(p ? (p.dataFim || '') : '') + '">'
+      + '<p style="font-size:12px;color:var(--ink-3);margin-top:10px;">O percentual da etapa principal é calculado sozinho: média das sub-etapas ponderada pela duração (dias) de cada uma.</p>'
+      + '<div class="modal-actions">'
+      +   '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>'
+      +   '<button class="btn-primary" style="margin-top:0" onclick="salvarPrincipal(' + (p ? '\'' + p.id + '\'' : '') + ')">' + (p ? 'Salvar' : 'Criar etapa') + '</button>'
+      + '</div>';
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-bg').classList.add('show');
+  }
+
+  function salvarPrincipal(id) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    if (!obra.cronograma) obra.cronograma = { etapas: [] };
+    if (!Array.isArray(obra.cronograma.etapas)) obra.cronograma.etapas = [];
+    if (!Array.isArray(obra.cronograma.principais)) obra.cronograma.principais = [];
+    var nome = ((document.getElementById('princ-nome') || {}).value || '').trim();
+    var ini = (document.getElementById('princ-ini') || {}).value || '';
+    var fim = (document.getElementById('princ-fim') || {}).value || '';
+    if (!nome) { alert('Informe o nome da etapa principal.'); return; }
+    if (!ini || !fim) { alert('Informe as datas de início e fim.'); return; }
+    if (fim < ini) { alert('A data de fim deve ser igual ou posterior ao início.'); return; }
+
+    var p;
+    if (id) {
+      p = obra.cronograma.principais.find(function(x) { return x.id === id; });
+      if (!p) return;
+      p.nome = nome; p.dataInicio = ini; p.dataFim = fim;
+    } else {
+      var maxOrdem = obra.cronograma.principais.reduce(function(m, x) { return Math.max(m, Number(x.ordem) || 0); }, 0);
+      p = { id: 'principal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), nome: nome, dataInicio: ini, dataFim: fim, ordem: maxOrdem + 1, criadaEm: new Date().toISOString() };
+      obra.cronograma.principais.push(p);
+    }
+    fecharModal();
+
+    // Etapas soltas que começam dentro do período: oferece colocar nesta etapa principal.
+    var soltas = _subEtapasSemPrincipal(obra).filter(function(e) { return e.dataInicioPrevisto && e.dataInicioPrevisto >= ini && e.dataInicioPrevisto <= fim; });
+    if (soltas.length && confirm(soltas.length + ' etapa(s) sem etapa principal começam entre ' + dateBR(ini) + ' e ' + dateBR(fim) + '.\n\nColocar dentro de "' + nome + '"?')) {
+      soltas.forEach(function(e) { e.principalId = p.id; });
+    }
+    cronoPrincipaisAbertos[p.id] = true;
+    salvar();
+    render();
+    toast(id ? 'Etapa principal atualizada.' : 'Etapa principal criada.');
+  }
+
+  function removerPrincipal(id) {
+    var obra = getObra(obraAtualId);
+    if (!obra || !obra.cronograma) return;
+    var p = (obra.cronograma.principais || []).find(function(x) { return x.id === id; });
+    if (!p) return;
+    var subs = _subEtapasDe(obra, id);
+    if (!confirm('Excluir a etapa principal "' + p.nome + '"?' + (subs.length ? '\n\nAs ' + subs.length + ' sub-etapa(s) dela NÃO serão apagadas: ficam em "Sem etapa principal".' : ''))) return;
+    obra.cronograma.principais = obra.cronograma.principais.filter(function(x) { return x.id !== id; });
+    subs.forEach(function(e) { delete e.principalId; });
+    delete cronoPrincipaisAbertos[id];
+    salvar();
+    render();
+    toast('Etapa principal excluída.');
+  }
+
+  // ── Backup do cronograma ──
+
+  function baixarBackupCronograma() {
+    var obra = getObra(obraAtualId);
+    if (!obra || !obra.cronogramaBackup) { alert('Não há backup do cronograma nesta obra.'); return; }
+    var bk = obra.cronogramaBackup;
+    var blob = new Blob([JSON.stringify(bk, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'backup-cronograma-' + _slugArquivo(obra.nome) + '-' + String(bk.criadoEm || hojeISO()).slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  // Troca o cronograma atual pelo do backup; o atual vira o novo backup (dá para desfazer).
+  function restaurarBackupCronograma() {
+    var obra = getObra(obraAtualId);
+    var bk = obra && obra.cronogramaBackup;
+    if (!bk || !bk.cronograma) { alert('Não há backup do cronograma nesta obra.'); return; }
+    var n = (bk.cronograma.etapas || []).length;
+    if (!confirm('Voltar o cronograma para como estava no backup de ' + _dataHoraBR(bk.criadoEm) + ' (' + n + ' etapa' + (n !== 1 ? 's' : '') + ')?\n\nO cronograma de agora vira o novo backup, então dá para desfazer.')) return;
+    var atual = JSON.parse(JSON.stringify(obra.cronograma || { etapas: [] }));
+    obra.cronograma = JSON.parse(JSON.stringify(bk.cronograma));
+    if (!Array.isArray(obra.cronograma.etapas)) obra.cronograma.etapas = [];
+    obra.cronogramaBackup = {
+      criadoEm: new Date().toISOString(),
+      motivo: 'Cronograma guardado ao restaurar o backup anterior',
+      obraId: obra.id,
+      obraNome: obra.nome,
+      totalEtapas: (atual.etapas || []).length,
+      cronograma: atual
+    };
+    if (!obra.cronogramaReorganizadoEm) obra.cronogramaReorganizadoEm = new Date().toISOString(); // não reorganiza de novo sozinho
+    try { localStorage.setItem(_cronoBackupKey(obra.id), JSON.stringify(obra.cronogramaBackup)); } catch (e) {}
+    cronoPrincipaisAbertos = {};
+    cronoEtapaEditandoId = null;
+    salvar();
+    render();
+    toast('Cronograma restaurado.');
+  }
+
   // ── Assistente IA ──
+
+  function _ajudaCronoIA(modo) {
+    var obra = getObra(obraAtualId);
+    var hier = !!(obra && _temHierarquia(obra));
+    if (modo === 'montar') {
+      return 'Descreva as etapas em texto livre. Para etapas principais, escreva "ETAPA 1 – nome (início a fim)" e liste as sub-etapas embaixo. A IA monta o cronograma — você revisa antes de salvar.';
+    }
+    return hier
+      ? 'Descreva o progresso. Se o nome se repete entre etapas principais, diga de qual é (ex.: "demolição da etapa 2 em 50%"). A IA atualiza a sub-etapa certa — você confirma antes de salvar.'
+      : 'Descreva o progresso atual de cada etapa. A IA atualiza os percentuais — você confirma antes de salvar.';
+  }
 
   function setCronoIAModo(modo) {
     cronoIAModo = modo;
     document.querySelectorAll('.rel-quinzena-pill[data-cronomodo]').forEach(function(p) {
       p.classList.toggle('active', p.dataset.cronomodo === modo);
     });
+    var aj = document.getElementById('crono-ia-ajuda');
+    if (aj) aj.textContent = _ajudaCronoIA(modo);
     var el = document.getElementById('crono-ia-input');
     if (!el) return;
-    el.placeholder = modo === 'montar'
-      ? 'Ex: A obra tem 4 etapas: remoção de rejunte de 27/05 a 05/06, impermeabilização de 06/06 a 20/06...'
-      : 'Ex: A remoção está 100% concluída, impermeabilização em 40%, o resto não começou.';
+    el.placeholder = _placeholderCronoIA(modo);
   }
 
   async function interpretarCronograma() {
@@ -5786,35 +6442,72 @@
     }
   }
 
+  function _isoOuVazio(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : ''; }
+
+  function _statusPorPct(pct) { return pct >= 100 ? 'concluida' : pct > 0 ? 'em_andamento' : 'nao_iniciada'; }
+
+  // Etapa principal já existente com o mesmo nome (para não duplicar ao montar de novo).
+  function _principalExistentePorNome(obra, nome) {
+    var n = _normTexto(nome);
+    if (!n) return '';
+    var p = _cronoPrincipais(obra).find(function(x) { return _normTexto(x.nome) === n; });
+    return p ? p.id : '';
+  }
+
   async function _interpretarMontarCronograma(obra, texto, apiKey) {
     var system = 'Você é um assistente de planejamento de obras para o app AS Construction.\n'
-      + 'Interprete a descrição em linguagem natural e estruture as etapas do cronograma.\n'
+      + 'Interprete a descrição em linguagem natural e estruture o cronograma.\n'
       + 'Retorne APENAS JSON válido, sem markdown, sem explicações.\n\n'
       + 'OBRA: ' + obra.nome + '\n'
       + 'DATA HOJE: ' + hojeISO() + '\n\n'
+      + 'O CRONOGRAMA PODE TER 2 NÍVEIS:\n'
+      + '- ETAPA PRINCIPAL: uma linha no formato "ETAPA 1 – nome (início a fim)". Aceite variações: "Etapa 1 - nome", "ETAPA 1: nome", travessão, hífen ou dois-pontos, datas com ou sem parênteses ("30/11/2026 a 22/12/2026", "30/11 até 22/12").\n'
+      + '- SUB-ETAPAS: as linhas seguintes, até a próxima linha de ETAPA, pertencem a essa etapa principal (ex.: Demolição, Hidráulica, Contrapiso...).\n\n'
       + 'REGRAS:\n'
-      + '1. Extraia cada etapa mencionada com nome, datas início e fim no formato YYYY-MM-DD.\n'
-      + '2. Mantenha a ordem cronológica. Atribua campo "ordem" crescente (1, 2, 3...).\n'
-      + '3. Para datas relativas ("mês que vem", "daqui a 15 dias") calcule a partir de DATA HOJE.\n'
-      + '4. Se uma data for ambígua ou ausente → incerto:true + nota em "incertos".\n'
-      + '5. Descrição: 1-2 frases resumindo a atividade da etapa.\n'
-      + '6. Nunca invente datas não mencionadas. Prefira incerto:true.\n\n'
+      + '1. Cada linha de ETAPA vira um item de "principais": nome = o título sem as datas, mantendo o "Etapa N – " (ex.: "Etapa 1 – 2 banheiros"); dataInicio e dataFim no formato YYYY-MM-DD; e a lista "subetapas".\n'
+      + '2. Cada sub-etapa: nome, descricao (1 frase curta, opcional), dataInicioPrevisto e dataFimPrevisto (YYYY-MM-DD) e percentual (número 0-100 se o texto disser o andamento; senão 0).\n'
+      + '3. Etapas que não estão abaixo de nenhuma linha de ETAPA vão em "etapas" (lista simples). Se o texto não tiver nenhuma linha de ETAPA, devolva "principais": [] e tudo em "etapas", com campo "ordem" crescente (1, 2, 3...).\n'
+      + '4. Mantenha a ordem do texto. Datas sem ano: escolha o ano a partir da DATA HOJE mantendo a sequência cronológica (se o mês "volta", é o ano seguinte).\n'
+      + '5. Datas relativas ("mês que vem", "daqui a 15 dias"): calcule a partir de DATA HOJE.\n'
+      + '6. Nunca invente datas. Data ausente ou ambígua → deixe "" e incerto:true + nota em "incertos".\n'
+      + '7. Se o início de uma sub-etapa cair fora do período da etapa principal dela, mantenha onde o texto colocou e marque incerto:true com uma nota em "incertos".\n\n'
       + 'FORMATO DE RETORNO:\n'
-      + '{"etapas":[{"nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","ordem":1,"incerto":false}],"incertos":[]}';
+      + '{"principais":[{"nome":"","dataInicio":"YYYY-MM-DD","dataFim":"YYYY-MM-DD","incerto":false,"subetapas":[{"nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","percentual":0,"incerto":false}]}],'
+      + '"etapas":[{"nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","ordem":1,"incerto":false}],"incertos":[]}';
 
     try {
       var resp = await window._anthropicSend(apiKey, system, [{ role: 'user', content: texto }]);
       var jsonStr = resp.trim().replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/,'').trim();
       var parsed = JSON.parse(jsonStr);
-      var etapas = (parsed.etapas || []).filter(function(e) { return e.nome; });
-      etapas.forEach(function(e) { e.incluir = true; });
-      if (etapas.length === 0) {
+      function limparSub(s) {
+        s.nome = String(s.nome || '').trim();
+        s.descricao = String(s.descricao || '');
+        s.dataInicioPrevisto = _isoOuVazio(s.dataInicioPrevisto);
+        s.dataFimPrevisto = _isoOuVazio(s.dataFimPrevisto);
+        s.percentual = Math.min(100, Math.max(0, Number(s.percentual) || 0));
+        s.incluir = true;
+        return s;
+      }
+      var principais = (Array.isArray(parsed.principais) ? parsed.principais : []).filter(function(p) { return p && p.nome; }).map(function(p) {
+        var subs = (Array.isArray(p.subetapas) ? p.subetapas : []).filter(function(s) { return s && s.nome; }).map(limparSub);
+        return {
+          nome: String(p.nome).trim(),
+          dataInicio: _isoOuVazio(p.dataInicio),
+          dataFim: _isoOuVazio(p.dataFim),
+          incerto: !!p.incerto,
+          incluir: true,
+          existenteId: _principalExistentePorNome(obra, p.nome),
+          subetapas: subs
+        };
+      });
+      var etapas = (Array.isArray(parsed.etapas) ? parsed.etapas : []).filter(function(e) { return e && e.nome; }).map(limparSub);
+      if (etapas.length === 0 && principais.length === 0) {
         cronoIAEstado = 'entrada';
         render();
         toast('Nenhuma etapa identificada. Tente descrever com mais detalhes.');
         return;
       }
-      cronoIARevisao = { etapas: etapas, incertos: parsed.incertos || [] };
+      cronoIARevisao = { principais: principais, etapas: etapas, incertos: Array.isArray(parsed.incertos) ? parsed.incertos : [] };
       cronoIAEstado = 'revisao';
       render();
     } catch(e) {
@@ -5825,6 +6518,22 @@
     }
   }
 
+  // Lista das etapas do cronograma para a IA (agrupada por etapa principal, se houver).
+  function _listaEtapasParaIA(obra, incluirStatus) {
+    function linha(e) {
+      return e.id + ' | ' + e.nome + ' | ' + _periodoTxt(e) + ' | ' + (Number(e.percentual) || 0) + '%' + (incluirStatus ? ' | ' + (e.status || 'nao_iniciada') : '');
+    }
+    if (!_temHierarquia(obra)) return ((obra.cronograma && obra.cronograma.etapas) || []).map(linha).join('\n');
+    var txt = _cronoPrincipais(obra).map(function(p) {
+      var subs = _subEtapasDe(obra, p.id);
+      return 'ETAPA PRINCIPAL: ' + p.nome + ' (' + dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) + ')\n'
+        + (subs.length ? subs.map(function(e) { return '  ' + linha(e); }).join('\n') : '  (sem sub-etapas)');
+    }).join('\n');
+    var soltas = _subEtapasSemPrincipal(obra);
+    if (soltas.length) txt += '\nSEM ETAPA PRINCIPAL:\n' + soltas.map(function(e) { return '  ' + linha(e); }).join('\n');
+    return txt;
+  }
+
   async function _interpretarAndamentoCronograma(obra, texto, apiKey) {
     var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
     if (etapas.length === 0) {
@@ -5833,22 +6542,28 @@
       toast('Cadastre etapas no cronograma antes de atualizar o andamento.');
       return;
     }
-    var listaEtapas = etapas.map(function(e) {
-      return e.id + ' | ' + e.nome + ' | ' + (Number(e.percentual)||0) + '% | ' + (e.status || 'nao_iniciada');
-    }).join('\n');
+    var hier = _temHierarquia(obra);
+    var listaEtapas = _listaEtapasParaIA(obra, true);
 
     var system = 'Você é um assistente de acompanhamento de obras para o app AS Construction.\n'
       + 'Interprete o relato de progresso e mapeie os percentuais para as etapas cadastradas.\n'
       + 'Retorne APENAS JSON válido, sem markdown, sem explicações.\n\n'
-      + 'ETAPAS CADASTRADAS:\n' + listaEtapas + '\n\n'
+      + 'DATA HOJE: ' + hojeISO() + '\n\n'
+      + 'ETAPAS CADASTRADAS (etapaId | nome | período | % atual | status):\n' + listaEtapas + '\n\n'
       + 'REGRAS:\n'
       + '1. Mapeie cada menção a uma etapa da lista acima (busca aproximada por nome).\n'
       + '2. Nunca crie etapas novas — só atualize as existentes pelo etapaId.\n'
       + '3. "concluída/pronta/100%/finalizada" → percentual:100, status:"concluida".\n'
       + '4. "em andamento/N%" → status:"em_andamento", percentual conforme mencionado.\n'
       + '5. "não começou/0%/aguardando" → percentual:0, status:"nao_iniciada".\n'
-      + '6. Se ambíguo → incerto:true + nota em "incertos".\n\n'
-      + 'FORMATO DE RETORNO:\n'
+      + '6. Se ambíguo → incerto:true + nota em "incertos".\n'
+      + (hier
+        ? '7. O cronograma tem ETAPAS PRINCIPAIS com SUB-ETAPAS, e os nomes das sub-etapas se repetem entre as etapas principais (ex.: "Demolição" na Etapa 1 e na Etapa 2). Use SEMPRE o etapaId da sub-etapa certa.\n'
+          + '8. Se o relato citar a etapa principal (ex.: "etapa 2", "segunda etapa", "vestiário"), use só as sub-etapas dela.\n'
+          + '9. Se não citar e o nome existir em mais de uma etapa principal: use a sub-etapa cujo período inclui a DATA HOJE; se nenhuma incluir, a que está em andamento; se ainda houver dúvida, incerto:true e explique em "incertos".\n'
+          + '10. Se o relato der o andamento de uma etapa principal inteira (ex.: "a etapa 1 está concluída"), atualize cada sub-etapa dela. Nunca devolva o nome da etapa principal como etapaId: o percentual dela é calculado automaticamente a partir das sub-etapas.\n'
+        : '')
+      + '\nFORMATO DE RETORNO:\n'
       + '{"atualizacoes":[{"etapaId":"","percentual":0,"status":"nao_iniciada","incerto":false}],"incertos":[]}';
 
     try {
@@ -5856,9 +6571,13 @@
       var jsonStr = resp.trim().replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/,'').trim();
       var parsed = JSON.parse(jsonStr);
       var atualizacoes = (parsed.atualizacoes || []).filter(function(a) {
-        return a.etapaId && etapas.find(function(e) { return e.id === a.etapaId; });
+        return a && a.etapaId && etapas.find(function(e) { return e.id === a.etapaId; });
       });
-      atualizacoes.forEach(function(a) { a.incluir = true; });
+      atualizacoes.forEach(function(a) {
+        a.incluir = true;
+        a.percentual = Math.min(100, Math.max(0, Number(a.percentual) || 0));
+        if (['nao_iniciada','em_andamento','concluida'].indexOf(a.status) === -1) a.status = _statusPorPct(a.percentual);
+      });
       if (atualizacoes.length === 0) {
         cronoIAEstado = 'entrada';
         render();
@@ -5878,54 +6597,126 @@
 
   // ── Render de revisão ──
 
+  function _renderCronoRevItemSub(s, idAttr, onToggle, onField) {
+    var html = '<div class="lanc-item' + (s.incluir ? '' : ' desmarcado') + '" id="' + idAttr + '" style="flex-direction:column;align-items:stretch;gap:6px;">';
+    html += '<div style="display:flex;align-items:center;gap:8px;">';
+    html += '<input type="checkbox" class="lanc-item-check" ' + (s.incluir ? 'checked' : '') + ' onchange="' + onToggle + '">';
+    html += '<input type="text" value="' + escapeHtml(s.nome) + '" oninput="' + onField.replace('CAMPO', 'nome') + '" style="flex:1;font-size:13px;font-weight:700;">';
+    if (s.incerto) html += '<span style="color:var(--amber);font-size:11px;white-space:nowrap;">⚠ incerto</span>';
+    html += '</div>';
+    html += '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
+    html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Início</label>';
+    html += '<input type="date" value="' + escapeHtml(s.dataInicioPrevisto || '') + '" oninput="' + onField.replace('CAMPO', 'dataInicioPrevisto') + '" style="width:100%;font-size:12px;"></div>';
+    html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Término</label>';
+    html += '<input type="date" value="' + escapeHtml(s.dataFimPrevisto || '') + '" oninput="' + onField.replace('CAMPO', 'dataFimPrevisto') + '" style="width:100%;font-size:12px;"></div>';
+    html += '</div>';
+    if (s.percentual) html += '<div style="font-size:11px;color:var(--ink-3);">Andamento informado: ' + s.percentual + '%</div>';
+    if (s.descricao) html += '<textarea rows="2" oninput="' + onField.replace('CAMPO', 'descricao') + '" style="width:100%;font-size:12px;">' + escapeHtml(s.descricao) + '</textarea>';
+    html += '</div>';
+    return html;
+  }
+
   function _renderCronoRevisaoMontar() {
     var rev = cronoIARevisao;
+    var principais = rev.principais || [];
     var etapas = rev.etapas || [];
-    var html = '<div class="card-title">REVISE AS ETAPAS</div>';
-    html += '<p style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">Desmarque etapas que não quiser. Edite datas se necessário.</p>';
-    etapas.forEach(function(e, i) {
-      html += '<div class="lanc-item' + (e.incluir ? '' : ' desmarcado') + '" id="crono-rev-etapa-' + i + '" style="flex-direction:column;align-items:stretch;gap:6px;">';
+    var html = '<div class="card-title">REVISE O CRONOGRAMA</div>';
+    html += '<p style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">Desmarque o que não quiser. Edite nomes e datas se necessário.</p>';
+
+    principais.forEach(function(p, pi) {
+      html += '<div class="crono-rev-principal' + (p.incluir ? '' : ' desmarcado') + '" id="crono-rev-p-' + pi + '">';
       html += '<div style="display:flex;align-items:center;gap:8px;">';
-      html += '<input type="checkbox" class="lanc-item-check" ' + (e.incluir ? 'checked' : '') + ' onchange="toggleCronoEtapa(' + i + ',this.checked)">';
-      html += '<span style="font-size:13px;font-weight:700;color:var(--ink);">Etapa ' + (i+1) + ' — ' + escapeHtml(e.nome) + (e.incerto ? ' <span style="color:var(--amber);font-size:11px;">⚠ incerto</span>' : '') + '</span>';
+      html += '<input type="checkbox" class="lanc-item-check" ' + (p.incluir ? 'checked' : '') + ' onchange="toggleCronoPrincipalRev(' + pi + ',this.checked)">';
+      html += '<input type="text" value="' + escapeHtml(p.nome) + '" oninput="setCronoPrincipalRevField(' + pi + ',\'nome\',this.value)" style="flex:1;font-size:14px;font-weight:800;color:var(--purple);">';
+      if (p.incerto) html += '<span style="color:var(--amber);font-size:11px;white-space:nowrap;">⚠ incerto</span>';
       html += '</div>';
-      html += '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
-      html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Início</label>';
-      html += '<input type="date" value="' + escapeHtml(e.dataInicioPrevisto||'') + '" oninput="setCronoEtapaField(' + i + ',\'dataInicioPrevisto\',this.value)" style="width:100%;font-size:12px;"></div>';
-      html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Término</label>';
-      html += '<input type="date" value="' + escapeHtml(e.dataFimPrevisto||'') + '" oninput="setCronoEtapaField(' + i + ',\'dataFimPrevisto\',this.value)" style="width:100%;font-size:12px;"></div>';
-      html += '</div>';
-      html += '<textarea rows="2" oninput="setCronoEtapaField(' + i + ',\'descricao\',this.value)" style="width:100%;font-size:12px;">' + escapeHtml(e.descricao||'') + '</textarea>';
+      html += '<div style="font-size:11px;color:var(--ink-3);margin:4px 0 6px;">ETAPA PRINCIPAL · ' + (p.subetapas || []).length + ' sub-etapa' + ((p.subetapas || []).length !== 1 ? 's' : '') + '</div>';
+      if (p.existenteId) {
+        html += '<div class="crono-aviso" style="margin-bottom:8px;">Já existe uma etapa principal com esse nome: as sub-etapas serão adicionadas a ela (as datas dela continuam as mesmas).</div>';
+      } else {
+        html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">';
+        html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Início da etapa</label>';
+        html += '<input type="date" value="' + escapeHtml(p.dataInicio || '') + '" oninput="setCronoPrincipalRevField(' + pi + ',\'dataInicio\',this.value)" style="width:100%;font-size:12px;"></div>';
+        html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Fim da etapa</label>';
+        html += '<input type="date" value="' + escapeHtml(p.dataFim || '') + '" oninput="setCronoPrincipalRevField(' + pi + ',\'dataFim\',this.value)" style="width:100%;font-size:12px;"></div>';
+        html += '</div>';
+      }
+      (p.subetapas || []).forEach(function(s, si) {
+        html += _renderCronoRevItemSub(s, 'crono-rev-s-' + pi + '-' + si,
+          'toggleCronoSubRev(' + pi + ',' + si + ',this.checked)',
+          'setCronoSubRevField(' + pi + ',' + si + ',\'CAMPO\',this.value)');
+      });
       html += '</div>';
     });
+
+    if (etapas.length > 0) {
+      if (principais.length) html += '<div class="lanc-secao-titulo" style="margin-top:6px;">Etapas sem etapa principal</div>';
+      etapas.forEach(function(e, i) {
+        html += _renderCronoRevItemSub(e, 'crono-rev-etapa-' + i,
+          'toggleCronoEtapa(' + i + ',this.checked)',
+          'setCronoEtapaField(' + i + ',\'CAMPO\',this.value)');
+      });
+    }
+
     if (rev.incertos && rev.incertos.length > 0) {
       html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Itens incertos — não serão gravados</div>';
       rev.incertos.forEach(function(t) { html += '<div class="lanc-incerto">' + escapeHtml(String(t)) + '</div>'; });
       html += '</div>';
     }
-    var n = etapas.filter(function(e) { return e.incluir; }).length;
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">';
-    html += '<button class="btn-primary" onclick="confirmarCronoMontar()" style="flex:1;margin-top:0;">Confirmar e Salvar (' + n + ' etapa' + (n!==1?'s':'') + ')</button>';
+    html += '<button class="btn-primary" id="crono-rev-confirmar" onclick="confirmarCronoMontar()" style="flex:1;margin-top:0;">' + _textoConfirmarMontar() + '</button>';
     html += '<button class="btn-secondary" onclick="cancelarCronoIA()" style="width:auto;margin-top:0;">Cancelar</button>';
     html += '</div>';
     return html;
   }
 
-  function _renderCronoRevisaoAndamento(etapasObra) {
+  function _contarRevisaoMontar() {
+    var rev = cronoIARevisao || {};
+    var nP = 0, nS = 0;
+    (rev.principais || []).forEach(function(p) {
+      if (!p.incluir) return;
+      if (!p.existenteId) nP++;
+      nS += (p.subetapas || []).filter(function(s) { return s.incluir; }).length;
+    });
+    nS += (rev.etapas || []).filter(function(e) { return e.incluir; }).length;
+    return { principais: nP, etapas: nS };
+  }
+
+  function _textoConfirmarMontar() {
+    var c = _contarRevisaoMontar();
+    var partes = [];
+    if (c.principais) partes.push(c.principais + ' etapa' + (c.principais !== 1 ? 's' : '') + ' principa' + (c.principais !== 1 ? 'is' : 'l'));
+    var temHier = (cronoIARevisao && cronoIARevisao.principais || []).length > 0;
+    partes.push(c.etapas + ' ' + (temHier ? 'sub-etapa' : 'etapa') + (c.etapas !== 1 ? 's' : ''));
+    return 'Confirmar e Salvar (' + partes.join(' + ') + ')';
+  }
+
+  function _atualizarBotaoConfirmarMontar() {
+    var b = document.getElementById('crono-rev-confirmar');
+    if (b) b.textContent = _textoConfirmarMontar();
+  }
+
+  function _renderCronoRevisaoAndamento(etapasObra, obra) {
     var rev = cronoIARevisao;
     var ats = rev.atualizacoes || [];
+    var hier = !!(obra && _temHierarquia(obra));
     var html = '<div class="card-title">REVISE O ANDAMENTO</div>';
-    html += '<p style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">Desmarque itens que não quiser. Edite valores se necessário.</p>';
+    html += '<p style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">Desmarque itens que não quiser. Edite valores se necessário.' + (hier ? ' Confira se cada item está na etapa principal certa.' : '') + '</p>';
     var stOpts = [['nao_iniciada','Não iniciada'],['em_andamento','Em andamento'],['concluida','Concluída']];
     ats.forEach(function(a, i) {
       var etapa = etapasObra.find(function(e) { return e.id === a.etapaId; });
       if (!etapa) return;
+      var nomePrinc = hier ? _nomePrincipalDe(obra, etapa) : '';
       html += '<div class="lanc-item' + (a.incluir ? '' : ' desmarcado') + '" id="crono-rev-at-' + i + '">';
       html += '<input type="checkbox" class="lanc-item-check" ' + (a.incluir ? 'checked' : '') + ' onchange="toggleCronoAt(' + i + ',this.checked)">';
       html += '<div class="lanc-item-body">';
+      if (nomePrinc) html += '<div style="font-size:11px;font-weight:700;color:var(--purple);">' + escapeHtml(nomePrinc) + '</div>';
       html += '<div class="lanc-item-label">' + escapeHtml(etapa.nome) + (a.incerto ? ' <span style="color:var(--amber);font-size:11px;">⚠ incerto</span>' : '') + '</div>';
-      html += '<div class="lanc-item-sub">Atual: ' + (Number(etapa.percentual)||0) + '% → Novo: ' + a.percentual + '%</div>';
+      html += '<div class="lanc-item-sub">' + _periodoTxt(etapa) + ' · Atual: ' + (Number(etapa.percentual)||0) + '% → Novo: ' + a.percentual + '%</div>';
       html += '<div class="lanc-item-fields">';
+      if (hier) {
+        html += '<select class="sel-subetapa" onchange="setCronoAtField(' + i + ',\'etapaId\',this.value)">' + _opcoesSubEtapas(obra, a.etapaId, false) + '</select>';
+      }
       html += '<input type="number" min="0" max="100" value="' + a.percentual + '" oninput="setCronoAtField(' + i + ',\'percentual\',this.value)" style="width:70px;">';
       html += '<select onchange="setCronoAtField(' + i + ',\'status\',this.value)">';
       stOpts.forEach(function(o) { html += '<option value="' + o[0] + '"' + (a.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; });
@@ -5945,30 +6736,91 @@
     return html;
   }
 
+  // <option>s com as sub-etapas agrupadas por etapa principal (nomes repetidos ficam claros).
+  function _opcoesSubEtapas(obra, selecionadaId, comOpcaoVazia) {
+    var html = comOpcaoVazia ? '<option value="">— Não ligar ao cronograma —</option>' : '';
+    function opt(e) {
+      return '<option value="' + escapeHtml(e.id) + '"' + (e.id === selecionadaId ? ' selected' : '') + '>'
+        + escapeHtml(e.nome) + ' (' + escapeHtml(_periodoTxt(e)) + ') · ' + (Number(e.percentual) || 0) + '%</option>';
+    }
+    if (!_temHierarquia(obra)) {
+      ((obra.cronograma && obra.cronograma.etapas) || []).forEach(function(e) { html += opt(e); });
+      return html;
+    }
+    _cronoPrincipais(obra).forEach(function(p) {
+      var subs = _subEtapasDe(obra, p.id);
+      if (!subs.length) return;
+      html += '<optgroup label="' + escapeHtml(p.nome) + '">';
+      subs.forEach(function(e) { html += opt(e); });
+      html += '</optgroup>';
+    });
+    var soltas = _subEtapasSemPrincipal(obra);
+    if (soltas.length) {
+      html += '<optgroup label="Sem etapa principal">';
+      soltas.forEach(function(e) { html += opt(e); });
+      html += '</optgroup>';
+    }
+    return html;
+  }
+
   // ── Confirmar ──
 
   function confirmarCronoMontar() {
     var obra = getObra(obraAtualId);
     if (!obra || !cronoIARevisao) return;
     if (!obra.cronograma) obra.cronograma = { etapas: [] };
-    var etapas = (cronoIARevisao.etapas || []).filter(function(e) { return e.incluir && e.nome; });
+    if (!Array.isArray(obra.cronograma.etapas)) obra.cronograma.etapas = [];
+    var rev = cronoIARevisao;
+    var agora = new Date().toISOString();
+    var base = Date.now();
     var ordemBase = obra.cronograma.etapas.length;
-    etapas.forEach(function(e, i) {
-      obra.cronograma.etapas.push({
-        id: 'etapa_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2,5),
-        nome: e.nome.trim(),
+    var k = 0, nPrinc = 0, nEtapas = 0;
+
+    function gravarEtapa(e, principalId) {
+      k++;
+      var pct = Math.min(100, Math.max(0, Number(e.percentual) || 0));
+      var etapa = {
+        id: 'etapa_' + base + '_' + k + '_' + Math.random().toString(36).slice(2,5),
+        nome: String(e.nome).trim(),
         descricao: (e.descricao || '').trim(),
         dataInicioPrevisto: e.dataInicioPrevisto || '',
         dataFimPrevisto: e.dataFimPrevisto || '',
-        ordem: ordemBase + i + 1,
-        percentual: 0,
-        status: 'nao_iniciada',
-        criadaEm: new Date().toISOString()
-      });
+        ordem: ordemBase + k,
+        percentual: pct,
+        status: _statusPorPct(pct),
+        criadaEm: agora
+      };
+      if (principalId) etapa.principalId = principalId;
+      obra.cronograma.etapas.push(etapa);
+      nEtapas++;
+    }
+
+    (rev.principais || []).forEach(function(p, pi) {
+      if (!p.incluir || !String(p.nome || '').trim()) return;
+      var subs = (p.subetapas || []).filter(function(s) { return s.incluir && String(s.nome || '').trim(); });
+      if (!Array.isArray(obra.cronograma.principais)) obra.cronograma.principais = [];
+      var pid = (p.existenteId && obra.cronograma.principais.some(function(x) { return x.id === p.existenteId; })) ? p.existenteId : '';
+      if (!pid) {
+        var ini = p.dataInicio || '', fim = p.dataFim || '';
+        // Sem datas na etapa principal: usa o intervalo das sub-etapas.
+        if (!ini) subs.forEach(function(s) { if (s.dataInicioPrevisto && (!ini || s.dataInicioPrevisto < ini)) ini = s.dataInicioPrevisto; });
+        if (!fim) subs.forEach(function(s) { if (s.dataFimPrevisto && (!fim || s.dataFimPrevisto > fim)) fim = s.dataFimPrevisto; });
+        var maxOrdem = obra.cronograma.principais.reduce(function(m, x) { return Math.max(m, Number(x.ordem) || 0); }, 0);
+        var novo = { id: 'principal_' + base + '_' + pi + '_' + Math.random().toString(36).slice(2,5), nome: String(p.nome).trim(), dataInicio: ini, dataFim: fim, ordem: maxOrdem + 1, criadaEm: agora };
+        obra.cronograma.principais.push(novo);
+        pid = novo.id;
+        nPrinc++;
+      }
+      subs.forEach(function(s) { gravarEtapa(s, pid); });
     });
+    (rev.etapas || []).forEach(function(e) {
+      if (!e.incluir || !String(e.nome || '').trim()) return;
+      gravarEtapa(e, '');
+    });
+
     salvar();
     cronoIAEstado = 'gravado';
-    toast(etapas.length + ' etapa' + (etapas.length!==1?'s':'') + ' adicionada' + (etapas.length!==1?'s':'') + ' ao cronograma!');
+    toast((nPrinc ? nPrinc + ' etapa' + (nPrinc!==1?'s':'') + ' principa' + (nPrinc!==1?'is':'l') + ' e ' : '') + nEtapas + ' etapa' + (nEtapas!==1?'s':'') + ' adicionada' + (nEtapas!==1?'s':'') + ' ao cronograma!');
     render();
   }
 
@@ -5994,10 +6846,33 @@
     cronoIARevisao.etapas[idx].incluir = checked;
     var el = document.getElementById('crono-rev-etapa-' + idx);
     if (el) el.classList.toggle('desmarcado', !checked);
+    _atualizarBotaoConfirmarMontar();
   }
   function setCronoEtapaField(idx, campo, valor) {
     if (!cronoIARevisao || !cronoIARevisao.etapas) return;
     cronoIARevisao.etapas[idx][campo] = valor;
+  }
+  function toggleCronoPrincipalRev(pi, checked) {
+    if (!cronoIARevisao || !cronoIARevisao.principais) return;
+    cronoIARevisao.principais[pi].incluir = checked;
+    var el = document.getElementById('crono-rev-p-' + pi);
+    if (el) el.classList.toggle('desmarcado', !checked);
+    _atualizarBotaoConfirmarMontar();
+  }
+  function setCronoPrincipalRevField(pi, campo, valor) {
+    if (!cronoIARevisao || !cronoIARevisao.principais) return;
+    cronoIARevisao.principais[pi][campo] = valor;
+  }
+  function toggleCronoSubRev(pi, si, checked) {
+    if (!cronoIARevisao || !cronoIARevisao.principais) return;
+    cronoIARevisao.principais[pi].subetapas[si].incluir = checked;
+    var el = document.getElementById('crono-rev-s-' + pi + '-' + si);
+    if (el) el.classList.toggle('desmarcado', !checked);
+    _atualizarBotaoConfirmarMontar();
+  }
+  function setCronoSubRevField(pi, si, campo, valor) {
+    if (!cronoIARevisao || !cronoIARevisao.principais) return;
+    cronoIARevisao.principais[pi].subetapas[si][campo] = valor;
   }
   function toggleCronoAt(idx, checked) {
     if (!cronoIARevisao || !cronoIARevisao.atualizacoes) return;
@@ -6008,6 +6883,7 @@
   function setCronoAtField(idx, campo, valor) {
     if (!cronoIARevisao || !cronoIARevisao.atualizacoes) return;
     cronoIARevisao.atualizacoes[idx][campo] = campo === 'percentual' ? Number(valor) : valor;
+    if (campo === 'etapaId') render();  // atualiza o "Atual: X%" da sub-etapa escolhida
   }
 
   function cancelarCronoIA() { cronoIAEstado = 'entrada'; cronoIARevisao = null; render(); }
@@ -6109,12 +6985,12 @@
       if (datasValidas.length > 0) {
         var iniGeral = datasValidas.reduce(function(a,b) { return b.dataInicioPrevisto < a ? b.dataInicioPrevisto : a; }, datasValidas[0].dataInicioPrevisto);
         var fimGeral = datasValidas.reduce(function(a,b) { return b.dataFimPrevisto > a ? b.dataFimPrevisto : a; }, datasValidas[0].dataFimPrevisto);
-        var diasTotal = _diasEntre(iniGeral, fimGeral);
+        var diasTotal = _duracaoDias(iniGeral, fimGeral);
         y = checkY(y, 7);
         doc.setFont('helvetica','bold'); doc.setTextColor(100,100,100);
         doc.text('Período:', ML, y);
         doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-        doc.text(dateBR(iniGeral) + ' → ' + dateBR(fimGeral) + '  (' + diasTotal + ' dias)', ML + 28, y);
+        doc.text(dateBR(iniGeral) + ' a ' + dateBR(fimGeral) + '  (' + diasTotal + ' dias)', ML + 28, y);
         y += 7;
       }
     }
@@ -6134,10 +7010,14 @@
     doc.text('DURAÇÃO', cols.dur, y+5);
     y += 9;
 
-    etapas.forEach(function(e, i) {
+    var iLinhaEtapa = 0;
+    _cronoLinhas(obra).forEach(function(l) {
+      // Com etapas principais: faixa da etapa principal antes das sub-etapas dela
+      if (l.tipo === 'principal') { y = _pdfFaixaPrincipal(doc, l, y, ML, CW, checkY); return; }
+      var e = l.etapa, i = iLinhaEtapa++;
       var durTxt = '';
       if (e.dataInicioPrevisto && e.dataFimPrevisto) {
-        var d = _diasEntre(e.dataInicioPrevisto, e.dataFimPrevisto);
+        var d = _duracaoDias(e.dataInicioPrevisto, e.dataFimPrevisto);
         durTxt = d + ' dia' + (d!==1?'s':'');
       }
       // CRÍTICO: definir a fonte ANTES de splitTextToSize para obter quebras corretas
@@ -6153,7 +7033,7 @@
 
       if (i % 2 === 0) { doc.setFillColor(252,250,254); doc.rect(ML, y-1, CW, rowH + 2, 'F'); }
       doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(115,1,140);
-      doc.text(String(i+1), cols.n, y+5);
+      doc.text(String(l.num || (i+1)), cols.n, y+5);
       doc.setTextColor(30,30,30);
       doc.text(etNomeLines, cols.nome, y+5);
       doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(60,60,60);
@@ -6192,9 +7072,14 @@
         cur.setMonth(cur.getMonth()+1);
       }
 
+      var ganttLinhas = _cronoLinhas(obra).map(function(l) {
+        return l.tipo === 'principal'
+          ? { nome: l.principal.nome, ini: l.principal.dataInicio, fim: l.principal.dataFim, principal: true }
+          : { nome: l.etapa.nome, ini: l.etapa.dataInicioPrevisto, fim: l.etapa.dataFimPrevisto, principal: false, sub: !!l.principal };
+      });
       var colNome = 42, ganttX = ML + colNome, colW = Math.min(10, Math.floor(CW - colNome) / quins.length);
       var ganttW = quins.length * colW;
-      y = checkY(y, 12 + etapas.length * 8 + 20);
+      y = checkY(y, 12 + ganttLinhas.length * 8 + 20);
 
       // Cabeçalho meses (agrupado)
       var mesGrupos = [];
@@ -6214,8 +7099,9 @@
 
       // Calcular altura total real do Gantt (com a fonte correta antes de split)
       doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
-      var ganttTotalH = etapas.reduce(function(acc, e) {
-        var nl = doc.splitTextToSize(e.nome || '', colNome - 4);
+      var ganttTotalH = ganttLinhas.reduce(function(acc, g) {
+        doc.setFont('helvetica', g.principal ? 'bold' : 'normal'); doc.setFontSize(7.5);
+        var nl = doc.splitTextToSize(_txtPDF(g.nome || ''), colNome - 4 - (g.sub ? 2 : 0));
         return acc + (nl.length > 1 ? 14 : 8);
       }, 0);
 
@@ -6229,22 +7115,23 @@
       });
       y += 5;
 
-      // Linhas por etapa
-      etapas.forEach(function(e, ei) {
+      // Linhas por etapa (com etapas principais: a principal em destaque e as sub-etapas recuadas)
+      ganttLinhas.forEach(function(g) {
         // Fonte correta ANTES de splitTextToSize
-        doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
-        var nomeLabel = doc.splitTextToSize(e.nome || '', colNome - 4);
+        doc.setFont('helvetica', g.principal ? 'bold' : 'normal'); doc.setFontSize(7.5);
+        var recuo = g.sub ? 2 : 0;
+        var nomeLabel = doc.splitTextToSize(_txtPDF(g.nome || ''), colNome - 4 - recuo);
         var rowH = nomeLabel.length > 1 ? 14 : 8;
         y = checkY(y, rowH);
-        doc.setTextColor(30,30,30);
-        doc.text(nomeLabel[0] || '', ML, y+5);
-        if (nomeLabel.length > 1) doc.text(nomeLabel[1], ML, y+10);
+        if (g.principal) doc.setTextColor(115,1,140); else doc.setTextColor(30,30,30);
+        doc.text(nomeLabel[0] || '', ML + recuo, y+5);
+        if (nomeLabel.length > 1) doc.text(nomeLabel[1], ML + recuo, y+10);
 
         quins.forEach(function(q, qi) {
           var qx = ganttX + qi * colW;
-          var ativa = e.dataInicioPrevisto && e.dataFimPrevisto && q.fim >= e.dataInicioPrevisto && q.ini <= e.dataFimPrevisto;
+          var ativa = g.ini && g.fim && q.fim >= g.ini && q.ini <= g.fim;
           if (ativa) {
-            doc.setFillColor(115, 1, 140);
+            if (g.principal) doc.setFillColor(70, 0, 90); else doc.setFillColor(115, 1, 140);
           } else {
             doc.setFillColor(230, 225, 240);
           }
@@ -6258,6 +7145,10 @@
       doc.setFillColor(115,1,140); doc.rect(ML, y, 6, 4, 'F');
       doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(80,80,80);
       doc.text('Duração prevista', ML+8, y+3);
+      if (ganttLinhas.some(function(g) { return g.principal; })) {
+        doc.setFillColor(70,0,90); doc.rect(ML+42, y, 6, 4, 'F');
+        doc.text('Etapa principal', ML+50, y+3);
+      }
       y += 10;
     }
 
@@ -6356,7 +7247,7 @@
 
     // 1. Andamento Geral
     y = secTitle(y, '1. ANDAMENTO GERAL');
-    var pctGeral = _pctGeralCronograma(etapas);
+    var pctGeral = _pctGeralObra(obra);
     var concluidas = etapas.filter(function(e){ return e.status==='concluida'; }).length;
 
     doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
@@ -6373,8 +7264,21 @@
     y += 10;
 
     doc.setTextColor(80,80,80); doc.setFontSize(8);
-    doc.text('Etapas concluídas: ' + concluidas + ' de ' + etapas.length, ML, y);
+    var principaisRel = _cronoPrincipais(obra);
+    doc.text((principaisRel.length ? 'Sub-etapas concluídas: ' : 'Etapas concluídas: ') + concluidas + ' de ' + etapas.length, ML, y);
     y += 6;
+    if (principaisRel.length) {
+      doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
+      doc.text('Percentuais ponderados pela duração (em dias) de cada sub-etapa.', ML, y);
+      y += 6;
+      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(80,80,80);
+      principaisRel.forEach(function(p) {
+        y = checkY(y, 6);
+        doc.text(_txtPDF(p.nome) + ':  ' + _pctPrincipal(obra, p) + '%   (' + dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) + ')', ML, y);
+        y += 5;
+      });
+      y += 1;
+    }
     doc.text('Período do relatório: ' + dateBR(iniPeriodoISO) + ' a ' + dateBR(hoje), ML, y);
     y += 10;
 
@@ -6392,11 +7296,13 @@
     doc.text('SITUAÇÃO', cols2.sit, y+5);
     y += 9;
 
-    etapas.forEach(function(e, ei) {
+    _cronoLinhas(obra).forEach(function(l, ei) {
+      if (l.tipo === 'principal') { y = _pdfFaixaPrincipal(doc, l, y, ML, CW, checkY); return; }
+      var e = l.etapa;
       var ind = _calcIndicadorEtapa(e);
       var pct = Number(e.percentual) || 0;
       var stLabel = e.status==='concluida' ? 'Concluída' : e.status==='em_andamento' ? 'Em andamento' : 'Não iniciada';
-      var prazoTxt = (e.dataInicioPrevisto && e.dataFimPrevisto) ? dateBR(e.dataInicioPrevisto) + ' → ' + dateBR(e.dataFimPrevisto) : '—';
+      var prazoTxt = (e.dataInicioPrevisto && e.dataFimPrevisto) ? dateBR(e.dataInicioPrevisto) + ' a ' + dateBR(e.dataFimPrevisto) : '—';
       var nomeLines = doc.splitTextToSize(e.nome||'', 55);
       var rowH = Math.max(8, nomeLines.length * 5);
       y = checkY(y, rowH + 2);
@@ -6421,7 +7327,20 @@
 
     // 3. Progresso visual (barras por etapa)
     y = secTitle(y, '3. PROGRESSO POR ETAPA');
-    etapas.forEach(function(e) {
+    _cronoLinhas(obra).forEach(function(l) {
+      if (l.tipo === 'principal') {
+        y = checkY(y, 16);
+        doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(115,1,140);
+        var pl = doc.splitTextToSize(_txtPDF(l.principal.nome), CW - 20);
+        doc.text(pl[0] || '', ML, y + 4);
+        doc.text(l.pct + '%', ML + CW, y + 4, { align: 'right' });
+        doc.setFillColor(220,215,235); doc.rect(ML, y + 6, CW, 3, 'F');
+        if (l.pct > 0) { doc.setFillColor(70,0,90); doc.rect(ML, y + 6, CW * Math.min(100, l.pct) / 100, 3, 'F'); }
+        doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
+        y += 13;
+        return;
+      }
+      var e = l.etapa;
       y = checkY(y, 12);
       var pct = Number(e.percentual) || 0;
       var nomeLabel = doc.splitTextToSize(e.nome||'', 55);
@@ -6464,15 +7383,16 @@
     }
 
     // 5. Próximas etapas
-    var proximas = etapas.filter(function(e) { return e.status !== 'concluida'; }).slice(0, 4);
+    var proximas = _cronoLinhas(obra).filter(function(l) { return l.tipo === 'etapa'; }).map(function(l) { return l.etapa; })
+      .filter(function(e) { return e.status !== 'concluida'; }).slice(0, 4);
     if (proximas.length > 0) {
       y = secTitle(y, diariosPeriodo.length > 0 ? '5. PRÓXIMAS ETAPAS' : '4. PRÓXIMAS ETAPAS');
       proximas.forEach(function(e) {
         y = checkY(y, 8);
         doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(115,1,140);
-        doc.text('→', ML, y+4);
+        doc.text('•', ML, y+4);  // a seta "→" não existe nas fontes padrão do PDF
         doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-        var txt = e.nome;
+        var txt = _txtPDF(_nomeCompletoSub(obra, e));
         if (e.status === 'em_andamento' && e.dataFimPrevisto) {
           var diasR = _diasEntre(hoje, e.dataFimPrevisto);
           txt += ': conclusão prevista ' + dateBR(e.dataFimPrevisto) + (diasR >= 0 ? ' (' + diasR + ' dia' + (diasR!==1?'s':'') + ' restante' + (diasR!==1?'s':'') + ')' : ' — prazo vencido');
@@ -6507,6 +7427,291 @@
 
     var slug = (obra.nome||'obra').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30);
     doc.save('andamento-' + slug + '-' + hoje + '.pdf');
+  }
+
+  // Faixa de etapa principal nas tabelas dos PDFs (nome, período, nº de sub-etapas e %).
+  function _pdfFaixaPrincipal(doc, l, y, ML, CW, checkY) {
+    var p = l.principal;
+    var perTxt = (p.dataInicio && p.dataFim) ? dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) + ' (' + _duracaoDias(p.dataInicio, p.dataFim) + ' dias)' : '';
+    var info = (perTxt ? perTxt + '  ·  ' : '') + l.subs.length + ' sub-etapa' + (l.subs.length !== 1 ? 's' : '');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+    var nomeLines = doc.splitTextToSize(_txtPDF((l.num ? l.num + '. ' : '') + p.nome), CW - 30);
+    var h = nomeLines.length * 5 + 9;
+    y = checkY(y, h + 3);
+    doc.setFillColor(235, 228, 245); doc.rect(ML, y - 1, CW, h, 'F');
+    doc.setTextColor(115, 1, 140);
+    doc.text(nomeLines, ML + 2, y + 4);
+    doc.setFontSize(11);
+    doc.text(l.pct + '%', ML + CW - 2, y + 5, { align: 'right' });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(90, 90, 90);
+    doc.text(info, ML + 2, y + 4 + nomeLines.length * 5);
+    doc.setTextColor(30, 30, 30);
+    return y + h + 3;
+  }
+
+  // ── PDF 3: Relatório de UMA etapa principal ──
+  // Traz só a etapa principal, as sub-etapas dela, os percentuais e os lançamentos
+  // do Diário de Obra com data dentro do período da etapa.
+
+  function gerarRelatorioEtapaPrincipal(principalId) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = _cronoPrincipais(obra).find(function(x) { return x.id === principalId; });
+    if (!p) { alert('Etapa principal não encontrada.'); return; }
+    function _doGerar(logoURL) {
+      if (window.jspdf) { _gerarRelatorioEtapaPrincipal(obra, p, logoURL); return; }
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = function() { _gerarRelatorioEtapaPrincipal(obra, p, logoURL); };
+      s.onerror = function() { alert('Erro ao carregar biblioteca de PDF. Verifique sua conexão.'); };
+      document.head.appendChild(s);
+    }
+    _fetchLogoDataURL(_doGerar);
+  }
+
+  // Lançamentos do diário dentro do período da etapa principal (datas inclusivas), do mais antigo ao mais novo.
+  function _lancamentosDaEtapa(obra, p) {
+    if (!p.dataInicio || !p.dataFim) return [];
+    return (obra.diario || []).filter(function(d) { return d.data && d.data >= p.dataInicio && d.data <= p.dataFim; })
+      .sort(function(a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });
+  }
+
+  function _gerarRelatorioEtapaPrincipal(obra, p, logoURL) {
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    var PW = 210, PH = 297, ML = 15, CW = 180;
+    var info = obra.info || {};
+    var hoje = hojeISO();
+    var subs = _subEtapasDe(obra, p.id);
+    var pct = Math.round(_pctPonderado(subs));
+    var st = _statusPrincipal(subs);
+    var ind = _indicadorPrincipal(p, subs);
+    var dias = (p.dataInicio && p.dataFim) ? _duracaoDias(p.dataInicio, p.dataFim) : 0;
+    var periodoTxt = (p.dataInicio && p.dataFim) ? dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) : 'sem datas';
+    var registros = _lancamentosDaEtapa(obra, p);
+    var nomeEtapa = _txtPDF(p.nome);
+    function corInd(i) { return i.pdfCor === 'green' ? [5,150,105] : i.pdfCor === 'red' ? [220,38,38] : i.pdfCor === 'amber' ? [217,119,6] : [150,150,150]; }
+
+    function addHeader() {
+      doc.setFillColor(115, 1, 140); doc.rect(0, 0, PW, 14, 'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+      doc.text('AS CONSTRUCTION', ML, 9);
+      doc.setFont('helvetica','normal');
+      doc.text('Relatório da Etapa', PW - ML, 9, { align: 'right' });
+      doc.setTextColor(30,30,30);
+    }
+    function checkY(y, extra) { extra = extra || 10; if (y + extra > PH - 18) { doc.addPage(); addHeader(); return 22; } return y; }
+    function secTitle(y, txt) {
+      y = checkY(y, 14);
+      doc.setFillColor(245, 240, 250); doc.rect(ML, y, CW, 7, 'F');
+      doc.setTextColor(115,1,140); doc.setFont('helvetica','bold'); doc.setFontSize(9);
+      doc.text(txt, ML + 3, y + 5);
+      doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
+      return y + 11;
+    }
+
+    // ── CAPA ──
+    doc.setFillColor(115, 1, 140); doc.rect(0, 0, PW, 38, 'F');
+    if (logoURL) { try { doc.addImage(logoURL, 'PNG', ML, 6, 44, 22); } catch(e) {} }
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    doc.text('AS CONSTRUCTION', PW - ML, 14, { align: 'right' });
+
+    doc.setTextColor(30,30,30);
+    doc.setFont('helvetica','bold'); doc.setFontSize(10);
+    doc.text('RELATÓRIO DA ETAPA', PW/2, 58, { align: 'center' });
+    doc.setFontSize(17); doc.setTextColor(115,1,140);
+    var capaNome = doc.splitTextToSize(nomeEtapa, CW - 10);
+    doc.text(capaNome, PW/2, 72, { align: 'center' });
+    var yc = 72 + capaNome.length * 8 + 4;
+    doc.setTextColor(30,30,30); doc.setFont('helvetica','bold'); doc.setFontSize(12);
+    var capaObra = doc.splitTextToSize(_txtPDF(obra.nome || ''), CW - 10);
+    doc.text(capaObra, PW/2, yc, { align: 'center' });
+    yc += capaObra.length * 6 + 4;
+    if (info.clienteRazaoSocial) {
+      doc.setFont('helvetica','normal'); doc.setFontSize(11);
+      doc.text(_txtPDF(info.clienteRazaoSocial), PW/2, yc, { align: 'center' });
+      yc += 8;
+    }
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(80,80,80);
+    doc.text('Período da etapa: ' + periodoTxt + (dias ? ' (' + dias + ' dias)' : ''), PW/2, yc + 4, { align: 'center' });
+    doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.setTextColor(115,1,140);
+    doc.text(pct + '% concluída', PW/2, yc + 22, { align: 'center' });
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(100,100,100);
+    doc.text('Emitido em: ' + dateBR(hoje), PW/2, yc + 32, { align: 'center' });
+
+    // ── CORPO ──
+    doc.addPage(); addHeader();
+    var y = 24;
+
+    // 1. Resumo da etapa
+    y = secTitle(y, '1. RESUMO DA ETAPA');
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(115,1,140);
+    var nomeLinhas = doc.splitTextToSize(nomeEtapa, CW);
+    doc.text(nomeLinhas, ML, y + 1);
+    y += nomeLinhas.length * 5 + 4;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
+    doc.text('Conclusão da etapa:', ML, y);
+    doc.setFontSize(20); doc.setTextColor(115,1,140);
+    doc.text(pct + '%', ML + 48, y + 1);
+    y += 8;
+    doc.setFillColor(220,215,235); doc.rect(ML, y, CW, 6, 'F');
+    if (pct > 0) { doc.setFillColor(st === 'concluida' ? 5 : 115, st === 'concluida' ? 150 : 1, st === 'concluida' ? 105 : 140); doc.rect(ML, y, CW * Math.min(100, pct) / 100, 6, 'F'); }
+    y += 11;
+    var concluidas = subs.filter(function(e) { return e.status === 'concluida'; }).length;
+    var linhasResumo = [
+      ['Período:', periodoTxt + (dias ? '  (' + dias + ' dias)' : '')],
+      ['Status:', _statusLabel(st)],
+      ['Sub-etapas:', subs.length + ' (' + concluidas + ' concluída' + (concluidas !== 1 ? 's' : '') + ')'],
+      ['Lançamentos do dia:', registros.length + ' no período da etapa']
+    ];
+    linhasResumo.forEach(function(r) {
+      y = checkY(y, 6);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
+      doc.text(r[0], ML, y);
+      doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
+      doc.text(r[1], ML + 40, y);
+      y += 6;
+    });
+    y = checkY(y, 6);
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
+    doc.text('Situação:', ML, y);
+    var ci = corInd(ind); doc.setTextColor(ci[0], ci[1], ci[2]);
+    doc.text(ind.label, ML + 40, y);
+    y += 7;
+    doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
+    doc.text('Percentual da etapa = média das sub-etapas ponderada pela duração (em dias) de cada uma.', ML, y);
+    doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
+    y += 9;
+
+    // 2. Sub-etapas
+    y = secTitle(y, '2. SUB-ETAPAS (' + subs.length + ')');
+    var cols = { nome: ML + 2, prazo: ML + 66, dias: ML + 108, pct: ML + 122, status: ML + 136, sit: ML + 160 };
+    function cabecalhoSubs() {
+      doc.setFillColor(240,240,245); doc.rect(ML, y, CW, 7, 'F');
+      doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(80,80,80);
+      doc.text('SUB-ETAPA', cols.nome, y + 5);
+      doc.text('PRAZO PREVISTO', cols.prazo, y + 5);
+      doc.text('DIAS', cols.dias, y + 5);
+      doc.text('%', cols.pct, y + 5);
+      doc.text('STATUS', cols.status, y + 5);
+      doc.text('SITUAÇÃO', cols.sit, y + 5);
+      y += 9;
+    }
+    if (!subs.length) {
+      doc.setFontSize(8.5); doc.setTextColor(120,120,120);
+      doc.text('Nenhuma sub-etapa cadastrada nesta etapa principal.', ML, y + 2);
+      doc.setTextColor(30,30,30);
+      y += 10;
+    } else {
+      cabecalhoSubs();
+      subs.forEach(function(e, i) {
+        var pe = Number(e.percentual) || 0;
+        var ie = _calcIndicadorEtapa(e);
+        doc.setFont('helvetica','normal'); doc.setFontSize(8);
+        var nl = doc.splitTextToSize(_txtPDF(e.nome || ''), 62);
+        var rowH = Math.max(8, nl.length * 4.5 + 3);
+        var yAntes = y;
+        y = checkY(y, rowH + 2);
+        if (y !== yAntes) cabecalhoSubs();
+        if (i % 2 === 0) { doc.setFillColor(252,250,254); doc.rect(ML, y - 1, CW, rowH + 1, 'F'); }
+        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
+        doc.text(nl, cols.nome, y + 4);
+        doc.setFontSize(7.5);
+        doc.text((e.dataInicioPrevisto ? dateBR(e.dataInicioPrevisto) : '?') + ' a ' + (e.dataFimPrevisto ? dateBR(e.dataFimPrevisto) : '?'), cols.prazo, y + 4);
+        doc.text(String(_duracaoDias(e.dataInicioPrevisto, e.dataFimPrevisto)), cols.dias, y + 4);
+        doc.setFont('helvetica','bold'); doc.setTextColor(115,1,140);
+        doc.text(pe + '%', cols.pct, y + 4);
+        doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
+        doc.text(_statusLabel(e.status), cols.status, y + 4);
+        var c2 = corInd(ie);
+        doc.setFont('helvetica','bold'); doc.setTextColor(c2[0], c2[1], c2[2]);
+        doc.text(ie.label, cols.sit, y + 4);
+        doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
+        y += rowH + 2;
+      });
+      y += 2;
+      y = checkY(y, 8);
+      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(115,1,140);
+      var somaDias = subs.reduce(function(s, e) { return s + _duracaoDias(e.dataInicioPrevisto, e.dataFimPrevisto); }, 0);
+      doc.text('Etapa principal (ponderado por ' + somaDias + ' dias de sub-etapas): ' + pct + '%', ML + CW, y + 2, { align: 'right' });
+      doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
+      y += 9;
+    }
+
+    // 3. Progresso por sub-etapa
+    if (subs.length) {
+      y = secTitle(y, '3. PROGRESSO POR SUB-ETAPA');
+      subs.forEach(function(e) {
+        y = checkY(y, 10);
+        var pe = Math.min(100, Math.max(0, Number(e.percentual) || 0));
+        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
+        var nl = doc.splitTextToSize(_txtPDF(e.nome || ''), 55);
+        doc.text(nl[0] || '', ML, y + 4);
+        var barX = ML + 58, barW = CW - 76;
+        doc.setFillColor(220,215,235); doc.rect(barX, y + 1, barW, 5, 'F');
+        if (pe > 0) {
+          if (e.status === 'concluida') doc.setFillColor(5,150,105); else doc.setFillColor(115,1,140);
+          doc.rect(barX, y + 1, barW * pe / 100, 5, 'F');
+        }
+        doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(115,1,140);
+        doc.text(pe + '%', barX + barW + 3, y + 5);
+        doc.setTextColor(30,30,30);
+        y += 9;
+      });
+      y += 4;
+    }
+
+    // 4. Lançamentos do dia dentro do período da etapa
+    y = secTitle(y, (subs.length ? '4' : '3') + '. LANÇAMENTOS DO DIA NO PERÍODO (' + periodoTxt + ')');
+    if (!registros.length) {
+      doc.setFontSize(8.5); doc.setTextColor(120,120,120);
+      doc.text('Nenhum lançamento no Diário de Obra dentro do período desta etapa.', ML, y + 2);
+      doc.setTextColor(30,30,30);
+      y += 10;
+    } else {
+      registros.forEach(function(d) {
+        doc.setFont('helvetica','normal'); doc.setFontSize(8);
+        var descLines = doc.splitTextToSize(_txtPDF(d.descricao || ''), CW - 28);
+        var badges = [];
+        if (d.percentual !== null && d.percentual !== undefined && d.percentual !== '') badges.push(d.percentual + '%');
+        var etapaReg = d.etapaId ? ((obra.cronograma && obra.cronograma.etapas) || []).find(function(e) { return e.id === d.etapaId; }) : null;
+        if (etapaReg) badges.push(_txtPDF(_nomeCompletoSub(obra, etapaReg)));
+        else if (d.etapa) badges.push(_txtPDF(d.etapa));
+        var badgeLines = badges.length ? doc.splitTextToSize(badges.join('  ·  '), CW - 28) : [];
+        var blockH = Math.max(9, descLines.length * 4.5 + badgeLines.length * 4.5 + 4);
+        y = checkY(y, blockH);
+        doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(115,1,140);
+        doc.text(dateBR(d.data), ML, y + 4);
+        doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
+        doc.text(descLines, ML + 28, y + 4);
+        if (badgeLines.length) { doc.setFontSize(7.5); doc.setTextColor(100,100,100); doc.text(badgeLines, ML + 28, y + 4 + descLines.length * 4.5); }
+        doc.setTextColor(30,30,30);
+        doc.setDrawColor(235,230,242); doc.line(ML, y + blockH - 1, ML + CW, y + blockH - 1);
+        y += blockH + 1;
+      });
+      y += 4;
+    }
+
+    // Nota de rodapé do documento
+    y = checkY(y, 16);
+    doc.setDrawColor(200,190,215); doc.line(ML, y, ML + CW, y);
+    y += 6;
+    doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
+    doc.text('Relatório somente desta etapa. Não contém informações financeiras internas.', ML, y);
+    y += 8;
+    doc.setFont('helvetica','bold'); doc.setTextColor(115,1,140);
+    doc.text('AS Construction', PW - ML, y, { align: 'right' });
+
+    // Numeração das páginas
+    var totalPgs = doc.getNumberOfPages();
+    for (var pg = 1; pg <= totalPgs; pg++) {
+      doc.setPage(pg);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(150,150,150);
+      doc.text('AS Construction  ·  ' + nomeEtapa + '  ·  ' + dateBR(hoje), PW/2, PH - 5, { align: 'center' });
+      doc.text('Pág. ' + pg + ' / ' + totalPgs, PW - ML, PH - 5, { align: 'right' });
+    }
+
+    doc.save('relatorio-' + _slugArquivo(p.nome) + '-' + _slugArquivo(obra.nome) + '-' + hoje + '.pdf');
   }
 
   function salvarMargemPrevista() {
@@ -6753,10 +7958,10 @@
       doc.text('Nenhum cronograma cadastrado para esta obra.', ML + 2, y); y += 10;
     } else {
       // Andamento geral
-      var andGeral = Math.round(etapas.reduce(function(s, e) { return s + Number(e.percentual || 0); }, 0) / etapas.length);
+      var andGeral = _pctGeralObra(obra);
       checkPage(8);
       doc.setTextColor(80, 80, 80); doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-      doc.text('Andamento geral (média das etapas):', ML + 2, y);
+      doc.text(_temHierarquia(obra) ? 'Andamento geral (ponderado pela duração das sub-etapas):' : 'Andamento geral (média das etapas):', ML + 2, y);
       doc.setFont('helvetica', 'bold'); doc.setTextColor(115, 1, 140);
       doc.text(andGeral + '%', PW - MR - 2, y, { align: 'right' });
       y += 8;
@@ -6773,7 +7978,22 @@
       y += 5;
       doc.setDrawColor(220, 220, 220); doc.line(ML, y - 2, PW - MR, y - 2);
 
-      etapas.forEach(function(e) {
+      _cronoLinhas(obra).forEach(function(l) {
+        if (l.tipo === 'principal') {
+          var pp = l.principal;
+          checkPage(12);
+          doc.setFillColor(235, 228, 245); doc.rect(ML, y - 4, CW, 7, 'F');
+          doc.setTextColor(115, 1, 140); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5);
+          var pn = doc.splitTextToSize(_txtPDF(pp.nome), 75);
+          doc.text(pn[0] || '', ML + 2, y);
+          doc.text(l.pct + '%', ML + 80, y);
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(90, 90, 90);
+          doc.text(_statusLabel(_statusPrincipal(l.subs)).toUpperCase(), ML + 95, y);
+          if (pp.dataInicio && pp.dataFim) doc.text(dateBR(pp.dataInicio) + ' a ' + dateBR(pp.dataFim), ML + 135, y);
+          y += 8;
+          return;
+        }
+        var e = l.etapa;
         // Determina status e cor
         var atrasada = e.status !== 'concluida' && e.dataFimPrevisto && e.dataFimPrevisto < hoje;
         var statusEtapa, corEtapa;
@@ -6799,7 +8019,7 @@
         doc.setFontSize(7.5);
         doc.text(statusEtapa, ML + 95, y);
         doc.setTextColor(100, 100, 100); doc.setFontSize(7.5); doc.setFont('helvetica', 'normal');
-        var prevStr = (e.dataInicioPrevisto ? dateBR(e.dataInicioPrevisto) : '?') + ' → ' + (e.dataFimPrevisto ? dateBR(e.dataFimPrevisto) : '?');
+        var prevStr = (e.dataInicioPrevisto ? dateBR(e.dataInicioPrevisto) : '?') + ' a ' + (e.dataFimPrevisto ? dateBR(e.dataFimPrevisto) : '?');
         doc.text(prevStr, ML + 135, y);
         y += rowH;
         doc.setDrawColor(240, 240, 240); doc.line(ML, y - 1, PW - MR, y - 1);
@@ -7097,7 +8317,13 @@
   window._onAuthStateChanged = async function(user) {
     usuarioAtual = user;
     if (!user) { telaAtual = 'login'; render(); return; }
+    window.__cronoReorganizadoAgora = false;
     await carregarDaFirestore();
+    if (_firestoreHadData) {
+      _guardarBackupsCronogramaNoAparelho();
+      // O cronograma foi organizado em etapas principais agora: grava (aparelho + nuvem).
+      if (window.__cronoReorganizadoAgora) { window.__cronoReorganizadoAgora = false; salvar(); }
+    }
     if (verificarMigracao()) return;
     if (telaAtual === 'login') telaAtual = 'home';
     render();
