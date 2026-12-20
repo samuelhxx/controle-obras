@@ -2178,11 +2178,29 @@
 
     html += '<div class="card" style="margin-top:0; padding: 12px 18px;">';
     html += '<div style="display:flex; justify-content:space-between; align-items:center;">';
-    html += '<div style="font-size:11px; color:#888;">claude-sonnet-4-20250514</div>';
+    html += '<div style="font-size:11px; color:#888;">' + escapeHtml(window._anthropicModelo || 'claude-sonnet-4-6') + '</div>';
     html += '<button class="btn-mini" onclick="abrirModalChaveIA()">Alterar chave</button>';
     html += '</div></div>';
 
     return html;
+  }
+
+  // ============ IA: disponibilidade e mensagens de erro ============
+  function iaPronta() {
+    if (window._anthropicSend) return true;
+    if (window._anthropicErroCarregamento) {
+      alert('Não foi possível carregar a IA. Verifique a internet e recarregue o app.');
+    } else {
+      alert('A IA ainda está carregando. Aguarde alguns segundos e tente de novo.');
+    }
+    return false;
+  }
+
+  function explicarErroIA(e) {
+    if (e instanceof SyntaxError) return 'A IA respondeu, mas fora do formato esperado. Tente de novo ou divida o texto em partes menores.';
+    const msgApi = window._anthropicExplicarErro ? window._anthropicExplicarErro(e) : null;
+    if (msgApi) return msgApi;
+    return (e && e.message) ? e.message : String(e);
   }
 
   function abrirModalChaveIA() {
@@ -2191,21 +2209,45 @@
       '<div style="font-size:13px; color:#555; margin-bottom:14px;">Cole sua chave abaixo. Ela fica salva apenas no seu dispositivo (localStorage) e é enviada diretamente para a Anthropic — nunca para outro servidor.</div>' +
       '<label class="field-label">API Key</label>' +
       '<input type="password" id="ia-api-key" placeholder="sk-ant-..." value="' + escapeHtml(atual) + '" autocomplete="off">' +
+      '<div id="ia-chave-status" style="font-size:13px; line-height:1.45; margin-top:10px;"></div>' +
       '<div class="modal-actions">' +
         '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>' +
-        '<button class="btn-primary" style="margin-top:0" onclick="salvarChaveIA()">Salvar</button>' +
+        '<button class="btn-primary" id="ia-chave-salvar" style="margin-top:0" onclick="salvarChaveIA()">Salvar e testar</button>' +
       '</div>';
     document.getElementById('modal-content').innerHTML = html;
     document.getElementById('modal-bg').classList.add('show');
     setTimeout(() => { const el = document.getElementById('ia-api-key'); if (el) el.focus(); }, 100);
   }
 
-  function salvarChaveIA() {
-    const chave = (document.getElementById('ia-api-key').value || '').trim();
+  async function salvarChaveIA() {
+    // Remove espaços, quebras de linha e aspas que às vezes vêm junto ao copiar a chave
+    const chave = (document.getElementById('ia-api-key').value || '').replace(/\s+/g, '').replace(/^["']+|["']+$/g, '');
     if (!chave) { alert('Informe a chave de API.'); return; }
     localStorage.setItem(KEY_IA, chave);
-    fecharModal();
-    render();
+
+    const status = document.getElementById('ia-chave-status');
+    const btn = document.getElementById('ia-chave-salvar');
+    const aviso = chave.indexOf('sk-ant-api') === 0 ? '' :
+      '<div style="color:var(--amber); margin-bottom:6px;">Atenção: chaves da API da Anthropic começam com "sk-ant-api". Confira se copiou a chave certa.</div>';
+
+    if (!window._anthropicSend) {
+      if (status) status.innerHTML = aviso + 'Chave salva. A IA ainda não carregou, então não deu para testar agora.';
+      render();
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Testando...'; }
+    if (status) status.innerHTML = aviso + '<span style="color:var(--ink-3);">Testando a chave com a Anthropic...</span>';
+    try {
+      await window._anthropicSend(chave, null, [{ role: 'user', content: 'Responda apenas: ok' }], 16);
+      if (status) status.innerHTML = '<span style="color:var(--green); font-weight:600;">✅ Chave funcionando.</span>';
+      setTimeout(function () { fecharModal(); render(); toast('Chave da IA funcionando'); }, 1200);
+    } catch (e) {
+      console.error('Teste da chave falhou:', e);
+      if (status) status.innerHTML = aviso + '<span style="color:var(--red); font-weight:600;">❌ A chave foi salva, mas não funcionou.</span><br>' + escapeHtml(explicarErroIA(e));
+      if (btn) { btn.disabled = false; btn.textContent = 'Salvar e testar'; }
+      render();
+    }
   }
 
   function iaKeyDown(event) {
@@ -2225,6 +2267,7 @@
     const input = document.getElementById('ia-input');
     const mensagem = input ? input.value.trim() : '';
     if (!mensagem) return;
+    if (!iaPronta()) return;
 
     chatMensagens.push({ role: 'user', content: mensagem });
     iaCarregando = true;
@@ -2234,13 +2277,18 @@
     try {
       const calc = calcularObra(obra);
       const system = gerarContextoObra(obra, calc);
-      if (!window._anthropicSend) {
-        throw new Error('SDK ainda carregando — aguarde um instante e tente novamente.');
-      }
-      const text = await window._anthropicSend(apiKey, system, chatMensagens);
+      // Não reenvia à IA as perguntas que deram erro nem as mensagens de erro
+      const historico = [];
+      chatMensagens.forEach(function (m, i) {
+        const proxima = chatMensagens[i + 1];
+        if (m.erro || (m.role === 'user' && proxima && proxima.erro)) return;
+        historico.push({ role: m.role, content: m.content });
+      });
+      const text = await window._anthropicSend(apiKey, system, historico);
       chatMensagens.push({ role: 'assistant', content: text });
     } catch (e) {
-      chatMensagens.push({ role: 'assistant', content: '⚠️ Erro ao consultar a IA: ' + e.message });
+      console.error('Erro na IA:', e);
+      chatMensagens.push({ role: 'assistant', content: '⚠️ ' + explicarErroIA(e), erro: true });
     }
 
     iaCarregando = false;
@@ -5009,9 +5057,7 @@
     var apiKey = localStorage.getItem(KEY_IA);
     if (!apiKey) { abrirModalChaveIA(); return; }
 
-    if (!window._anthropicSend) {
-      alert('SDK ainda carregando — aguarde e tente novamente.'); return;
-    }
+    if (!iaPronta()) return;
 
     var obra = getObra(obraAtualId);
     if (!obra) return;
@@ -5071,7 +5117,7 @@
       console.error('Erro ao interpretar lançamento:', e);
       lancamentoEstado = 'entrada';
       render();
-      toast('Erro ao interpretar. Verifique sua chave de API e tente novamente.');
+      alert('Não foi possível interpretar.\n\n' + explicarErroIA(e));
     }
   }
 
@@ -5235,7 +5281,7 @@
 
     var apiKey = localStorage.getItem(KEY_IA);
     if (!apiKey) { abrirModalChaveIA(); return; }
-    if (!window._anthropicSend) { alert('SDK ainda carregando — aguarde e tente novamente.'); return; }
+    if (!iaPronta()) return;
 
     var obra = getObra(obraAtualId);
     if (!obra) return;
@@ -5322,7 +5368,7 @@
       console.error('Erro ao interpretar informações:', e);
       lancamentoEstado = 'entrada';
       render();
-      toast('Erro ao interpretar. Verifique sua chave de API e tente novamente.');
+      alert('Não foi possível interpretar.\n\n' + explicarErroIA(e));
     }
   }
 
@@ -5725,7 +5771,7 @@
 
     var apiKey = localStorage.getItem(KEY_IA);
     if (!apiKey) { abrirModalChaveIA(); return; }
-    if (!window._anthropicSend) { alert('SDK ainda carregando — aguarde e tente novamente.'); return; }
+    if (!iaPronta()) return;
 
     var obra = getObra(obraAtualId);
     if (!obra) return;
@@ -5775,7 +5821,7 @@
       console.error(e);
       cronoIAEstado = 'entrada';
       render();
-      toast('Erro ao interpretar. Verifique sua chave de API e tente novamente.');
+      alert('Não foi possível interpretar.\n\n' + explicarErroIA(e));
     }
   }
 
@@ -5826,7 +5872,7 @@
       console.error(e);
       cronoIAEstado = 'entrada';
       render();
-      toast('Erro ao interpretar. Verifique sua chave de API e tente novamente.');
+      alert('Não foi possível interpretar.\n\n' + explicarErroIA(e));
     }
   }
 
@@ -7091,17 +7137,58 @@
 </script>
 
 <script type="module">
-  import Anthropic from 'https://esm.sh/@anthropic-ai/sdk';
-  window._anthropicSend = async function(apiKey, system, messages) {
-    const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-    const msg = await client.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1024,
-      system: system,
-      messages: messages
-    });
-    return msg.content[0].text;
-  };
+  // SDK oficial da Anthropic com versão FIXA. Sem versão, o esm.sh entrega sempre a mais nova,
+  // e uma versão nova pode mudar o comportamento do app sem aviso. Para atualizar, troque o número e teste.
+  const MODELO_IA = 'claude-sonnet-4-6';
+  window._anthropicModelo = MODELO_IA;
+
+  import('https://esm.sh/@anthropic-ai/sdk@1.23.0').then(function (mod) {
+    const Anthropic = mod.default;
+
+    window._anthropicSend = async function (apiKey, system, messages, maxTokens) {
+      const client = new Anthropic({ apiKey: apiKey, dangerouslyAllowBrowser: true });
+      const params = { model: MODELO_IA, max_tokens: maxTokens || 16000, messages: messages };
+      if (system) params.system = system;
+      const msg = await client.messages.create(params);
+      const texto = msg.content
+        .filter(function (b) { return b.type === 'text'; })
+        .map(function (b) { return b.text; })
+        .join('');
+      if (!texto) throw new Error('A IA não devolveu resposta (motivo: ' + msg.stop_reason + '). Tente de novo.');
+      return texto;
+    };
+
+    // Traduz os erros da API em mensagens claras. Ordem: classes mais específicas primeiro.
+    window._anthropicExplicarErro = function (e) {
+      const CONSOLE = 'platform.claude.com';
+      if (e instanceof Anthropic.AuthenticationError)
+        return 'Chave de API inválida ou desativada. Gere uma chave nova em ' + CONSOLE + ' (menu API Keys) e cole em "Alterar chave".';
+      if (e instanceof Anthropic.PaymentRequiredError)
+        return 'A conta da Anthropic está sem créditos. Adicione créditos em ' + CONSOLE + ' (menu Billing). A assinatura do Claude (Pro/Max) não cobre o uso da API.';
+      if (e instanceof Anthropic.EnforcedSpendLimitReachedError)
+        return 'A conta atingiu o limite de gasto mensal. Aumente o limite em ' + CONSOLE + ' (menu Limits).';
+      if (e instanceof Anthropic.RateLimitError)
+        return 'Muitos pedidos à IA em pouco tempo. Aguarde um minuto e tente de novo.';
+      if (e instanceof Anthropic.PermissionDeniedError)
+        return 'Esta chave não tem permissão para usar a IA. Confira a chave e a organização em ' + CONSOLE + '.';
+      if (e instanceof Anthropic.NotFoundError)
+        return 'O modelo de IA do app (' + MODELO_IA + ') não está disponível para esta conta.';
+      if (e instanceof Anthropic.BadRequestError)
+        return 'A Anthropic recusou o pedido: "' + (e.apiMessage || e.message) + '". Se a mensagem falar em "credit balance", a conta está sem créditos: adicione em ' + CONSOLE + ' (menu Billing).';
+      if (e instanceof Anthropic.OverloadedError || e instanceof Anthropic.InternalServerError)
+        return 'Os servidores da Anthropic estão sobrecarregados ou instáveis. Tente de novo em alguns minutos.';
+      if (e instanceof Anthropic.APIConnectionTimeoutError)
+        return 'A IA demorou demais para responder. Tente de novo.';
+      if (e instanceof Anthropic.APIConnectionError)
+        return 'Sem conexão com a Anthropic. Verifique a internet e tente de novo.';
+      if (e instanceof Anthropic.APIError)
+        return 'Erro da API da Anthropic (' + (e.status || 'sem código') + '): ' + (e.apiMessage || e.message);
+      return null;
+    };
+  }).catch(function (e) {
+    console.error('Falha ao carregar o SDK da Anthropic:', e);
+    window._anthropicErroCarregamento = e;
+  });
 </script>
 
 </body>
