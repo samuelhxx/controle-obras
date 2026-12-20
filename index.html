@@ -709,16 +709,75 @@
   .crono-rev-principal.desmarcado { opacity:0.45; }
   [data-theme="dark"] .crono-principal { border-color:rgba(255,255,255,0.10); }
   [data-theme="dark"] .crono-principal-head { background:rgba(255,255,255,0.04); }
+  /* Fotos do Lançamento do dia / Diário */
+  .lanc-fotos-box { margin-top:12px; border:1.5px dashed rgba(115,1,140,0.28); border-radius:12px; padding:10px 12px; position:relative; }
+  .lanc-fotos-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .lanc-fotos-titulo { font-size:13px; font-weight:700; color:var(--ink-2); }
+  .lanc-fotos-box label.btn-mini, .lanc-fotos-top .btn-mini { display:inline-block; flex-shrink:0; }
+  .lanc-fotos-file { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; left:0; top:0; }
+  .lanc-fotos-grade { display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:8px; margin-top:10px; }
+  .lanc-foto { position:relative; aspect-ratio:1 / 1; border-radius:10px; overflow:hidden; background:rgba(0,0,0,0.06); }
+  .lanc-foto img { width:100%; height:100%; object-fit:cover; display:block; cursor:pointer; }
+  .lanc-foto button { position:absolute; top:4px; right:4px; width:28px; height:28px; border-radius:50%; border:none; background:rgba(0,0,0,0.62); color:#fff; font-size:17px; line-height:28px; padding:0; cursor:pointer; font-family:inherit; }
+  .lanc-fotos-proc { font-size:12px; color:var(--ink-3); margin-top:8px; }
+  .lanc-fotos-ajuda { font-size:12px; color:var(--ink-3); margin-top:6px; line-height:1.4; }
+  .lanc-fotos-erro { font-size:12px; color:var(--red); margin-top:8px; line-height:1.4; }
+  .diario-fotos-data { font-size:12px; font-weight:700; color:var(--purple); margin:12px 0 0; }
+  .foto-grande { width:100%; max-height:70vh; object-fit:contain; border-radius:10px; display:block; background:rgba(0,0,0,0.05); }
+  [data-theme="dark"] .lanc-fotos-box { border-color:rgba(255,255,255,0.18); }
+  [data-theme="dark"] .lanc-foto { background:rgba(255,255,255,0.06); }
+  /* Ambientes (m²) e pendências de cada etapa principal */
+  .crono-principal-area { font-weight:700; color:var(--ink-2); }
+  .crono-pend-chip { font-size:11px; font-weight:700; color:var(--amber); }
+  .crono-box { border:1px solid rgba(115,1,140,0.12); border-radius:12px; padding:10px 12px; margin:10px 0 2px; background:rgba(115,1,140,0.025); }
+  .crono-box-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+  .crono-box-titulo { font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--purple); }
+  .crono-box-top .btn-mini { padding:5px 10px; flex-shrink:0; }
+  .crono-box-vazio { font-size:12px; color:var(--ink-3); line-height:1.45; }
+  .crono-box-nota { font-size:11px; color:var(--ink-3); margin-top:6px; }
+  .crono-amb-linha { display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--ink-2); padding:5px 0; border-top:1px dashed rgba(0,0,0,0.07); }
+  .crono-amb-linha:first-of-type { border-top:none; }
+  .crono-amb-linha span:last-child { font-weight:700; white-space:nowrap; color:var(--ink); }
+  .crono-pend-lista { margin:2px 0 0 18px; padding:0; font-size:13px; color:var(--ink-2); line-height:1.45; }
+  .crono-pend-lista li { margin:3px 0; }
+  .crono-area-total { font-size:12px; color:var(--ink-2); margin-top:4px; }
+  .rel-periodo-opcoes { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 14px; }
+  .rel-periodo-opcoes .rel-quinzena-pill { flex:1 1 calc(50% - 6px); min-width:0; }
+  .rel-periodo-mes-input { display:block; width:100%; min-height:48px; padding:12px 14px; font-size:15px; border:1.5px solid rgba(0,0,0,0.10); border-radius:var(--radius-input); font-family:inherit; background:var(--bg); color:var(--ink); -webkit-appearance:none; appearance:none; }
+  [data-theme="dark"] .rel-periodo-mes-input { background:#1C1C1E; border-color:rgba(255,255,255,0.10); color:var(--ink); }
+  .rel-periodo-preview { margin:12px 0 2px; padding:10px 12px; border-radius:10px; background:var(--bg); font-size:13px; color:var(--ink-2); text-align:center; }
+  .amb-etapa-nome { font-size:13px; font-weight:700; color:var(--purple); margin:-6px 0 6px; }
+  .amb-ajuda { font-size:12px; color:var(--ink-3); margin-bottom:10px; line-height:1.45; }
+  .amb-cab { display:flex; gap:6px; font-size:11px; font-weight:700; color:var(--ink-3); padding:0 36px 4px 2px; }
+  .amb-cab span:first-child { flex:1; }
+  .amb-cab span:last-child { width:92px; }
+  .amb-linha, .pend-linha { display:flex; gap:6px; align-items:center; margin-bottom:6px; }
+  .amb-linha .amb-nome { flex:1; min-width:0; }
+  .amb-linha .amb-area { width:92px; flex-shrink:0; text-align:right; }
+  .pend-linha .pend-texto { flex:1; min-width:0; resize:vertical; }
+  .amb-linha .btn-mini, .pend-linha .btn-mini { padding:7px 10px; flex-shrink:0; }
+  .amb-total { font-size:13px; color:var(--ink-2); margin-top:10px; text-align:right; }
+  [data-theme="dark"] .crono-box { border-color:rgba(255,255,255,0.10); background:rgba(255,255,255,0.03); }
+  [data-theme="dark"] .crono-amb-linha { border-top-color:rgba(255,255,255,0.08); }
   @media (max-width: 767px) {
     .crono-layout { display:flex; flex-direction:column; }
     .crono-layout > .crono-col-lista { order:-1; }
+  }
+  /* Topo da obra no celular: botões numa linha e o nome da obra na linha de baixo, com a largura toda.
+     Assim o nome quebra só entre palavras (antes ficava espremido e quebrava no meio: "Refor/ma"). */
+  .header-title.obra-title { word-wrap: normal; overflow-wrap: break-word; word-break: normal; hyphens: manual; -webkit-hyphens: manual; }
+  @media (max-width: 767px) {
+    .header.header-obra { flex-wrap: wrap; row-gap: 14px; padding: 16px 18px 18px; }
+    .header-obra .header-left { order: 3; flex: 1 1 100%; min-width: 0; }
+    .header-obra .header-acoes { margin-left: auto; }
+    .header-obra .header-title.obra-title { margin-top: 0; line-height: 1.25; }
   }
 </style>
 </head>
 <body>
 <div class="container">
   <div id="root"></div>
-  <div class="footer">Dados salvos no seu dispositivo</div>
+  <div class="footer">Dados salvos na nuvem, na sua conta</div>
 </div>
 
 <div class="modal-bg" id="modal-bg" onclick="fecharModalSeFora(event)">
@@ -777,6 +836,13 @@
   let lancamentoTexto    = '';
   let lancamentoRevisao  = null;
   let lancamentoModo     = 'dia';   // 'dia' | 'info'
+  // Fotos do Lançamento do dia (ainda não salvas): [{ tmpId, obraId, dataURL, largura, altura, bytes }]
+  let lancamentoFotos           = [];
+  let lancamentoFotosData       = '';     // data escolhida para as fotos ('' = a do lançamento / hoje)
+  let lancamentoFotosDataManual = false;  // true quando o usuário mudou a data na mão
+  let lancamentoFotosProcessando = 0;     // fotos sendo comprimidas agora
+  let lancamentoFotosEnvio      = null;   // { total, feitas, falhas, terminado, erro } durante o envio
+  let _fotoMiniCache            = {};     // id da foto → miniatura (para a tela)
 
   let cronoEtapaEditandoId = null;
   let cronoIAEstado        = 'entrada';  // 'entrada'|'carregando'|'revisao'|'gravado'
@@ -837,6 +903,7 @@
       return o;
     });
     _migrarCronogramaEmEtapasPrincipais(lista);
+    _migrarMetragemAmbientes(lista);
     return lista;
   }
 
@@ -952,6 +1019,86 @@
     (estado.obras || []).forEach(function(o) {
       if (!o.cronogramaBackup || !o.cronogramaBackup.cronograma) return;
       try { localStorage.setItem(_cronoBackupKey(o.id), JSON.stringify(o.cronogramaBackup)); } catch (e) {}
+    });
+  }
+
+  // ── Backup completo de uma obra (antes de mudanças automáticas nos dados dela) ──
+  // 1) neste aparelho, na hora; 2) na nuvem, num documento separado ao lado dos dados das obras
+  //    (enviado logo após o login e ANTES de gravar a mudança); se a nuvem recusar esse documento,
+  //    a cópia vai dentro da própria obra (que já vai para a nuvem). A obra guarda onde está o backup.
+  function _backupObraKey(obraId) { return 'asConstruction_backup_obra_' + obraId; }
+
+  function _fazerBackupObra(o, motivo) {
+    var agora = new Date().toISOString();
+    var copia = JSON.parse(JSON.stringify(o));
+    var id = 'backup_obra_' + String(o.id || 'obra').replace(/[^A-Za-z0-9_-]/g, '_') + '_' + agora.replace(/\D/g, '').slice(0, 14);
+    var bk = { id: id, criadoEm: agora, motivo: motivo, obraId: o.id, obraNome: o.nome, obra: copia };
+    try { localStorage.setItem(_backupObraKey(o.id), JSON.stringify(bk)); } catch (e) {}
+    if (!Array.isArray(window.__backupsObraParaNuvem)) window.__backupsObraParaNuvem = [];
+    window.__backupsObraParaNuvem.push(bk);
+    o.backupObra = { id: id, criadoEm: agora, motivo: motivo, aparelho: _backupObraKey(o.id), nuvem: '' };
+    return bk;
+  }
+
+  // ── Metragem por ambiente ──
+  // obra.cronograma.principais[i].ambientes = [{ id, nome, area }]  (área em m²; a da etapa é a soma)
+  // Cadastro pedido para a obra "Reforma de 7 banheiros, 175 m2" (uma vez só, com backup antes).
+  function _metragemPedida() {
+    return {
+      nomeObra: 'Reforma de 7 banheiros, 175 m2',
+      totalM2: 175,
+      etapas: [
+        { numero: 1, ambientes: [['Banheiro masculino 1', 20.5], ['Banheiro feminino 1', 15]] },
+        { numero: 2, ambientes: [['Vestiário feminino', 26.5], ['Banheiro masculino 2', 17.5]] },
+        { numero: 3, ambientes: [['Vestiário masculino', 76.5], ['Banheiro feminino 2', 7.5], ['Banheiro dos motoristas', 11.5]] }
+      ]
+    };
+  }
+
+  // Número da etapa principal pelo nome ("Etapa 1 – 2 banheiros" → 1; sem número → 0).
+  function _numeroEtapaPrincipal(nome) {
+    var m = String(nome || '').match(/^\s*etapa\s*0*(\d+)(?!\d)/i);
+    return m ? Number(m[1]) : 0;
+  }
+
+  function _ambientesDe(p) { return (p && Array.isArray(p.ambientes)) ? p.ambientes : []; }
+
+  // Pendências da etapa principal: obra.cronograma.principais[i].pendencias = [{ id, texto, criadaEm, origem }]
+  function _textoPendencia(x) { return String(x && typeof x === 'object' ? (x.texto || '') : (x || '')).trim(); }
+  function _pendenciasDe(p) {
+    return ((p && Array.isArray(p.pendencias)) ? p.pendencias : []).filter(function(x) { return !!_textoPendencia(x); });
+  }
+
+  // Obras com o nome pedido (sem diferença de acento, pontuação ou "m²"/"m2").
+  function _obrasComONome(obras, nomeObra) {
+    var alvo = _normTexto(nomeObra);
+    var achadas = obras.filter(function(o) { return o && _normTexto(o.nome) === alvo; });
+    if (achadas.length) return achadas;
+    var parecidas = obras.filter(function(o) { var n = _normTexto(o && o.nome); return n.indexOf('7banheiros') !== -1 && n.indexOf('175') !== -1; });
+    return parecidas.length === 1 ? parecidas : [];
+  }
+
+  function _migrarMetragemAmbientes(obras) {
+    var pedido = _metragemPedida();
+    _obrasComONome(obras, pedido.nomeObra).forEach(function(o) {
+      if (o.metragemCadastradaEm) return;   // já foi feito (depois disso, quem manda é o que o usuário editar)
+      var principais = (o.cronograma && Array.isArray(o.cronograma.principais)) ? o.cronograma.principais : [];
+      if (!principais.length) return;
+      var alvos = [];
+      pedido.etapas.forEach(function(def) {
+        var p = principais.find(function(x) { return _numeroEtapaPrincipal(x.nome) === def.numero; })
+             || principais.find(function(x) { return x.id === 'principal_' + def.numero; });
+        if (p && !_ambientesDe(p).length && alvos.every(function(a) { return a.p !== p; })) alvos.push({ p: p, def: def });
+      });
+      if (!alvos.length) return;
+      // 1) BACKUP da obra inteira antes de mexer
+      _fazerBackupObra(o, 'Obra como estava antes de cadastrar a metragem por ambiente');
+      // 2) Cadastra os ambientes
+      alvos.forEach(function(a) {
+        a.p.ambientes = a.def.ambientes.map(function(x, j) { return { id: 'amb_' + a.def.numero + '_' + (j + 1), nome: x[0], area: x[1] }; });
+      });
+      o.metragemCadastradaEm = new Date().toISOString();
+      window.__metragemCadastradaAgora = true;
     });
   }
 
@@ -1110,13 +1257,14 @@
     const status = getStatusInfo(obra.status);
 
     // Header com hamburger
-    let html = '<div class="header" style="gap:12px;">';
+    let html = '<div class="header header-obra" style="gap:12px;">';
     html += '<button class="btn-hamburger" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>';
     html += '<div class="header-left">';
-    html += '<div class="header-title obra-title">' + escapeHtml(obra.nome) + '</div>';
+    // "175 m2" não se separa no fim da linha
+    html += '<div class="header-title obra-title">' + escapeHtml(obra.nome).replace(/(\d)\s+(m²|m2|m)(?=$|[\s,.;)])/gi, '$1&nbsp;$2') + '</div>';
     html += '<div class="header-sub">Contrato: ' + brl(obra.contrato || 0) + ' | ' + status.nome + '</div>';
     html += '</div>';
-    html += '<div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">';
+    html += '<div class="header-acoes" style="display:flex;gap:8px;align-items:center;flex-shrink:0;">';
     if (usuarioAtual) html += '<button class="btn-logout" onclick="sair()">Sair</button>';
     html += '<button class="btn-theme" onclick="toggleTema()" title="Alternar tema">' + (temaEscuro ? '&#9728;' : '&#9681;') + '</button>';
     html += '<button class="btn-back" onclick="voltarHome()">&#8592; Voltar</button>';
@@ -2477,6 +2625,7 @@
     return _schemaObj({
       atualizacoes: _schemaLista({ etapaId: { type: 'string' }, percentual: { type: 'number' },
         status: { type: 'string', enum: ['nao_iniciada', 'em_andamento', 'concluida'] }, incerto: { type: 'boolean' } }),
+      pendencias: _schemaLista({ principalId: { type: 'string' }, texto: { type: 'string' }, incerto: { type: 'boolean' } }),
       incertos: _schemaTextos()
     });
   }
@@ -4519,6 +4668,7 @@
     _fetchLogoDataURL(_doGerar);
   }
 
+  // Logo original em PNG, no tamanho real dele (window._logoTamanho guarda largura/altura para não esticar).
   function _fetchLogoDataURL(callback) {
     if (window._logoDataURL) { callback(window._logoDataURL); return; }
     const img = new Image();
@@ -4526,8 +4676,9 @@
     img.onload = function() {
       try {
         const cv = document.createElement('canvas');
-        cv.width = img.width; cv.height = img.height;
+        cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height;
         cv.getContext('2d').drawImage(img, 0, 0);
+        window._logoTamanho = { w: cv.width, h: cv.height };
         window._logoDataURL = cv.toDataURL('image/png');
         callback(window._logoDataURL);
       } catch(e) { callback(null); }
@@ -4911,6 +5062,7 @@
       });
     }
 
+    html += _htmlFotosDoPeriodo(obra, isoInicio, isoFim);
     html += '<button class="btn-secondary" onclick="gerarPDFDiario()" style="margin-top:12px;font-size:13px;">Exportar PDF do Diário</button>';
     html += '</div></div>';
 
@@ -5143,6 +5295,7 @@
           : 'Descreva o dia em texto livre. A IA interpreta e mostra o que vai lançar — você confirma antes de gravar.')
       + '</p>'
       + '<textarea id="lanc-input" rows="5" placeholder="' + (lancamentoModo === 'info' ? placeholderInfo : placeholderDia) + '" style="width:100%;">' + escapeHtml(lancamentoTexto) + '</textarea>'
+      + '<div id="lanc-fotos-box" class="lanc-fotos-box" data-revisao="0"' + (lancamentoModo === 'info' ? ' style="display:none;"' : '') + '>' + _htmlFotosLancamento(false) + '</div>'
       + '<button class="btn-primary" onclick="interpretarLancamento()">Interpretar →</button>'
       + '<button class="btn-secondary" onclick="lancamentoTexto=\'\';var el=document.getElementById(\'lanc-input\');if(el)el.value=\'\';" style="margin-top:8px;">Limpar</button>'
       + '<p style="font-size:11px;color:var(--ink-3);margin-top:10px;text-align:center;">A IA nunca grava sem sua confirmação.</p>'
@@ -5305,12 +5458,20 @@
       html += '<div style="color:var(--ink-3);text-align:center;padding:16px;font-size:14px;">Nenhum item interpretado no relato.</div>';
     }
 
+    rev._totalIncluidos = totalIncluidos;
+    html += '<div id="lanc-fotos-box" class="lanc-fotos-box" data-revisao="1" style="margin-top:16px;">' + _htmlFotosLancamento(true) + '</div>';
     html += '<div style="border-top:1px solid rgba(0,0,0,0.06);margin-top:16px;padding-top:14px;display:flex;gap:8px;flex-wrap:wrap;">';
-    html += '<button class="btn-primary" onclick="confirmarLancamento()" style="flex:1;margin-top:0;">Confirmar e Lançar (' + totalIncluidos + ' itens)</button>';
+    html += '<button class="btn-primary" id="lanc-confirmar" onclick="confirmarLancamento()" style="flex:1;margin-top:0;">' + _textoConfirmarLancamento() + '</button>';
     html += '<button class="btn-secondary" onclick="cancelarLancamento()" style="width:auto;margin-top:0;">Cancelar</button>';
     html += '</div>';
     html += '</div>';
     return html;
+  }
+
+  function _textoConfirmarLancamento() {
+    var n = (lancamentoRevisao && lancamentoRevisao._totalIncluidos) || 0;
+    var nf = _fotosLancamentoDaObra().length;
+    return 'Confirmar e Lançar (' + n + ' itens' + (nf ? ' + ' + nf + ' foto' + (nf !== 1 ? 's' : '') : '') + ')';
   }
 
   function _renderLancamentoGravado() {
@@ -5346,6 +5507,7 @@
     return '<div class="card" style="text-align:center;padding:32px 24px;">'
       + '<div style="font-size:18px;font-weight:700;color:var(--purple);margin-bottom:10px;">Lançado com sucesso!</div>'
       + (conts.length > 0 ? '<div style="font-size:14px;color:var(--ink-2);margin-bottom:20px;">' + conts.join(', ') + '</div>' : '')
+      + '<div id="lanc-fotos-status" style="margin:-8px 0 18px;">' + _htmlStatusFotos() + '</div>'
       + '<button class="btn-primary" onclick="trocarAba(\'resumo\')" style="margin-bottom:8px;">Ver Resumo</button>'
       + '<button class="btn-secondary" onclick="novoLancamento()">Novo Lançamento</button>'
       + '</div>';
@@ -5518,6 +5680,8 @@
     var rev = lancamentoRevisao;
     var hoje = hojeISO();
     var totalGravado = 0;
+    var elDataFotos = document.getElementById('lanc-fotos-data');
+    var dataFotos = (elDataFotos && elDataFotos.value) || _dataFotosLancamento();
 
     if (!obra.diarias) obra.diarias = [];
     (rev.diarias || []).forEach(function(d) {
@@ -5632,8 +5796,10 @@
 
     salvar();
     lancamentoEstado = 'gravado';
+    lancamentoFotosEnvio = null;
     toast(totalGravado + ' item' + (totalGravado !== 1 ? 'ns' : '') + ' lançado' + (totalGravado !== 1 ? 's' : '') + '!');
     render();
+    if (_fotosLancamentoDaObra().length) _enviarFotosDoLancamento(obra, dataFotos);
   }
 
   function cancelarLancamento() {
@@ -5643,10 +5809,337 @@
   }
 
   function novoLancamento() {
+    var pendentes = _fotosLancamentoDaObra().length;
+    if (pendentes && !(lancamentoFotosEnvio && !lancamentoFotosEnvio.terminado)) {
+      if (!confirm(pendentes + ' foto' + (pendentes !== 1 ? 's' : '') + ' não foi' + (pendentes !== 1 ? 'ram' : '') + ' enviada' + (pendentes !== 1 ? 's' : '') + ' para a nuvem. Começar um lançamento novo e descartar?')) return;
+      lancamentoFotos = lancamentoFotos.filter(function(f) { return f.obraId !== obraAtualId; });
+    }
     lancamentoEstado = 'entrada';
     lancamentoRevisao = null;
     lancamentoTexto = '';
+    lancamentoFotosData = '';
+    lancamentoFotosDataManual = false;
+    lancamentoFotosEnvio = null;
     render();
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // FOTOS DO LANÇAMENTO DO DIA
+  // Cada foto: comprimida no aparelho (lado maior ≤ 1600 px, JPEG) e guardada na nuvem, na mesma
+  // pasta "dados" das obras, num documento próprio (foto_...), porque um documento só aguenta 1 MB.
+  // Na obra fica a lista leve: obra.fotos = [{ id, data, criadoEm, largura, altura, bytes }].
+  // ═══════════════════════════════════════════════════════════
+
+  function _fotosDaObra(obra) { return (obra && Array.isArray(obra.fotos)) ? obra.fotos.filter(function(f) { return f && f.id && f.data; }) : []; }
+  function _fotosLancamentoDaObra() { return lancamentoFotos.filter(function(f) { return f.obraId === obraAtualId; }); }
+
+  function _comprimirFoto(arquivo) {
+    var LADO_MAX = 1600, LIMITE = 900000;   // LIMITE: tamanho do texto da foto (bem abaixo de 1 MB)
+    return new Promise(function(resolve, reject) {
+      var nome = (arquivo && arquivo.name) || 'foto';
+      var ehImagem = arquivo && (/^image\//.test(arquivo.type || '') || /\.(jpe?g|png|heic|heif|webp|gif|bmp)$/i.test(nome));
+      if (!ehImagem) { reject(new Error('"' + nome + '" não é uma foto.')); return; }
+      var url = URL.createObjectURL(arquivo);
+      var img = new Image();
+      img.onload = function() {
+        try {
+          var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+          if (!w0 || !h0) throw new Error('A foto "' + nome + '" está vazia.');
+          var lado = LADO_MAX, dataURL = '', w = 0, h = 0;
+          for (var tentativa = 0; tentativa < 6; tentativa++) {
+            var esc = Math.min(1, lado / Math.max(w0, h0));
+            w = Math.max(1, Math.round(w0 * esc)); h = Math.max(1, Math.round(h0 * esc));
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var qualidades = [0.82, 0.74, 0.66, 0.58, 0.5];
+            for (var q = 0; q < qualidades.length; q++) {
+              dataURL = cv.toDataURL('image/jpeg', qualidades[q]);
+              if (dataURL.length <= LIMITE) break;
+            }
+            cv.width = 0; cv.height = 0;   // libera a memória (importante no iPhone)
+            if (dataURL.length <= LIMITE) break;
+            lado = Math.round(lado * 0.8);
+          }
+          URL.revokeObjectURL(url);
+          if (dataURL.indexOf('data:image/jpeg') !== 0 || dataURL.length > LIMITE) throw new Error('Não foi possível comprimir a foto "' + nome + '".');
+          resolve({ dataURL: dataURL, largura: w, altura: h, bytes: Math.round((dataURL.length - 23) * 3 / 4) });
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function() { URL.revokeObjectURL(url); reject(new Error('Não foi possível abrir a foto "' + nome + '".')); };
+      img.src = url;
+    });
+  }
+
+  // Miniatura pequena (para a tela) a partir da foto já comprimida.
+  function _miniaturaDe(dataURL, lado) {
+    return new Promise(function(resolve) {
+      var img = new Image();
+      img.onload = function() {
+        try {
+          var esc = Math.min(1, (lado || 240) / Math.max(img.width, img.height));
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(img.width * esc)); cv.height = Math.max(1, Math.round(img.height * esc));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          var out = cv.toDataURL('image/jpeg', 0.7);
+          cv.width = 0; cv.height = 0;
+          resolve(out);
+        } catch (e) { resolve(dataURL); }
+      };
+      img.onerror = function() { resolve(dataURL); };
+      img.src = dataURL;
+    });
+  }
+
+  async function _fotosEscolhidas(input) {
+    var arquivos = Array.prototype.slice.call((input && input.files) || []);
+    if (input) input.value = '';
+    if (!arquivos.length) return;
+    var obraId = obraAtualId;
+    lancamentoFotosProcessando += arquivos.length;
+    _atualizarFotosLancamentoUI();
+    var erros = [];
+    for (var i = 0; i < arquivos.length; i++) {
+      try {
+        var f = await _comprimirFoto(arquivos[i]);
+        lancamentoFotos.push(Object.assign({ tmpId: 'tmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), obraId: obraId }, f));
+      } catch (e) { erros.push(e && e.message ? e.message : String(e)); }
+      lancamentoFotosProcessando = Math.max(0, lancamentoFotosProcessando - 1);
+      _atualizarFotosLancamentoUI();
+    }
+    if (erros.length) alert(erros.join('\n'));
+  }
+
+  function removerFotoLancamento(tmpId) {
+    lancamentoFotos = lancamentoFotos.filter(function(f) { return f.tmpId !== tmpId; });
+    _atualizarFotosLancamentoUI();
+  }
+
+  function setLancFotosData(v) {
+    lancamentoFotosData = v || '';
+    lancamentoFotosDataManual = !!v;
+  }
+
+  // Data do lançamento: a que mais aparece nos itens marcados (diário primeiro); senão hoje.
+  function _dataDoLancamento(rev) {
+    var cont = {}, melhor = '', max = 0;
+    function conta(lista, peso) {
+      (lista || []).forEach(function(x) {
+        if (!x || x.incluir === false || !/^\d{4}-\d{2}-\d{2}$/.test(String(x.data || ''))) return;
+        cont[x.data] = (cont[x.data] || 0) + peso;
+        if (cont[x.data] > max) { max = cont[x.data]; melhor = x.data; }
+      });
+    }
+    if (rev) { conta(rev.diario, 3); conta(rev.diarias, 1); conta(rev.avulsos, 1); conta(rev.materiais, 1); }
+    return melhor || hojeISO();
+  }
+
+  function _dataFotosLancamento() {
+    if (lancamentoFotosDataManual && lancamentoFotosData) return lancamentoFotosData;
+    if (lancamentoEstado === 'revisao' && lancamentoRevisao && !lancamentoRevisao.infoModo) return _dataDoLancamento(lancamentoRevisao);
+    return lancamentoFotosData || hojeISO();
+  }
+
+  // Caixa de fotos (tela de entrada e revisão do Lançamento do dia)
+  function _htmlFotosLancamento(naRevisao) {
+    var fotos = _fotosLancamentoDaObra();
+    var html = '<input type="file" id="lanc-fotos-input" class="lanc-fotos-file" accept="image/*" multiple onchange="_fotosEscolhidas(this)">';
+    html += '<div class="lanc-fotos-top"><span class="lanc-fotos-titulo">📷 Fotos' + (fotos.length ? ' (' + fotos.length + ')' : '') + '</span>';
+    html += '<label for="lanc-fotos-input" class="btn-mini" role="button">+ Anexar fotos</label></div>';
+    if (!fotos.length && !lancamentoFotosProcessando) {
+      html += '<div class="lanc-fotos-ajuda">Opcional. As fotos ficam ligadas à data do lançamento e saem no relatório.</div>';
+    }
+    if (fotos.length) {
+      html += '<div class="lanc-fotos-grade">';
+      fotos.forEach(function(f) {
+        html += '<div class="lanc-foto"><img src="' + f.dataURL + '" alt="Foto anexada"><button type="button" onclick="removerFotoLancamento(\'' + f.tmpId + '\')" aria-label="Tirar esta foto">×</button></div>';
+      });
+      html += '</div>';
+    }
+    if (lancamentoFotosProcessando) html += '<div class="lanc-fotos-proc">Preparando ' + lancamentoFotosProcessando + ' foto' + (lancamentoFotosProcessando !== 1 ? 's' : '') + '…</div>';
+    if (fotos.length) {
+      html += '<label class="field-label" for="lanc-fotos-data" style="margin-top:12px;">Data das fotos</label>';
+      html += '<input type="date" id="lanc-fotos-data" value="' + _dataFotosLancamento() + '" onchange="setLancFotosData(this.value)">';
+      if (naRevisao) html += '<div class="lanc-fotos-ajuda">Vem com a data do lançamento. As fotos são salvas junto quando você confirmar.</div>';
+      else html += '<button type="button" class="btn-secondary" onclick="salvarSoFotosLancamento()" style="margin-top:8px;">Salvar só as fotos</button>';
+    }
+    return html;
+  }
+
+  function _atualizarFotosLancamentoUI() {
+    var box = document.getElementById('lanc-fotos-box');
+    if (box) box.innerHTML = _htmlFotosLancamento(box.getAttribute('data-revisao') === '1');
+    var b = document.getElementById('lanc-confirmar');
+    if (b && lancamentoRevisao) b.textContent = _textoConfirmarLancamento();
+  }
+
+  // Envia as fotos para a nuvem (uma por vez) e anota na obra. Devolve { enviadas, falhas }.
+  async function _enviarFotosDaObra(obra, fotos, data, aoProgredir) {
+    var enviadas = [], falhas = [];
+    for (var i = 0; i < fotos.length; i++) {
+      var f = fotos[i];
+      var id = 'foto_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      var agora = new Date().toISOString();
+      try {
+        if (!usuarioAtual || !window._fbdb) throw new Error('Sem conexão com a nuvem. Entre na sua conta e tente de novo.');
+        await _comTempoLimite(_docDados(id).set({ id: id, tipo: 'foto', obraId: obra.id, obraNome: obra.nome, data: data,
+          dataURL: f.dataURL, largura: f.largura, altura: f.altura, bytes: f.bytes, criadoEm: agora }), 60000);
+        if (!Array.isArray(obra.fotos)) obra.fotos = [];
+        obra.fotos.push({ id: id, data: data, criadoEm: agora, largura: f.largura, altura: f.altura, bytes: f.bytes });
+        enviadas.push(f);
+      } catch (e) {
+        console.error('Foto (nuvem):', e);
+        falhas.push({ foto: f, erro: e });
+      }
+      if (aoProgredir) aoProgredir(enviadas.length, falhas.length);
+    }
+    if (enviadas.length) salvar();
+    return { enviadas: enviadas, falhas: falhas };
+  }
+
+  function _msgErroFoto(e) {
+    var code = e && (e.code || '');
+    if (/permission/i.test(code)) return 'A nuvem recusou a gravação da foto (sem permissão).';
+    if (/resource-exhausted|quota/i.test(code)) return 'O espaço/limite da nuvem acabou por hoje.';
+    if (/unavailable|deadline/i.test(code) || /demorou/i.test(e && e.message || '')) return 'Sem internet ou a nuvem não respondeu.';
+    return (e && e.message) ? e.message : 'Erro desconhecido.';
+  }
+
+  // "Salvar só as fotos" (sem texto para a IA)
+  async function salvarSoFotosLancamento() {
+    var obra = getObra(obraAtualId);
+    var fotos = _fotosLancamentoDaObra();
+    if (!obra || !fotos.length) return;
+    var el = document.getElementById('lanc-fotos-data');
+    var data = (el && el.value) || _dataFotosLancamento();
+    var r = await _enviarFotosDaObra(obra, fotos, data);
+    lancamentoFotos = lancamentoFotos.filter(function(f) { return r.enviadas.indexOf(f) === -1; });
+    lancamentoFotosData = ''; lancamentoFotosDataManual = false;
+    _atualizarFotosLancamentoUI();
+    if (r.falhas.length) alert(r.falhas.length + ' foto' + (r.falhas.length !== 1 ? 's' : '') + ' não ' + (r.falhas.length !== 1 ? 'foram salvas' : 'foi salva') + '. ' + _msgErroFoto(r.falhas[0].erro) + '\nElas continuam aqui para tentar de novo.');
+    if (r.enviadas.length) toast(r.enviadas.length + ' foto' + (r.enviadas.length !== 1 ? 's' : '') + ' salva' + (r.enviadas.length !== 1 ? 's' : '') + ' em ' + dateBR(data) + '.');
+  }
+
+  // Depois de "Confirmar e Lançar": envia as fotos com a data do lançamento.
+  async function _enviarFotosDoLancamento(obra, data) {
+    var fotos = _fotosLancamentoDaObra();
+    if (!fotos.length) return;
+    lancamentoFotosEnvio = { total: fotos.length, feitas: 0, falhas: 0, terminado: false, data: data };
+    _atualizarStatusFotosUI();
+    var r = await _enviarFotosDaObra(obra, fotos, data, function(ok, ruins) {
+      lancamentoFotosEnvio.feitas = ok; lancamentoFotosEnvio.falhas = ruins; _atualizarStatusFotosUI();
+    });
+    lancamentoFotos = lancamentoFotos.filter(function(f) { return r.enviadas.indexOf(f) === -1; });
+    if (!r.falhas.length) { lancamentoFotosData = ''; lancamentoFotosDataManual = false; }
+    lancamentoFotosEnvio.terminado = true;
+    lancamentoFotosEnvio.erro = r.falhas.length ? _msgErroFoto(r.falhas[0].erro) : '';
+    _atualizarStatusFotosUI();
+    if (r.enviadas.length) toast(r.enviadas.length + ' foto' + (r.enviadas.length !== 1 ? 's' : '') + ' salva' + (r.enviadas.length !== 1 ? 's' : '') + '.');
+  }
+
+  function _htmlStatusFotos() {
+    var e = lancamentoFotosEnvio;
+    if (!e) return '';
+    if (!e.terminado) return '<div class="lanc-fotos-proc">Enviando fotos para a nuvem: ' + (e.feitas + e.falhas) + ' de ' + e.total + '…</div>';
+    var html = '';
+    if (e.feitas) html += '<div style="font-size:14px;color:var(--ink-2);">📷 ' + e.feitas + ' foto' + (e.feitas !== 1 ? 's' : '') + ' salva' + (e.feitas !== 1 ? 's' : '') + ' em ' + dateBR(e.data) + '</div>';
+    if (e.falhas) {
+      html += '<div class="lanc-fotos-erro">' + e.falhas + ' foto' + (e.falhas !== 1 ? 's' : '') + ' não ' + (e.falhas !== 1 ? 'foram salvas' : 'foi salva') + '. ' + escapeHtml(e.erro || '') + '</div>';
+      html += '<button class="btn-secondary" onclick="tentarFotosDeNovo()" style="margin-top:8px;">Tentar enviar as fotos de novo</button>';
+    }
+    return html;
+  }
+
+  function _atualizarStatusFotosUI() {
+    var el = document.getElementById('lanc-fotos-status');
+    if (el) el.innerHTML = _htmlStatusFotos();
+  }
+
+  function tentarFotosDeNovo() {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    _enviarFotosDoLancamento(obra, (lancamentoFotosEnvio && lancamentoFotosEnvio.data) || _dataFotosLancamento());
+  }
+
+  // Foto guardada na nuvem (texto da imagem). Não guarda a foto grande na memória.
+  async function _carregarFotoNuvem(id) {
+    if (!usuarioAtual || !window._fbdb) throw new Error('Sem conexão com a nuvem.');
+    var snap = await _comTempoLimite(_docDados(id).get(), 25000);
+    if (!snap.exists) throw new Error('Foto não encontrada na nuvem.');
+    var d = snap.data() || {};
+    if (!d.dataURL) throw new Error('Foto vazia.');
+    return d.dataURL;
+  }
+
+  // Coloca as miniaturas nas <img data-foto-id> que ainda estão sem imagem.
+  async function _carregarMiniaturasPendentes() {
+    var imgs = Array.prototype.slice.call(document.querySelectorAll('img[data-foto-id]:not([data-ok])'));
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i], id = img.getAttribute('data-foto-id');
+      img.setAttribute('data-ok', '1');
+      try {
+        if (!_fotoMiniCache[id]) _fotoMiniCache[id] = await _miniaturaDe(await _carregarFotoNuvem(id), 300);
+        document.querySelectorAll('img[data-foto-id="' + id + '"]').forEach(function(x) { x.src = _fotoMiniCache[id]; });
+      } catch (e) {
+        img.alt = 'Foto indisponível';
+        if (img.parentNode) img.parentNode.classList.add('foto-erro');
+      }
+    }
+  }
+
+  // Fotos do período no Diário (com miniaturas que carregam da nuvem)
+  function _htmlFotosDoPeriodo(obra, ini, fim) {
+    var fotos = _fotosDaObra(obra).filter(function(f) { return f.data >= ini && f.data <= fim; })
+      .sort(function(a, b) { return a.data !== b.data ? (a.data < b.data ? 1 : -1) : String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')); });
+    if (!fotos.length) return '';
+    var html = '<div class="diario-fotos" style="margin-top:14px;"><div class="card-title" style="margin-bottom:4px;">FOTOS DO PERÍODO (' + fotos.length + ')</div>';
+    var dataAtual = '';
+    fotos.forEach(function(f) {
+      if (f.data !== dataAtual) {
+        if (dataAtual) html += '</div>';
+        dataAtual = f.data;
+        html += '<div class="diario-fotos-data">' + dateBR(f.data) + '</div><div class="lanc-fotos-grade">';
+      }
+      _fotoMiniCache[f.id] = _fotoMiniCache[f.id] || '';
+      html += '<div class="lanc-foto"><img data-foto-id="' + escapeHtml(f.id) + '"' + (_fotoMiniCache[f.id] ? ' src="' + _fotoMiniCache[f.id] + '" data-ok="1"' : '') + ' alt="Foto de ' + dateBR(f.data) + '" onclick="abrirFotoObra(\'' + f.id + '\')">'
+        + '<button type="button" onclick="removerFotoObra(\'' + f.id + '\')" aria-label="Excluir foto">×</button></div>';
+    });
+    html += '</div></div>';
+    setTimeout(_carregarMiniaturasPendentes, 0);
+    return html;
+  }
+
+  async function abrirFotoObra(id) {
+    var obra = getObra(obraAtualId);
+    var f = _fotosDaObra(obra).find(function(x) { return x.id === id; });
+    if (!f) return;
+    document.getElementById('modal-content').innerHTML = '<div class="modal-title">Foto de ' + dateBR(f.data) + '</div>'
+      + '<div id="foto-grande-box" style="text-align:center;color:var(--ink-3);font-size:13px;padding:30px 0;">Carregando…</div>'
+      + '<div class="modal-actions"><button class="btn-cancel" onclick="fecharModal()">Fechar</button>'
+      + '<button class="btn-mini danger" style="flex:0 0 auto;padding:12px 14px;" onclick="removerFotoObra(\'' + id + '\')">Excluir foto</button></div>';
+    document.getElementById('modal-bg').classList.add('show');
+    try {
+      var url = await _carregarFotoNuvem(id);
+      var box = document.getElementById('foto-grande-box');
+      if (box) { box.style.padding = '0'; box.innerHTML = '<img class="foto-grande" src="' + url + '" alt="Foto de ' + dateBR(f.data) + '">'; }
+    } catch (e) {
+      var b2 = document.getElementById('foto-grande-box');
+      if (b2) b2.textContent = 'Não foi possível abrir a foto. ' + _msgErroFoto(e);
+    }
+  }
+
+  async function removerFotoObra(id) {
+    var obra = getObra(obraAtualId);
+    if (!obra || !confirm('Excluir esta foto?')) return;
+    try { if (usuarioAtual && window._fbdb) await _comTempoLimite(_docDados(id).delete(), 20000); } catch (e) { console.warn('Excluir foto (nuvem):', e); }
+    obra.fotos = _fotosDaObra(obra).filter(function(f) { return f.id !== id; });
+    delete _fotoMiniCache[id];
+    fecharModal();
+    salvar();
+    render();
+    toast('Foto excluída.');
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -5658,6 +6151,8 @@
     document.querySelectorAll('.rel-quinzena-pill[data-modo]').forEach(function(p) {
       p.classList.toggle('active', p.dataset.modo === modo);
     });
+    var caixaFotos = document.getElementById('lanc-fotos-box');
+    if (caixaFotos) caixaFotos.style.display = modo === 'info' ? 'none' : '';
     var el = document.getElementById('lanc-input');
     if (!el) return;
     el.placeholder = modo === 'info'
@@ -5993,12 +6488,60 @@
 
   function _pctPrincipal(obra, p) { return Math.round(_pctPonderado(_subEtapasDe(obra, p.id))); }
 
-  // Conclusão geral: com etapas principais, ponderada pela duração de todas as sub-etapas;
-  // sem elas, a média simples de sempre.
+  // Área da etapa principal = soma das áreas dos ambientes (m², 2 casas).
+  function _areaPrincipal(p) {
+    var t = _ambientesDe(p).reduce(function(s, a) { return s + Math.max(0, Number(a.area) || 0); }, 0);
+    return Math.round(t * 100) / 100;
+  }
+  function _areaTotalObra(obra) {
+    var t = _cronoPrincipais(obra).reduce(function(s, p) { return s + _areaPrincipal(p); }, 0);
+    return Math.round(t * 100) / 100;
+  }
+  // Quantas etapas principais têm área (para avisar quando faltam ambientes).
+  function _principaisComArea(obra) { return _cronoPrincipais(obra).filter(function(p) { return _areaPrincipal(p) > 0; }).length; }
+
+  // % geral pesado pela área (m²): só quando TODAS as etapas principais têm ambientes com área.
+  // Cada etapa entra com o % que aparece na tela (inteiro). Sem isso → null (usa o cálculo de antes).
+  function _pctGeralPorArea(obra) {
+    var ps = _cronoPrincipais(obra);
+    if (!ps.length) return null;
+    var total = 0, soma = 0;
+    for (var i = 0; i < ps.length; i++) {
+      var area = _areaPrincipal(ps[i]);
+      if (!(area > 0)) return null;
+      total += area;
+      soma += area * _pctPrincipal(obra, ps[i]);
+    }
+    return total > 0 ? Math.round(soma / total) : null;
+  }
+
+  // Como o % geral é calculado: 'area' (m² das etapas principais), 'dias' (duração das sub-etapas) ou 'media'.
+  function _modoPctGeral(obra) {
+    if (_pctGeralPorArea(obra) !== null) return 'area';
+    return _temHierarquia(obra) ? 'dias' : 'media';
+  }
+
+  // Conclusão geral: com a metragem cadastrada em todas as etapas principais, média delas pesada
+  // pela área (m²); sem metragem, como antes: ponderada pela duração de todas as sub-etapas
+  // (com etapas principais) ou média simples (lista simples).
   function _pctGeralObra(obra) {
+    var porArea = _pctGeralPorArea(obra);
+    if (porArea !== null) return porArea;
     var etapas = (obra && obra.cronograma && obra.cronograma.etapas) || [];
     if (_temHierarquia(obra)) return Math.round(_pctPonderado(etapas));
     return _pctGeralCronograma(etapas);
+  }
+
+  // Números no jeito brasileiro: 175 → "175,00"; 20.5 → "20,50"
+  function _fmtNum2(n) { return (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function _fmtM2(n) { return _fmtNum2(n) + ' m²'; }
+  function _fmtPct1(n) { return (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'; }
+  // Lê "20,50", "20.5", "1.234,5" ou "20,5 m²" → número (NaN se não der)
+  function _lerArea(txt) {
+    var t = String(txt == null ? '' : txt).replace(/m²|m2/gi, '').replace(/\s+/g, '');
+    if (!t) return NaN;
+    if (t.indexOf(',') !== -1) t = t.replace(/\./g, '').replace(',', '.');
+    return /^\d*\.?\d+$/.test(t) ? Number(t) : NaN;
   }
 
   function _statusPrincipal(subs) {
@@ -6112,13 +6655,17 @@
     var ind = _indicadorPrincipal(p, subs);
     var aberta = !!cronoPrincipaisAbertos[p.id];
     var dias = (p.dataInicio && p.dataFim) ? _duracaoDias(p.dataInicio, p.dataFim) : 0;
+    var area = _areaPrincipal(p);
+    var nPend = _pendenciasDe(p).length;
     var html = '<div class="crono-principal' + (aberta ? ' aberta' : '') + '" id="crono-p-' + p.id + '" data-principal-id="' + escapeHtml(p.id) + '">';
     html += '<div class="crono-principal-head" role="button" tabindex="0" aria-expanded="' + aberta + '" onclick="toggleCronoPrincipal(\'' + p.id + '\')">';
     html += '<div class="crono-principal-top"><div class="crono-principal-nome">' + escapeHtml(p.nome) + '</div>';
     html += '<div class="crono-principal-pct">' + pct + '%</div></div>';
     html += '<div class="crono-principal-datas">';
     html += '<span class="crono-principal-periodo">' + (p.dataInicio ? dateBR(p.dataInicio) : '—') + ' → ' + (p.dataFim ? dateBR(p.dataFim) : '—') + (dias ? ' · ' + dias + ' dias' : '') + '</span>';
+    if (area > 0) html += '<span class="crono-principal-area">' + _fmtM2(area) + '</span>';
     html += '<span>' + subs.length + ' sub-etapa' + (subs.length !== 1 ? 's' : '') + '</span>';
+    if (nPend) html += '<span class="crono-pend-chip">' + nPend + ' pendência' + (nPend !== 1 ? 's' : '') + '</span>';
     html += '<span class="crono-indicador ' + ind.cls + '">' + ind.label + '</span>';
     html += '<span class="crono-principal-chevron">▼</span>';
     html += '</div>';
@@ -6131,10 +6678,181 @@
     html += '<button class="btn-mini" onclick="abrirModalPrincipal(\'' + p.id + '\')">Editar</button>';
     html += '<button class="btn-mini danger" onclick="removerPrincipal(\'' + p.id + '\')">Excluir</button>';
     html += '</div>';
+    html += _renderCronoAmbientesBox(obra, p);
+    html += _renderCronoPendenciasBox(p);
     if (!subs.length) html += '<div class="crono-principal-vazia">Nenhuma sub-etapa nesta etapa principal.</div>';
     subs.forEach(function(e) { html += _renderCronoEtapaCard(e); });
     html += '</div></div>';
     return html;
+  }
+
+  function _renderCronoAmbientesBox(obra, p) {
+    var ambs = _ambientesDe(p);
+    var area = _areaPrincipal(p);
+    var total = _areaTotalObra(obra);
+    var html = '<div class="crono-box crono-amb-box" id="crono-amb-' + escapeHtml(p.id) + '">';
+    html += '<div class="crono-box-top"><span class="crono-box-titulo">Ambientes' + (area > 0 ? ' · ' + _fmtM2(area) : '') + '</span>';
+    html += '<button class="btn-mini" onclick="abrirModalAmbientes(\'' + p.id + '\')">' + (ambs.length ? 'Editar' : '+ Cadastrar') + '</button></div>';
+    if (!ambs.length) {
+      html += '<div class="crono-box-vazio">Nenhum ambiente. Cadastre nome e área (m²): a área da etapa é a soma, e o % geral da obra passa a ser pesado pela metragem.</div>';
+    } else {
+      ambs.forEach(function(a) { html += '<div class="crono-amb-linha"><span>' + escapeHtml(a.nome) + '</span><span>' + _fmtM2(a.area) + '</span></div>'; });
+      if (total > 0 && area > 0) html += '<div class="crono-box-nota">' + _fmtPct1(area / total * 100) + ' da área total da obra (' + _fmtM2(total) + ')</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function _renderCronoPendenciasBox(p) {
+    var pend = _pendenciasDe(p);
+    var html = '<div class="crono-box crono-pend-box" id="crono-pend-' + escapeHtml(p.id) + '">';
+    html += '<div class="crono-box-top"><span class="crono-box-titulo">Pendências' + (pend.length ? ' (' + pend.length + ')' : '') + '</span>';
+    html += '<button class="btn-mini" onclick="abrirModalPendencias(\'' + p.id + '\')">' + (pend.length ? 'Editar' : '+ Adicionar') + '</button></div>';
+    if (!pend.length) html += '<div class="crono-box-vazio">Nenhuma pendência.</div>';
+    else {
+      html += '<ul class="crono-pend-lista">';
+      pend.forEach(function(x) { html += '<li>' + escapeHtml(_textoPendencia(x)) + '</li>'; });
+      html += '</ul>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  // ── Ambientes: janela de cadastro/edição ──
+  function _linhaAmbienteHTML(a) {
+    return '<div class="amb-linha" data-id="' + escapeHtml((a && a.id) || '') + '">'
+      + '<input type="text" class="amb-nome" placeholder="Ex.: Banheiro masculino 1" value="' + escapeHtml(a ? (a.nome || '') : '') + '" oninput="_atualizarTotalAmbientes()">'
+      + '<input type="text" class="amb-area" inputmode="decimal" placeholder="0,00" value="' + (a && Number(a.area) > 0 ? _fmtNum2(a.area) : '') + '" oninput="_atualizarTotalAmbientes()" aria-label="Área em m²">'
+      + '<button type="button" class="btn-mini danger" onclick="this.parentNode.remove();_atualizarTotalAmbientes();" aria-label="Remover ambiente">×</button>'
+      + '</div>';
+  }
+
+  function abrirModalAmbientes(principalId) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = _cronoPrincipais(obra).find(function(x) { return x.id === principalId; });
+    if (!p) return;
+    var ambs = _ambientesDe(p);
+    var html = '<div class="modal-title">Ambientes da etapa</div>'
+      + '<div class="amb-etapa-nome">' + escapeHtml(p.nome) + '</div>'
+      + '<p class="amb-ajuda">Nome e área (m²) de cada ambiente. A área da etapa é a soma. Use vírgula nos decimais (ex.: 20,50).</p>'
+      + '<div class="amb-cab"><span>Ambiente</span><span>Área (m²)</span></div>'
+      + '<div id="amb-linhas">' + (ambs.length ? ambs.map(_linhaAmbienteHTML).join('') : _linhaAmbienteHTML(null)) + '</div>'
+      + '<button type="button" class="btn-secondary" onclick="adicionarLinhaAmbiente()" style="margin-top:4px;">+ Ambiente</button>'
+      + '<div class="amb-total" id="amb-total"></div>'
+      + '<div class="modal-actions">'
+      +   '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>'
+      +   '<button class="btn-primary" style="margin-top:0" onclick="salvarAmbientes(\'' + p.id + '\')">Salvar</button>'
+      + '</div>';
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-bg').classList.add('show');
+    _atualizarTotalAmbientes();
+  }
+
+  function adicionarLinhaAmbiente() {
+    var box = document.getElementById('amb-linhas');
+    if (!box) return;
+    box.insertAdjacentHTML('beforeend', _linhaAmbienteHTML(null));
+    var nomes = box.querySelectorAll('.amb-nome');
+    if (nomes.length) nomes[nomes.length - 1].focus();
+  }
+
+  function _lerLinhasAmbientes() {
+    return Array.prototype.slice.call(document.querySelectorAll('#amb-linhas .amb-linha')).map(function(el) {
+      return { id: el.getAttribute('data-id') || '', nome: (el.querySelector('.amb-nome').value || '').trim(), areaTxt: (el.querySelector('.amb-area').value || '').trim() };
+    });
+  }
+
+  function _atualizarTotalAmbientes() {
+    var el = document.getElementById('amb-total');
+    if (!el) return;
+    var t = 0, ruins = 0;
+    _lerLinhasAmbientes().forEach(function(l) {
+      if (!l.areaTxt) return;
+      var n = _lerArea(l.areaTxt);
+      if (isNaN(n)) ruins++; else t += n;
+    });
+    el.innerHTML = 'Área da etapa: <strong>' + _fmtM2(Math.round(t * 100) / 100) + '</strong>'
+      + (ruins ? ' <span style="color:var(--red);">· ' + ruins + ' área' + (ruins !== 1 ? 's' : '') + ' com número inválido</span>' : '');
+  }
+
+  function salvarAmbientes(principalId) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = (obra.cronograma && obra.cronograma.principais || []).find(function(x) { return x.id === principalId; });
+    if (!p) return;
+    var lista = [], erro = '';
+    _lerLinhasAmbientes().forEach(function(l, i) {
+      if (!l.nome && !l.areaTxt) return;   // linha vazia: ignora
+      var area = _lerArea(l.areaTxt);
+      if (!l.nome) { erro = erro || 'Falta o nome do ambiente na linha ' + (i + 1) + '.'; return; }
+      if (isNaN(area) || area <= 0) { erro = erro || 'Informe a área (m²) de "' + l.nome + '". Exemplo: 20,50'; return; }
+      lista.push({ id: l.id || ('amb_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5)), nome: l.nome, area: Math.round(area * 100) / 100 });
+    });
+    if (erro) { alert(erro); return; }
+    p.ambientes = lista;
+    fecharModal();
+    cronoPrincipaisAbertos[p.id] = true;
+    salvar();
+    render();
+    toast(lista.length ? 'Ambientes salvos · ' + _fmtM2(_areaPrincipal(p)) + '.' : 'Ambientes removidos.');
+  }
+
+  // ── Pendências: janela de edição ──
+  function _linhaPendenciaHTML(x) {
+    var o = (x && typeof x === 'object') ? x : { texto: x || '' };
+    return '<div class="pend-linha" data-id="' + escapeHtml(o.id || '') + '" data-criada="' + escapeHtml(o.criadaEm || '') + '" data-origem="' + escapeHtml(o.origem || '') + '">'
+      + '<textarea class="pend-texto" rows="2" placeholder="Ex.: Instalar o espelho do banheiro feminino">' + escapeHtml(_textoPendencia(o)) + '</textarea>'
+      + '<button type="button" class="btn-mini danger" onclick="this.parentNode.remove();" aria-label="Remover pendência">×</button>'
+      + '</div>';
+  }
+
+  function abrirModalPendencias(principalId) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = _cronoPrincipais(obra).find(function(x) { return x.id === principalId; });
+    if (!p) return;
+    var pend = _pendenciasDe(p);
+    var html = '<div class="modal-title">Pendências da etapa</div>'
+      + '<div class="amb-etapa-nome">' + escapeHtml(p.nome) + '</div>'
+      + '<p class="amb-ajuda">Um item por linha. Para tirar um item (já resolvido), toque no ×.</p>'
+      + '<div id="pend-linhas">' + (pend.length ? pend.map(_linhaPendenciaHTML).join('') : _linhaPendenciaHTML(null)) + '</div>'
+      + '<button type="button" class="btn-secondary" onclick="adicionarLinhaPendencia()" style="margin-top:4px;">+ Pendência</button>'
+      + '<div class="modal-actions">'
+      +   '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>'
+      +   '<button class="btn-primary" style="margin-top:0" onclick="salvarPendencias(\'' + p.id + '\')">Salvar</button>'
+      + '</div>';
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-bg').classList.add('show');
+  }
+
+  function adicionarLinhaPendencia() {
+    var box = document.getElementById('pend-linhas');
+    if (!box) return;
+    box.insertAdjacentHTML('beforeend', _linhaPendenciaHTML(null));
+    var ts = box.querySelectorAll('.pend-texto');
+    if (ts.length) ts[ts.length - 1].focus();
+  }
+
+  function salvarPendencias(principalId) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = (obra.cronograma && obra.cronograma.principais || []).find(function(x) { return x.id === principalId; });
+    if (!p) return;
+    var agora = new Date().toISOString();
+    var lista = [];
+    Array.prototype.slice.call(document.querySelectorAll('#pend-linhas .pend-linha')).forEach(function(el, i) {
+      var texto = (el.querySelector('.pend-texto').value || '').replace(/\s+/g, ' ').trim();
+      if (!texto) return;
+      lista.push({ id: el.getAttribute('data-id') || ('pend_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5)),
+                   texto: texto, criadaEm: el.getAttribute('data-criada') || agora, origem: el.getAttribute('data-origem') || 'manual' });
+    });
+    p.pendencias = lista;
+    fecharModal();
+    cronoPrincipaisAbertos[p.id] = true;
+    salvar();
+    render();
+    toast(lista.length ? lista.length + ' pendência' + (lista.length !== 1 ? 's' : '') + ' salva' + (lista.length !== 1 ? 's' : '') + '.' : 'Pendências removidas.');
   }
 
   function _renderCronoSemPrincipalCard(subs) {
@@ -6260,6 +6978,21 @@
       html += '<button class="btn-secondary" onclick="restaurarBackupCronograma()" style="margin-top:8px;">Restaurar este backup</button>';
       html += '</div>';
     }
+    // Backup da obra inteira (feito antes de mudanças automáticas, como o cadastro da metragem)
+    var bo = obra.backupObra;
+    if (bo && bo.id) {
+      var ondeBk = bo.nuvem === 'dentro da obra' ? 'Guardado dentro da própria obra (vai junto para a nuvem) e neste aparelho.'
+        : bo.nuvem ? 'Guardado na nuvem, num arquivo separado ao lado dos dados das obras, e neste aparelho.'
+        : 'Guardado neste aparelho.';
+      html += '<div class="card" id="obra-backup-card"><div class="card-title">BACKUP DA OBRA</div>';
+      html += '<div style="font-size:13px;color:var(--ink-2);line-height:1.55;margin-bottom:12px;">';
+      html += escapeHtml(bo.motivo || 'Cópia completa da obra') + '.<br>';
+      html += 'Feito em <strong>' + escapeHtml(_dataHoraBR(bo.criadoEm)) + '</strong> · cópia completa (cronograma, diário, diárias, materiais e demais dados).<br>';
+      html += '<span style="color:var(--ink-3);">' + ondeBk + '</span>';
+      html += '</div>';
+      html += '<button class="btn-secondary" onclick="baixarBackupObra()">Baixar backup da obra (.json)</button>';
+      html += '</div>';
+    }
     html += '</div>'; // col form
 
     // Col direita: lista (no celular aparece primeiro)
@@ -6282,7 +7015,15 @@
       html += '<div class="crono-geral-bar"><div class="crono-geral-fill" style="width:' + pctGeral + '%;"></div></div>';
       var concluidas = etapas.filter(function(e) { return e.status === 'concluida'; }).length;
       var palavra = hier ? 'sub-etapa' : 'etapa';
-      html += '<div style="font-size:11px;color:var(--ink-3);">' + concluidas + ' de ' + etapas.length + ' ' + palavra + (etapas.length !== 1 ? 's' : '') + ' concluída' + (etapas.length !== 1 ? 's' : '') + (hier ? ' · % ponderado pela duração de cada sub-etapa' : '') + '</div>';
+      var modoPct = _modoPctGeral(obra);
+      var notaPct = modoPct === 'area' ? ' · % geral pesado pela área (m²) de cada etapa principal' : (hier ? ' · % ponderado pela duração de cada sub-etapa' : '');
+      html += '<div id="crono-nota-pct" style="font-size:11px;color:var(--ink-3);">' + concluidas + ' de ' + etapas.length + ' ' + palavra + (etapas.length !== 1 ? 's' : '') + ' concluída' + (etapas.length !== 1 ? 's' : '') + notaPct + '</div>';
+      if (modoPct === 'area') {
+        html += '<div class="crono-area-total" id="crono-area-total">Área total da obra: <strong>' + _fmtM2(_areaTotalObra(obra)) + '</strong></div>';
+      } else if (hier && _principaisComArea(obra) > 0) {
+        var faltam = principais.length - _principaisComArea(obra);
+        html += '<div class="crono-aviso" style="margin:8px 0 0;">Falta cadastrar os ambientes de ' + faltam + ' etapa' + (faltam !== 1 ? 's' : '') + ' principa' + (faltam !== 1 ? 'is' : 'l') + '. Com a metragem de todas, o % geral passa a ser pesado pela área (m²).</div>';
+      }
       html += '</div>';
 
       if (hier) {
@@ -6532,6 +7273,35 @@
     toast('Cronograma restaurado.');
   }
 
+  function _baixarJSON(obj, nomeArquivo) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  // Backup completo da obra: pega de dentro da obra, deste aparelho ou da nuvem (nessa ordem).
+  async function baixarBackupObra() {
+    var obra = getObra(obraAtualId);
+    var bo = obra && obra.backupObra;
+    if (!bo || !bo.id) { alert('Não há backup desta obra.'); return; }
+    var bk = null;
+    if (bo.dados) bk = { id: bo.id, criadoEm: bo.criadoEm, motivo: bo.motivo, obraId: obra.id, obraNome: obra.nome, obra: bo.dados };
+    if (!bk) {
+      try { var ls = JSON.parse(localStorage.getItem(_backupObraKey(obra.id)) || 'null'); if (ls && ls.id === bo.id && ls.obra) bk = ls; } catch (e) {}
+    }
+    if (!bk && bo.nuvem && bo.nuvem !== 'dentro da obra' && usuarioAtual && window._fbdb) {
+      try { var snap = await _comTempoLimite(_docDados(bo.nuvem).get(), 15000); if (snap.exists) bk = snap.data(); } catch (e) { console.warn('Backup da obra (nuvem):', e); }
+    }
+    if (!bk) { alert('Não foi possível abrir o backup agora. Verifique a internet e tente de novo.'); return; }
+    _baixarJSON(bk, 'backup-obra-' + _slugArquivo(obra.nome) + '-' + String(bo.criadoEm || hojeISO()).slice(0, 10) + '.json');
+  }
+
   // ── Assistente IA ──
 
   function _ajudaCronoIA(modo) {
@@ -6541,7 +7311,7 @@
       return 'Descreva as etapas em texto livre. Para etapas principais, escreva "ETAPA 1 – nome (início a fim)" e liste as sub-etapas embaixo. A IA monta o cronograma — você revisa antes de salvar.';
     }
     return hier
-      ? 'Descreva o progresso. Se o nome se repete entre etapas principais, diga de qual é (ex.: "demolição da etapa 2 em 50%"). A IA atualiza a sub-etapa certa — você confirma antes de salvar.'
+      ? 'Descreva o progresso. Se o nome se repete entre etapas principais, diga de qual é (ex.: "demolição da etapa 2 em 50%"). Para anotar pendências, escreva "Pendente também: ..." ou "(falta ...)". A IA atualiza a sub-etapa certa e as pendências — você confirma antes de salvar.'
       : 'Descreva o progresso atual de cada etapa. A IA atualiza os percentuais — você confirma antes de salvar.';
   }
 
@@ -6662,12 +7432,90 @@
     if (!_temHierarquia(obra)) return ((obra.cronograma && obra.cronograma.etapas) || []).map(linha).join('\n');
     var txt = _cronoPrincipais(obra).map(function(p) {
       var subs = _subEtapasDe(obra, p.id);
-      return 'ETAPA PRINCIPAL: ' + p.nome + ' (' + dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) + ')\n'
+      return 'ETAPA PRINCIPAL: ' + p.nome + ' (' + dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) + ') | principalId: ' + p.id + '\n'
         + (subs.length ? subs.map(function(e) { return '  ' + linha(e); }).join('\n') : '  (sem sub-etapas)');
     }).join('\n');
     var soltas = _subEtapasSemPrincipal(obra);
     if (soltas.length) txt += '\nSEM ETAPA PRINCIPAL:\n' + soltas.map(function(e) { return '  ' + linha(e); }).join('\n');
     return txt;
+  }
+
+  // Pendências escritas no relato: "Pendente também: a, b e c" e "(falta x)". Usado só como rede de
+  // segurança, quando a IA não devolve nenhuma pendência mas o texto claramente tem.
+  // "trocar ralo", "instalar registro"… (a primeira palavra é um verbo no infinitivo)
+  function _comecaComVerbo(s) {
+    var w = (String(s || '').trim().split(/\s+/)[0] || '').toLowerCase();
+    return /^[a-zà-ú]{2,}(?:ar|er|ir|or)$/.test(w)
+      && !/^(?:lugar|mulher|colher|par|bar|mar|lar|ar|pilar|andar|altar|exterior|interior|superior|inferior|anterior|posterior|maior|menor|melhor|pior|cor|flor|motor|sensor|vapor|valor|setor)$/.test(w);
+  }
+
+  function _pendenciasNoTexto(texto) {
+    var itens = [];
+    function add(t) {
+      t = String(t || '').trim();
+      // "falta rejunte no box" → "Rejunte no box" (mas "faltam 2 paredes" fica como está)
+      if (!/^(?:falta(?:m)?)\s+\d/i.test(t)) t = t.replace(/^\s*(?:falta(?:m)?|pendente(?:s)?|pend[eê]ncias?)\s*(?:de\s+)?[:\-–]?\s*/i, '');
+      t = t.replace(/[\s.;:,]+$/, '').trim();
+      if (t.length < 2) return;
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+      if (itens.every(function(x) { return _normTexto(x) !== _normTexto(t); })) itens.push(t);
+    }
+    var txt = String(texto || '');
+    var reLista = /(?:pendente(?:s)?\s+tamb[eé]m|pendente(?:s)?|pend[eê]ncias?|falta(?:m)?\s+tamb[eé]m)\s*:\s*([^\n]+)/gi, m;
+    while ((m = reLista.exec(txt))) {
+      var trecho = m[1].split(/[.](?:\s|$)/)[0];
+      var partes = trecho.split(/\s*[;,]\s*/);
+      // "a, b e c": o último pedaço também se separa no "e" (só quando é uma lista com vírgulas),
+      // menos em "instalar registro e ducha" (o "e" junta duas coisas da mesma tarefa).
+      if (trecho.indexOf(',') !== -1 && partes.length) {
+        var ult = partes[partes.length - 1], sub = ult.split(/\s+e\s+/i);
+        var juntar = sub.length > 1 && _comecaComVerbo(sub[0]) && !sub.slice(1).some(_comecaComVerbo);
+        partes = partes.slice(0, -1).concat(juntar ? [ult] : sub);
+      }
+      partes.forEach(add);
+    }
+    var reFalta = /\(\s*(falta(?:m)?\s+[^)]+)\)/gi;
+    while ((m = reFalta.exec(txt))) add(m[1]);
+    return itens;
+  }
+
+  // Etapa principal mais provável para uma pendência: a citada no texto ("etapa 2"), senão a da
+  // primeira sub-etapa atualizada, senão a que está em andamento / a do dia de hoje.
+  function _principalProvavel(obra, trecho, atualizacoes) {
+    var ps = _cronoPrincipais(obra);
+    var m = String(trecho || '').match(/etapa\s*0*(\d+)/i);
+    if (m) { var pN = ps.find(function(p) { return _numeroEtapaPrincipal(p.nome) === Number(m[1]); }); if (pN) return pN.id; }
+    var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
+    for (var i = 0; i < (atualizacoes || []).length; i++) {
+      var e = etapas.find(function(x) { return x.id === atualizacoes[i].etapaId; });
+      if (e && e.principalId) return e.principalId;
+    }
+    var andando = ps.find(function(p) { return _statusPrincipal(_subEtapasDe(obra, p.id)) === 'em_andamento'; });
+    if (andando) return andando.id;
+    var pHoje = _principalPorData(ps, hojeISO());
+    return pHoje ? pHoje.id : (ps[0] ? ps[0].id : '');
+  }
+
+  function _pendenciasDaRespostaIA(obra, lista, texto, atualizacoes) {
+    var ps = _cronoPrincipais(obra);
+    var ids = {};
+    ps.forEach(function(p) { ids[p.id] = true; });
+    var out = [];
+    function add(principalId, t, incerto) {
+      t = String(t || '').replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      if (out.some(function(x) { return x.principalId === principalId && _normTexto(x.texto) === _normTexto(t); })) return;
+      out.push({ principalId: principalId, texto: t, incerto: !!incerto, incluir: true });
+    }
+    (Array.isArray(lista) ? lista : []).forEach(function(x) {
+      if (!x || !x.texto) return;
+      var pid = ids[x.principalId] ? x.principalId : _principalProvavel(obra, texto, atualizacoes);
+      add(pid, x.texto, x.incerto || !ids[x.principalId]);
+    });
+    if (!out.length) {
+      _pendenciasNoTexto(texto).forEach(function(t) { add(_principalProvavel(obra, texto, atualizacoes), t, true); });
+    }
+    return out;
   }
 
   async function _interpretarAndamentoCronograma(obra, texto, apiKey) {
@@ -6698,9 +7546,10 @@
           + '8. Se o relato citar a etapa principal (ex.: "etapa 2", "segunda etapa", "vestiário"), use só as sub-etapas dela.\n'
           + '9. Se não citar e o nome existir em mais de uma etapa principal: use a sub-etapa cujo período inclui a DATA HOJE; se nenhuma incluir, a que está em andamento; se ainda houver dúvida, incerto:true e explique em "incertos".\n'
           + '10. Se o relato der o andamento de uma etapa principal inteira (ex.: "a etapa 1 está concluída"), atualize cada sub-etapa dela. Nunca devolva o nome da etapa principal como etapaId: o percentual dela é calculado automaticamente a partir das sub-etapas.\n'
+          + '11. PENDÊNCIAS: quando o relato tiver "Pendente também: ..." (ou "Pendente:", "Pendências:", "Falta:") ou itens entre parênteses do tipo "(falta ...)", coloque cada coisa pendente em "pendencias", com o principalId da etapa principal a que ela se refere (a etapa citada naquele trecho; se não citar, a da sub-etapa mencionada junto; se ainda houver dúvida, a etapa principal em andamento, com incerto:true). Um item por coisa pendente; quando for uma lista ("espelhos, acessórios e limpeza"), separe em itens. Texto curto, começando com letra maiúscula, sem as palavras "falta"/"pendente" no começo (ex.: "(falta rejunte no box)" → "Rejunte no box"; "falta instalar espelho" → "Instalar espelho"). Pendência não muda percentual: o percentual dito no mesmo trecho continua valendo para a sub-etapa. Sem pendências no relato → "pendencias": [].\n'
         : '')
       + '\nFORMATO DE RETORNO:\n'
-      + '{"atualizacoes":[{"etapaId":"","percentual":0,"status":"nao_iniciada","incerto":false}],"incertos":[]}';
+      + '{"atualizacoes":[{"etapaId":"","percentual":0,"status":"nao_iniciada","incerto":false}],"pendencias":[{"principalId":"","texto":"","incerto":false}],"incertos":[]}';
 
     try {
       var parsed = await pedirJSONIA(apiKey, system, texto, _schemaIAAndamento());
@@ -6712,13 +7561,14 @@
         a.percentual = Math.min(100, Math.max(0, Number(a.percentual) || 0));
         if (['nao_iniciada','em_andamento','concluida'].indexOf(a.status) === -1) a.status = _statusPorPct(a.percentual);
       });
-      if (atualizacoes.length === 0) {
+      var pendencias = hier ? _pendenciasDaRespostaIA(obra, parsed.pendencias, texto, atualizacoes) : [];
+      if (atualizacoes.length === 0 && pendencias.length === 0) {
         cronoIAEstado = 'entrada';
         render();
         toast('Nenhuma etapa correspondente encontrada. Verifique o texto e tente novamente.');
         return;
       }
-      cronoIARevisao = { atualizacoes: atualizacoes, incertos: parsed.incertos || [] };
+      cronoIARevisao = { atualizacoes: atualizacoes, pendencias: pendencias, incertos: parsed.incertos || [] };
       cronoIAEstado = 'revisao';
       render();
     } catch(e) {
@@ -6857,14 +7707,29 @@
       html += '</select>';
       html += '</div></div></div>';
     });
+    var pends = rev.pendencias || [];
+    if (pends.length) {
+      html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Pendências encontradas no texto</div>';
+      pends.forEach(function(x, i) {
+        html += '<div class="lanc-item' + (x.incluir ? '' : ' desmarcado') + '" id="crono-rev-pend-' + i + '">';
+        html += '<input type="checkbox" class="lanc-item-check" ' + (x.incluir ? 'checked' : '') + ' onchange="toggleCronoPend(' + i + ',this.checked)">';
+        html += '<div class="lanc-item-body">';
+        html += '<input type="text" value="' + escapeHtml(x.texto) + '" oninput="setCronoPendField(' + i + ',\'texto\',this.value)" aria-label="Pendência" style="width:100%;font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px;">';
+        if (x.incerto) html += '<div style="color:var(--amber);font-size:11px;margin-top:2px;">⚠ confira a etapa principal</div>';
+        html += '<div class="lanc-item-fields"><select class="sel-subetapa" onchange="setCronoPendField(' + i + ',\'principalId\',this.value)">';
+        _cronoPrincipais(obra).forEach(function(p) { html += '<option value="' + escapeHtml(p.id) + '"' + (p.id === x.principalId ? ' selected' : '') + '>' + escapeHtml(p.nome) + '</option>'; });
+        html += '</select></div>';
+        html += '</div></div>';
+      });
+      html += '</div>';
+    }
     if (rev.incertos && rev.incertos.length > 0) {
       html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Itens incertos — não serão gravados</div>';
       rev.incertos.forEach(function(t) { html += '<div class="lanc-incerto">' + escapeHtml(String(t)) + '</div>'; });
       html += '</div>';
     }
-    var n = ats.filter(function(a) { return a.incluir; }).length;
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">';
-    html += '<button class="btn-primary" onclick="confirmarCronoAndamento()" style="flex:1;margin-top:0;">Confirmar Andamento (' + n + ' etapa' + (n!==1?'s':'') + ')</button>';
+    html += '<button class="btn-primary" id="crono-rev-and-confirmar" onclick="confirmarCronoAndamento()" style="flex:1;margin-top:0;">' + _textoConfirmarAndamento() + '</button>';
     html += '<button class="btn-secondary" onclick="cancelarCronoIA()" style="width:auto;margin-top:0;">Cancelar</button>';
     html += '</div>';
     return html;
@@ -6968,9 +7833,21 @@
       obra.cronograma.etapas[idx].percentual = Math.min(100, Math.max(0, Number(a.percentual) || 0));
       obra.cronograma.etapas[idx].status = a.status || 'nao_iniciada';
     });
+    // Pendências vão para a etapa principal escolhida (o que já estava lá não se repete).
+    var nPend = 0, agora = new Date().toISOString();
+    (cronoIARevisao.pendencias || []).forEach(function(x, i) {
+      var texto = String(x.texto || '').replace(/\s+/g, ' ').trim();
+      if (!x.incluir || !texto) return;
+      var p = (obra.cronograma.principais || []).find(function(q) { return q.id === x.principalId; });
+      if (!p) return;
+      if (!Array.isArray(p.pendencias)) p.pendencias = [];
+      if (p.pendencias.some(function(y) { return _normTexto(_textoPendencia(y)) === _normTexto(texto); })) return;
+      p.pendencias.push({ id: 'pend_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5), texto: texto, criadaEm: agora, origem: 'ia' });
+      nPend++;
+    });
     salvar();
     cronoIAEstado = 'gravado';
-    toast(ats.length + ' etapa' + (ats.length!==1?'s':'') + ' atualizada' + (ats.length!==1?'s':'') + '!');
+    toast(ats.length + ' etapa' + (ats.length!==1?'s':'') + ' atualizada' + (ats.length!==1?'s':'') + (nPend ? ' e ' + nPend + ' pendência' + (nPend !== 1 ? 's' : '') + ' anotada' + (nPend !== 1 ? 's' : '') : '') + '!');
     render();
   }
 
@@ -7008,11 +7885,35 @@
     if (!cronoIARevisao || !cronoIARevisao.principais) return;
     cronoIARevisao.principais[pi].subetapas[si][campo] = valor;
   }
+  function _textoConfirmarAndamento() {
+    var rev = cronoIARevisao || {};
+    var n = (rev.atualizacoes || []).filter(function(a) { return a.incluir; }).length;
+    var np = (rev.pendencias || []).filter(function(x) { return x.incluir && String(x.texto || '').trim(); }).length;
+    return 'Confirmar Andamento (' + n + ' etapa' + (n !== 1 ? 's' : '') + (np ? ' + ' + np + ' pendência' + (np !== 1 ? 's' : '') : '') + ')';
+  }
+  function _atualizarBotaoConfirmarAndamento() {
+    var b = document.getElementById('crono-rev-and-confirmar');
+    if (b) b.textContent = _textoConfirmarAndamento();
+  }
   function toggleCronoAt(idx, checked) {
     if (!cronoIARevisao || !cronoIARevisao.atualizacoes) return;
     cronoIARevisao.atualizacoes[idx].incluir = checked;
     var el = document.getElementById('crono-rev-at-' + idx);
     if (el) el.classList.toggle('desmarcado', !checked);
+    _atualizarBotaoConfirmarAndamento();
+  }
+  function toggleCronoPend(idx, checked) {
+    if (!cronoIARevisao || !cronoIARevisao.pendencias || !cronoIARevisao.pendencias[idx]) return;
+    cronoIARevisao.pendencias[idx].incluir = checked;
+    var el = document.getElementById('crono-rev-pend-' + idx);
+    if (el) el.classList.toggle('desmarcado', !checked);
+    _atualizarBotaoConfirmarAndamento();
+  }
+  function setCronoPendField(idx, campo, valor) {
+    if (!cronoIARevisao || !cronoIARevisao.pendencias || !cronoIARevisao.pendencias[idx]) return;
+    cronoIARevisao.pendencias[idx][campo] = valor;
+    if (campo === 'principalId') cronoIARevisao.pendencias[idx].incerto = false;
+    _atualizarBotaoConfirmarAndamento();
   }
   function setCronoAtField(idx, campo, valor) {
     if (!cronoIARevisao || !cronoIARevisao.atualizacoes) return;
@@ -7299,268 +8200,760 @@
     doc.save('cronograma-' + slug + '.pdf');
   }
 
-  // ── PDF 2: Relatório de Andamento ──
+  // ── PDF 2 e 3: Relatório de Andamento (geral) e Relatório de Andamento de UMA etapa principal ──
+  // Antes de gerar, o usuário escolhe o período: 1ª quinzena (dia 01 a 15 do mês escolhido),
+  // 2ª quinzena (dia 16 ao último dia do mês) ou desde o início da obra (e, no da etapa, o período dela).
+  // O período vale para o diário e as fotos; percentuais, ambientes e pendências são os de agora.
 
-  function gerarRelatorioAndamento() {
+  let relPeriodoEscolha = null;   // última escolha (vale enquanto o app está aberto)
+  let relPeriodoTmp     = null;   // escolha sendo feita na janela
+
+  function gerarRelatorioAndamento(escolha) {
     var obra = getObra(obraAtualId);
     if (!obra) return;
     var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
     if (etapas.length === 0) { alert('Cadastre etapas no cronograma antes de gerar o relatório.'); return; }
-    function _doGerar(logoURL) {
-      if (window.jspdf) { _gerarRelatorioAndamento(obra, logoURL); return; }
-      var s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-      s.onload = function() { _gerarRelatorioAndamento(obra, logoURL); };
-      document.head.appendChild(s);
-    }
-    _fetchLogoDataURL(_doGerar);
+    if (escolha && escolha.tipo) return _prepararEGerarRelatorio(obra, null, _periodoRelatorio(obra, escolha, null));
+    abrirPeriodoRelatorio('');
   }
 
-  function _gerarRelatorioAndamento(obra, logoURL) {
+  function gerarRelatorioEtapaPrincipal(principalId, escolha) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = _cronoPrincipais(obra).find(function(x) { return x.id === principalId; });
+    if (!p) { alert('Etapa principal não encontrada.'); return; }
+    if (escolha && escolha.tipo) return _prepararEGerarRelatorio(obra, p, _periodoRelatorio(obra, escolha, p));
+    abrirPeriodoRelatorio(principalId);
+  }
+
+  // Lançamentos do diário dentro do período da etapa principal (datas inclusivas), do mais antigo ao mais novo.
+  function _lancamentosDaEtapa(obra, p) {
+    if (!p.dataInicio || !p.dataFim) return [];
+    return (obra.diario || []).filter(function(d) { return d.data && d.data >= p.dataInicio && d.data <= p.dataFim; })
+      .sort(function(a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });
+  }
+
+  var _MESES_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+  // Primeiro dia com algo registrado na obra (início, cronograma, diário ou fotos).
+  function _inicioDaObra(obra) {
+    var datas = [];
+    if (obra.dataInicio) datas.push(obra.dataInicio);
+    _cronoPrincipais(obra).forEach(function(p) { if (p.dataInicio) datas.push(p.dataInicio); });
+    ((obra.cronograma && obra.cronograma.etapas) || []).forEach(function(e) { if (e.dataInicioPrevisto) datas.push(e.dataInicioPrevisto); });
+    (obra.diario || []).forEach(function(d) { if (d.data) datas.push(d.data); });
+    _fotosDaObra(obra).forEach(function(f) { datas.push(f.data); });
+    datas = datas.filter(function(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); }).sort();
+    return datas[0] || hojeISO();
+  }
+
+  // Hoje, ou o último dia com diário/foto, se for depois de hoje (nada fica de fora).
+  function _fimDosRegistros(obra) {
+    var fim = hojeISO();
+    (obra.diario || []).forEach(function(d) { if (/^\d{4}-\d{2}-\d{2}$/.test(String(d.data || '')) && d.data > fim) fim = d.data; });
+    _fotosDaObra(obra).forEach(function(f) { if (f.data > fim) fim = f.data; });
+    return fim;
+  }
+
+  // escolha = { tipo: 'q1' | 'q2' | 'inicio' | 'etapa', mes: 'AAAA-MM' } → { tipo, ini, fim, rotulo }
+  function _periodoRelatorio(obra, escolha, p) {
+    var hoje = hojeISO();
+    var mes = /^\d{4}-\d{2}$/.test(String((escolha && escolha.mes) || '')) ? escolha.mes : hoje.slice(0, 7);
+    var ano = Number(mes.slice(0, 4)), m = Number(mes.slice(5, 7));
+    var tipo = (escolha && escolha.tipo) || (Number(hoje.slice(8, 10)) <= 15 ? 'q1' : 'q2');
+    if (tipo === 'etapa' && p && p.dataInicio && p.dataFim) return { tipo: 'etapa', ini: p.dataInicio, fim: p.dataFim, rotulo: 'Período da etapa' };
+    if (tipo === 'inicio' || tipo === 'etapa') return { tipo: 'inicio', ini: _inicioDaObra(obra), fim: _fimDosRegistros(obra), rotulo: 'Desde o início da obra' };
+    var nomeMes = _MESES_PT[m - 1] + '/' + ano;
+    if (tipo === 'q1') return { tipo: 'q1', mes: mes, ini: mes + '-01', fim: mes + '-15', rotulo: '1ª quinzena de ' + nomeMes };
+    var ultimo = new Date(ano, m, 0).getDate();   // dia 0 do mês seguinte = último dia deste mês
+    return { tipo: 'q2', mes: mes, ini: mes + '-16', fim: mes + '-' + String(ultimo).padStart(2, '0'), rotulo: '2ª quinzena de ' + nomeMes };
+  }
+
+  function _textoPeriodo(per) { return per.rotulo + ' (' + dateBR(per.ini) + ' a ' + dateBR(per.fim) + ')'; }
+
+  // ── Janela de escolha do período ──
+  function abrirPeriodoRelatorio(principalId) {
+    var obra = getObra(obraAtualId);
+    if (!obra) return;
+    var p = principalId ? _cronoPrincipais(obra).find(function(x) { return x.id === principalId; }) : null;
+    var hoje = hojeISO();
+    relPeriodoTmp = Object.assign({ tipo: Number(hoje.slice(8, 10)) <= 15 ? 'q1' : 'q2', mes: hoje.slice(0, 7) }, relPeriodoEscolha || {});
+    if (relPeriodoTmp.tipo === 'etapa' && !(p && p.dataInicio && p.dataFim)) relPeriodoTmp.tipo = 'inicio';
+    var opcoes = [['q1', '1ª quinzena'], ['q2', '2ª quinzena'], ['inicio', 'Desde o início da obra']];
+    if (p && p.dataInicio && p.dataFim) opcoes.push(['etapa', 'Período da etapa']);
+    var html = '<div class="modal-title">' + (p ? 'Relatório da etapa' : 'Relatório de Andamento') + '</div>';
+    if (p) html += '<div class="amb-etapa-nome">' + escapeHtml(p.nome) + '</div>';
+    html += '<label class="field-label">Período do relatório</label>';
+    html += '<div class="rel-periodo-opcoes">';
+    opcoes.forEach(function(o) {
+      html += '<button type="button" class="rel-quinzena-pill' + (relPeriodoTmp.tipo === o[0] ? ' active' : '') + '" data-relper="' + o[0] + '" onclick="setRelPeriodoTipo(\'' + o[0] + '\',\'' + (principalId || '') + '\')">' + o[1] + '</button>';
+    });
+    html += '</div>';
+    html += '<div id="rel-periodo-mes-box"' + ((relPeriodoTmp.tipo === 'q1' || relPeriodoTmp.tipo === 'q2') ? '' : ' style="display:none;"') + '>';
+    html += '<label class="field-label">Mês</label><input type="month" id="rel-periodo-mes" class="rel-periodo-mes-input" value="' + escapeHtml(relPeriodoTmp.mes) + '" onchange="setRelPeriodoMes(this.value,\'' + (principalId || '') + '\')">';
+    html += '</div>';
+    html += '<div class="rel-periodo-preview" id="rel-periodo-preview"></div>';
+    html += '<div class="modal-actions">'
+      + '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>'
+      + '<button class="btn-primary" id="rel-periodo-gerar" style="margin-top:0" onclick="confirmarPeriodoRelatorio(\'' + (principalId || '') + '\')">Gerar PDF</button>'
+      + '</div>';
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-bg').classList.add('show');
+    _atualizarPreviewPeriodo(principalId);
+  }
+
+  function _atualizarPreviewPeriodo(principalId) {
+    var obra = getObra(obraAtualId);
+    var el = document.getElementById('rel-periodo-preview');
+    if (!obra || !el || !relPeriodoTmp) return;
+    var p = principalId ? _cronoPrincipais(obra).find(function(x) { return x.id === principalId; }) : null;
+    var per = _periodoRelatorio(obra, relPeriodoTmp, p);
+    el.innerHTML = 'De <strong>' + dateBR(per.ini) + '</strong> a <strong>' + dateBR(per.fim) + '</strong>';
+  }
+
+  function setRelPeriodoTipo(tipo, principalId) {
+    if (!relPeriodoTmp) return;
+    relPeriodoTmp.tipo = tipo;
+    document.querySelectorAll('.rel-quinzena-pill[data-relper]').forEach(function(b) { b.classList.toggle('active', b.getAttribute('data-relper') === tipo); });
+    var box = document.getElementById('rel-periodo-mes-box');
+    if (box) box.style.display = (tipo === 'q1' || tipo === 'q2') ? '' : 'none';
+    _atualizarPreviewPeriodo(principalId);
+  }
+
+  function setRelPeriodoMes(mes, principalId) {
+    if (!relPeriodoTmp || !/^\d{4}-\d{2}$/.test(String(mes || ''))) return;
+    relPeriodoTmp.mes = mes;
+    _atualizarPreviewPeriodo(principalId);
+  }
+
+  function confirmarPeriodoRelatorio(principalId) {
+    var obra = getObra(obraAtualId);
+    if (!obra || !relPeriodoTmp) return;
+    var p = principalId ? _cronoPrincipais(obra).find(function(x) { return x.id === principalId; }) : null;
+    relPeriodoEscolha = Object.assign({}, relPeriodoTmp);
+    fecharModal();
+    return _prepararEGerarRelatorio(obra, p, _periodoRelatorio(obra, relPeriodoEscolha, p));
+  }
+
+  function _carregarJsPDF() {
+    return new Promise(function(resolve, reject) {
+      if (window.jspdf) { resolve(); return; }
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+      s.onload = function() { resolve(); };
+      s.onerror = function() { reject(new Error('Erro ao carregar biblioteca de PDF. Verifique sua conexão.')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // Foto reduzida para o PDF (lado maior até 1200 px): o arquivo fica leve e a foto continua nítida.
+  function _reduzirFotoPDF(dataURL, lado) {
+    return new Promise(function(resolve) {
+      var img = new Image();
+      img.onload = function() {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if (!w || !h) { resolve(null); return; }
+        if (Math.max(w, h) <= lado) { resolve({ url: dataURL, w: w, h: h }); return; }
+        try {
+          var esc = lado / Math.max(w, h);
+          var cv = document.createElement('canvas');
+          cv.width = Math.round(w * esc); cv.height = Math.round(h * esc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          var out = { url: cv.toDataURL('image/jpeg', 0.8), w: cv.width, h: cv.height };
+          cv.width = 0; cv.height = 0;
+          resolve(out);
+        } catch (e) { resolve({ url: dataURL, w: w, h: h }); }
+      };
+      img.onerror = function() { resolve(null); };
+      img.src = dataURL;
+    });
+  }
+
+  // O registro do diário é desta etapa principal? Pela ligação com o cronograma; sem ligação, pela data.
+  function _registroDaEtapa(obra, d, p) {
+    if (!d || !p) return false;
+    if (d.principalId) return d.principalId === p.id;
+    var e = _resolverEtapaDoDiario(obra, d);
+    if (e && e.principalId) return e.principalId === p.id;
+    return !!(p.dataInicio && p.dataFim && d.data && d.data >= p.dataInicio && d.data <= p.dataFim);
+  }
+
+  // Fotos do período (no da etapa: dos dias com registro dela ou dentro do período dela), já da nuvem.
+  async function _fotosParaRelatorio(obra, per, p) {
+    var lista = _fotosDaObra(obra).filter(function(f) { return f.data >= per.ini && f.data <= per.fim; });
+    if (p) {
+      var dias = {};
+      (obra.diario || []).forEach(function(d) { if (d.data && _registroDaEtapa(obra, d, p)) dias[d.data] = true; });
+      lista = lista.filter(function(f) { return dias[f.data] || (p.dataInicio && p.dataFim && f.data >= p.dataInicio && f.data <= p.dataFim); });
+    }
+    lista.sort(function(a, b) { return a.data !== b.data ? (a.data < b.data ? -1 : 1) : String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')); });
+    var fotos = [], falhas = 0;
+    for (var i = 0; i < lista.length; i += 3) {
+      var grupo = lista.slice(i, i + 3);
+      var res = await Promise.all(grupo.map(function(f) {
+        return _carregarFotoNuvem(f.id).then(function(url) { return _reduzirFotoPDF(url, 1200); })
+          .then(function(r) { return r ? { id: f.id, data: f.data, url: r.url, w: r.w, h: r.h } : null; })
+          .catch(function() { return null; });
+      }));
+      res.forEach(function(r) { if (r) fotos.push(r); else falhas++; });
+    }
+    return { fotos: fotos, falhas: falhas, total: lista.length };
+  }
+
+  async function _prepararEGerarRelatorio(obra, p, per) {
+    toast('Preparando o relatório…');
+    try {
+      var logoURL = await new Promise(function(resolve) { _fetchLogoDataURL(resolve); });
+      await _carregarJsPDF();
+      var fotosInfo = await _fotosParaRelatorio(obra, per, p);
+      var logo = logoURL ? { url: logoURL, w: (window._logoTamanho && window._logoTamanho.w) || 2, h: (window._logoTamanho && window._logoTamanho.h) || 1 } : null;
+      return _gerarRelatorioObra(obra, { principal: p, periodo: per, logo: logo, fotos: fotosInfo.fotos, fotosFalharam: fotosInfo.falhas });
+    } catch (e) {
+      console.error(e);
+      alert('Não foi possível gerar o relatório.\n\n' + (e && e.message ? e.message : e));
+    }
+  }
+
+  // Texto do diário para o relatório: sem percentuais e sem notas internas da IA
+  // ("Estimado ~90%", "(incerto)", "~80%"...). O percentual oficial é o da tabela de status.
+  function _limparTextoDiarioPDF(s) {
+    var t = String(s == null ? '' : s);
+    t = t.replace(/⚠️?\s*(?:incert[oa]s?|estimad[oa]s?|aproximad[oa]s?)\b:?/gi, ' ').replace(/⚠️?/g, ' ');
+    t = t.replace(/\b(?:aproximadamente|aprox\.)\s*/gi, '');
+    t = t.replace(/\(([^()]*)\)/g, function(m, dentro) { return /estimad|incert|aproximad|~|\d\s*%|percentual/i.test(dentro) ? ' ' : m; });
+    t = t.replace(/\[([^\[\]]*)\]/g, function(m, dentro) { return /estimad|incert|aproximad|~|%|percentual/i.test(dentro) ? ' ' : m; });
+    t = t.replace(/(?:percentual\s+)?estimad[oa]s?\s*(?:em|de|:)?\s*~?\s*\d+(?:[.,]\d+)?\s*%/gi, ' ');
+    t = t.replace(/(?:percentual|andamento)\s*(?:de|:)?\s*~?\s*\d+(?:[.,]\d+)?\s*%/gi, ' ');
+    t = t.replace(/\s*(?:\b(?:chegou\s+a|chegando\s+a|atingiu|est[aá]\s+em|ficou\s+em|em|a|com|de|até|ate|cerca\s+de|aproximadamente|aprox\.?)\s*)?~?\s*\d+(?:[.,]\d+)?\s*%/gi, ' ');
+    // Trecho que ainda fala em "incerto/estimado/aproximado" sai inteiro (ex.: ", resultado incerto").
+    var partes = t.split(/([,;.!?]\s+|\s+[-–—]\s+)/), limpo = '';
+    for (var i = 0; i < partes.length; i += 2) {
+      if (/\b(?:incert[oa]s?|estimad[oa]s?|aproximad[oa]s?)(?![a-zà-ú])/i.test(partes[i])) continue;
+      limpo += partes[i] + (partes[i + 1] || '');
+    }
+    t = limpo;
+    t = t.replace(/~/g, ' ');
+    t = t.replace(/\(\s*\)|\[\s*\]/g, ' ')
+         .replace(/\s+([,.;:!?])/g, '$1')
+         .replace(/([,;:])\s*(?=[,;:.!?])/g, '')
+         .replace(/([.!?])\s*\.+/g, '$1')
+         .replace(/\s*[-–—]\s*(?=[,.;:]|$)/g, '')
+         .replace(/\s{2,}/g, ' ')
+         .replace(/^[\s,.;:–—-]+|[\s,;:–—-]+$/g, '')
+         .trim();
+    return t;
+  }
+
+  // Um item por dia: textos do dia juntos (sem repetir) e as sub-etapas citadas.
+  function _diarioPorDia(obra, regs, p) {
+    var dias = {}, ordem = [];
+    regs.forEach(function(d) {
+      if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(String(d.data || ''))) return;
+      if (!dias[d.data]) { dias[d.data] = { data: d.data, textos: [], subs: {}, ordemSubs: [] }; ordem.push(d.data); }
+      var dia = dias[d.data];
+      var txt = _limparTextoDiarioPDF(d.descricao);
+      if (txt && dia.textos.every(function(x) { return _normTexto(x) !== _normTexto(txt); })) dia.textos.push(txt);
+      var e = _resolverEtapaDoDiario(obra, d);
+      var grupo, nome;
+      if (e) {
+        var pe = e.principalId ? _cronoPrincipais(obra).find(function(x) { return x.id === e.principalId; }) : null;
+        grupo = p ? '' : (pe ? (_numeroEtapaPrincipal(pe.nome) ? 'Etapa ' + _numeroEtapaPrincipal(pe.nome) : pe.nome) : '');
+        nome = e.nome;
+      } else if (d.etapa) {
+        grupo = ''; nome = _limparTextoDiarioPDF(d.etapa);
+      }
+      if (nome) {
+        if (!dia.subs[grupo]) { dia.subs[grupo] = []; dia.ordemSubs.push(grupo); }
+        if (dia.subs[grupo].every(function(x) { return _normTexto(x) !== _normTexto(nome); })) dia.subs[grupo].push(nome);
+      }
+    });
+    return ordem.sort().map(function(data) {
+      var dia = dias[data];
+      var subsTxt = dia.ordemSubs.map(function(g) { return (g ? g + ': ' : '') + dia.subs[g].join(', '); }).join('; ');
+      var texto = dia.textos.map(function(t) { return t.replace(/[.;]+$/, ''); }).join('; ');
+      return { data: data, texto: texto ? texto + '.' : '', subs: subsTxt };
+    }).filter(function(x) { return x.texto || x.subs; });
+  }
+
+  function _gerarRelatorioObra(obra, op) {
     var jsPDF = window.jspdf.jsPDF;
     var doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    var PW = 210, PH = 297, ML = 15, CW = 180;
+    var PW = 210, PH = 297, ML = 15, CW = 180, TOPO = 22, BASE = PH - 16;
+    var p = op.principal || null;
+    var per = op.periodo;
     var info = obra.info || {};
-    var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
     var hoje = hojeISO();
-    var mesNomes = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    var principais = _cronoPrincipais(obra);
+    var hier = principais.length > 0;
+    var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
+    var modo = _modoPctGeral(obra);
+    var pctGeral = _pctGeralObra(obra);
+    var areaTotal = _areaTotalObra(obra);
+    var ROXO = [115, 1, 140], ESCURO = [30, 30, 30], CINZA = [100, 100, 100], CLARO = [150, 150, 150];
+    var dadosP = principais.map(function(q) {
+      var subs = _subEtapasDe(obra, q.id);
+      var area = _areaPrincipal(q);
+      return { p: q, subs: subs, pct: _pctPrincipal(obra, q), st: _statusPrincipal(subs), ind: _indicadorPrincipal(q, subs), area: area,
+               peso: areaTotal > 0 ? area / areaTotal * 100 : 0, num: _numeroEtapaPrincipal(q.nome) };
+    });
+    var dEtapa = p ? dadosP.find(function(x) { return x.p.id === p.id; }) : null;
+    var regsPeriodo = (obra.diario || []).filter(function(d) { return d.data && d.data >= per.ini && d.data <= per.fim && (!p || _registroDaEtapa(obra, d, p)); });
+    var diasDiario = _diarioPorDia(obra, regsPeriodo, p);
+    var listaDaVez = p ? dadosP.filter(function(x) { return x.p.id === p.id; }) : dadosP;
+    var totalPendencias = listaDaVez.reduce(function(s, x) { return s + _pendenciasDe(x.p).length; }, 0);
+    var totalFotosPeriodo = (op.fotos || []).length + (op.fotosFalharam || 0);
 
-    // Período do relatório: últimos 15 dias
-    var hojeDate = new Date(hoje + 'T12:00:00');
-    var iniPeriodo = new Date(hojeDate); iniPeriodo.setDate(iniPeriodo.getDate() - 14);
-    var iniPeriodoISO = iniPeriodo.toISOString().slice(0,10);
-    var dia = hojeDate.getDate(), mes = hojeDate.getMonth(), ano = hojeDate.getFullYear();
-    var quinzena = dia <= 15 ? '1ª Quinzena' : '2ª Quinzena';
-    var periodoLabel = quinzena + ' · ' + mesNomes[mes] + '/' + ano;
+    function cor(c) { doc.setTextColor(c[0], c[1], c[2]); }
+    function fundo(c) { doc.setFillColor(c[0], c[1], c[2]); }
+    function corInd(i) { return i.pdfCor === 'green' ? [5,150,105] : i.pdfCor === 'red' ? [220,38,38] : i.pdfCor === 'amber' ? [217,119,6] : [150,150,150]; }
+    function fonte(estilo, tam) { doc.setFont('helvetica', estilo); doc.setFontSize(tam); }
+    function periodoP(q) { return (q.dataInicio && q.dataFim) ? dateBR(q.dataInicio) + ' a ' + dateBR(q.dataFim) : 'sem datas'; }
+    function cortar(txt, larg) { var l = doc.splitTextToSize(txt, larg); return l.length > 1 ? l[0].replace(/\s+\S*$/, '') + '...' : (l[0] || ''); }
 
     function addHeader() {
-      doc.setFillColor(115, 1, 140); doc.rect(0, 0, PW, 14, 'F');
-      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(8);
+      fundo(ROXO); doc.rect(0, 0, PW, 14, 'F');
+      doc.setTextColor(255, 255, 255); fonte('bold', 8);
       doc.text('AS CONSTRUCTION', ML, 9);
-      doc.setFont('helvetica','normal');
-      doc.text('Relatório de Andamento', PW - ML, 9, { align: 'right' });
-      doc.setTextColor(30,30,30);
+      fonte('normal', 8);
+      doc.text(cortar(_txtPDF(p ? 'Relatório de Andamento · ' + p.nome : 'Relatório de Andamento'), 120), PW - ML, 9, { align: 'right' });
+      cor(ESCURO);
     }
-
-    function checkY(y, extra) { extra = extra||10; if (y + extra > PH - 18) { doc.addPage(); addHeader(); return 22; } return y; }
-
-    function secTitle(y, txt) {
-      y = checkY(y, 12);
-      doc.setFillColor(245, 240, 250); doc.rect(ML, y, CW, 7, 'F');
-      doc.setTextColor(115,1,140); doc.setFont('helvetica','bold'); doc.setFontSize(9);
-      doc.text(txt, ML+3, y+5);
-      doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
-      return y + 11;
+    function novaPagina() { doc.addPage(); addHeader(); return TOPO; }
+    function checkY(y, h) { return (y + (h || 10) > BASE) ? novaPagina() : y; }
+    function secTitle(y, txt, minimo) {
+      y = checkY(y, minimo || 24);
+      fundo([245, 240, 250]); doc.rect(ML, y, CW, 8, 'F');
+      fundo(ROXO); doc.rect(ML, y, 1.6, 8, 'F');
+      cor(ROXO); fonte('bold', 9.5);
+      doc.text(txt, ML + 4, y + 5.6);
+      cor(ESCURO); fonte('normal', 8.5);
+      return y + 12;
     }
-
-    // ── CAPA ──
-    doc.setFillColor(115, 1, 140); doc.rect(0, 0, PW, 38, 'F');
-    if (logoURL) { try { doc.addImage(logoURL, 'PNG', ML, 6, 44, 22); } catch(e) {} }
-    doc.setTextColor(255,255,255); doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    doc.text('AS CONSTRUCTION', PW-ML, 14, { align: 'right' });
-
-    doc.setTextColor(30,30,30);
-    doc.setFont('helvetica','bold'); doc.setFontSize(10);
-    doc.text('RELATÓRIO DE ANDAMENTO', PW/2, 60, { align: 'center' });
-    doc.setFont('helvetica','bold'); doc.setFontSize(15);
-    doc.text(obra.nome || '', PW/2, 74, { align: 'center' });
-    if (info.clienteRazaoSocial) {
-      doc.setFont('helvetica','normal'); doc.setFontSize(11);
-      doc.text(info.clienteRazaoSocial, PW/2, 84, { align: 'center' });
+    function subTitle(y, txt) {
+      y = checkY(y, 16);
+      cor(ROXO); fonte('bold', 9);
+      var l = doc.splitTextToSize(_txtPDF(txt), CW);
+      doc.text(l, ML, y + 3);
+      y += l.length * 4.4 + 1;
+      doc.setDrawColor(225, 215, 238); doc.setLineWidth(0.3); doc.line(ML, y, ML + CW, y); doc.setLineWidth(0.2);
+      cor(ESCURO); fonte('normal', 8.5);
+      return y + 4;
     }
-    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(80,80,80);
-    doc.text('Período: ' + periodoLabel, PW/2, 94, { align: 'center' });
-    doc.setTextColor(100,100,100);
-    doc.text('Data: ' + dateBR(hoje), PW/2, 102, { align: 'center' });
-    doc.setFontSize(8); doc.setTextColor(150,150,150);
-    doc.text('AS Construction  ·  Pág. 1', PW/2, PH-8, { align: 'center' });
-
-    // ── CORPO ──
-    doc.addPage(); addHeader();
-    var y = 24;
-
-    // 1. Andamento Geral
-    y = secTitle(y, '1. ANDAMENTO GERAL');
-    var pctGeral = _pctGeralObra(obra);
-    var concluidas = etapas.filter(function(e){ return e.status==='concluida'; }).length;
-
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
-    doc.text('Conclusão geral:', ML, y);
-    doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(115,1,140);
-    doc.text(pctGeral + '%', ML + 44, y+1);
-    doc.setTextColor(30,30,30); doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
-    y += 8;
-
-    // Barra geral
-    var barW = CW;
-    doc.setFillColor(220,215,235); doc.rect(ML, y, barW, 6, 'F');
-    if (pctGeral > 0) { doc.setFillColor(115,1,140); doc.rect(ML, y, barW * pctGeral / 100, 6, 'F'); }
-    y += 10;
-
-    doc.setTextColor(80,80,80); doc.setFontSize(8);
-    var principaisRel = _cronoPrincipais(obra);
-    doc.text((principaisRel.length ? 'Sub-etapas concluídas: ' : 'Etapas concluídas: ') + concluidas + ' de ' + etapas.length, ML, y);
-    y += 6;
-    if (principaisRel.length) {
-      doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
-      doc.text('Percentuais ponderados pela duração (em dias) de cada sub-etapa.', ML, y);
-      y += 6;
-      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(80,80,80);
-      principaisRel.forEach(function(p) {
-        y = checkY(y, 6);
-        doc.text(_txtPDF(p.nome) + ':  ' + _pctPrincipal(obra, p) + '%   (' + dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) + ')', ML, y);
-        y += 5;
-      });
-      y += 1;
+    function nota(y, txt) {
+      fonte('italic', 7.5); cor([120, 120, 120]);
+      var l = doc.splitTextToSize(_txtPDF(txt), CW);
+      y = checkY(y, l.length * 3.6 + 2);
+      doc.text(l, ML, y + 2.5);
+      cor(ESCURO); fonte('normal', 8.5);
+      return y + l.length * 3.6 + 2;
     }
-    doc.text('Período do relatório: ' + dateBR(iniPeriodoISO) + ' a ' + dateBR(hoje), ML, y);
-    y += 10;
-
-    // 2. Status por etapa
-    y = secTitle(y, '2. STATUS POR ETAPA');
-
-    // Cabeçalho tabela
-    doc.setFillColor(240,240,245); doc.rect(ML, y, CW, 7, 'F');
-    doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(80,80,80);
-    var cols2 = { nome: ML+2, prazo: ML+60, pct: ML+108, status: ML+122, sit: ML+152 };
-    doc.text('ETAPA', cols2.nome, y+5);
-    doc.text('PRAZO PREVISTO', cols2.prazo, y+5);
-    doc.text('%', cols2.pct, y+5);
-    doc.text('STATUS', cols2.status, y+5);
-    doc.text('SITUAÇÃO', cols2.sit, y+5);
-    y += 9;
-
-    _cronoLinhas(obra).forEach(function(l, ei) {
-      if (l.tipo === 'principal') { y = _pdfFaixaPrincipal(doc, l, y, ML, CW, checkY); return; }
-      var e = l.etapa;
-      var ind = _calcIndicadorEtapa(e);
-      var pct = Number(e.percentual) || 0;
-      var stLabel = e.status==='concluida' ? 'Concluída' : e.status==='em_andamento' ? 'Em andamento' : 'Não iniciada';
-      var prazoTxt = (e.dataInicioPrevisto && e.dataFimPrevisto) ? dateBR(e.dataInicioPrevisto) + ' a ' + dateBR(e.dataFimPrevisto) : '—';
-      var nomeLines = doc.splitTextToSize(e.nome||'', 55);
-      var rowH = Math.max(8, nomeLines.length * 5);
-      y = checkY(y, rowH + 2);
-      if (ei % 2 === 0) { doc.setFillColor(252,250,254); doc.rect(ML, y-1, CW, rowH+2, 'F'); }
-
-      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
-      doc.text(nomeLines, cols2.nome, y+4);
-      doc.setFontSize(7.5);
-      doc.text(prazoTxt, cols2.prazo, y+4);
-      doc.setFont('helvetica','bold'); doc.setTextColor(115,1,140);
-      doc.text(pct + '%', cols2.pct, y+4);
-      doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30); doc.setFontSize(7.5);
-      doc.text(stLabel, cols2.status, y+4);
-      // Indicador colorido
-      var indColor = ind.pdfCor === 'green' ? [5,150,105] : ind.pdfCor === 'red' ? [220,38,38] : ind.pdfCor === 'amber' ? [217,119,6] : [150,150,150];
-      doc.setFont('helvetica','bold'); doc.setTextColor(indColor[0], indColor[1], indColor[2]);
-      doc.text(ind.label, cols2.sit, y+4);
-      doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
-      y += rowH + 4;
-    });
-    y += 4;
-
-    // 3. Progresso visual (barras por etapa)
-    y = secTitle(y, '3. PROGRESSO POR ETAPA');
-    _cronoLinhas(obra).forEach(function(l) {
-      if (l.tipo === 'principal') {
-        y = checkY(y, 16);
-        doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(115,1,140);
-        var pl = doc.splitTextToSize(_txtPDF(l.principal.nome), CW - 20);
-        doc.text(pl[0] || '', ML, y + 4);
-        doc.text(l.pct + '%', ML + CW, y + 4, { align: 'right' });
-        doc.setFillColor(220,215,235); doc.rect(ML, y + 6, CW, 3, 'F');
-        if (l.pct > 0) { doc.setFillColor(70,0,90); doc.rect(ML, y + 6, CW * Math.min(100, l.pct) / 100, 3, 'F'); }
-        doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
-        y += 13;
-        return;
+    function vazio(y, txt) {
+      y = checkY(y, 9);
+      fonte('normal', 8.5); cor([120, 120, 120]);
+      doc.text(_txtPDF(txt), ML, y + 3);
+      cor(ESCURO);
+      return y + 9;
+    }
+    // Tabela simples: cols = [{ t: título, w: largura, al: 'left'|'right'|'center' }]; linhas = [[textos]]
+    function tabela(y, cols, linhas, opc) {
+      opc = opc || {};
+      var LH = opc.lh || 3.9, TAM = opc.tam || 8;
+      function cab() {
+        fundo([240, 238, 245]); doc.rect(ML, y, CW, 7, 'F');
+        fonte('bold', 7); cor([80, 80, 80]);
+        var x = ML;
+        cols.forEach(function(c) {
+          var tx = c.al === 'right' ? x + c.w - 2 : c.al === 'center' ? x + c.w / 2 : x + 2;
+          doc.text(c.t, tx, y + 4.8, { align: c.al || 'left' });
+          x += c.w;
+        });
+        y += 8;
       }
-      var e = l.etapa;
-      y = checkY(y, 12);
-      var pct = Number(e.percentual) || 0;
-      var nomeLabel = doc.splitTextToSize(e.nome||'', 55);
-      doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
-      doc.text(nomeLabel[0]||'', ML, y+4);
-      var barX = ML+58, barW2 = CW-80, barH = 5;
-      doc.setFillColor(220,215,235); doc.rect(barX, y+1, barW2, barH, 'F');
-      var fillColor = e.status==='concluida' ? [5,150,105] : [115,1,140];
-      if (pct > 0) { doc.setFillColor(fillColor[0],fillColor[1],fillColor[2]); doc.rect(barX, y+1, barW2*pct/100, barH, 'F'); }
-      doc.setFont('helvetica','bold'); doc.setFontSize(7.5);
-      var indProg = _calcIndicadorEtapa(e);
-      var indC2 = indProg.pdfCor==='green'?[5,150,105]:indProg.pdfCor==='red'?[220,38,38]:indProg.pdfCor==='amber'?[217,119,6]:[150,150,150];
-      doc.setTextColor(115,1,140); doc.text(pct+'%', barX + barW2 + 3, y+5);
-      doc.setTextColor(indC2[0],indC2[1],indC2[2]); doc.text(indProg.label, barX + barW2 + 16, y+5);
-      doc.setTextColor(30,30,30);
-      y += 10;
+      y = checkY(y, 18);
+      cab();
+      linhas.forEach(function(lin, i) {
+        var estilo = (opc.estilos && opc.estilos[i]) || {};
+        fonte(estilo.negrito ? 'bold' : 'normal', TAM);
+        var partes = cols.map(function(c, ci) { return doc.splitTextToSize(_txtPDF(lin[ci] == null ? '' : String(lin[ci])), c.w - 4); });
+        var n = Math.max.apply(null, partes.map(function(x) { return x.length; }));
+        var h = Math.max(7, n * LH + 3);
+        if (y + h > BASE) { y = novaPagina(); cab(); }
+        if (estilo.fundo) { fundo(estilo.fundo); doc.rect(ML, y - 0.5, CW, h, 'F'); }
+        else if (i % 2 === 1) { fundo([251, 249, 253]); doc.rect(ML, y - 0.5, CW, h, 'F'); }
+        var x = ML;
+        cols.forEach(function(c, ci) {
+          var corC = (estilo.cores && estilo.cores[ci]) || estilo.cor || ESCURO;
+          cor(corC);
+          fonte((estilo.negrito || (c.negrito && !estilo.normal)) ? 'bold' : 'normal', TAM);
+          var tx = c.al === 'right' ? x + c.w - 2 : c.al === 'center' ? x + c.w / 2 : x + 2;
+          doc.text(partes[ci], tx, y + 3.6, { align: c.al || 'left' });
+          x += c.w;
+        });
+        doc.setDrawColor(236, 232, 242); doc.line(ML, y + h - 0.5, ML + CW, y + h - 0.5);
+        y += h;
+      });
+      cor(ESCURO); fonte('normal', 8.5);
+      return y + 3;
+    }
+
+    // ═════════ CAPA ═════════
+    fundo(ROXO); doc.rect(0, 0, PW, 5, 'F');
+    var yc = 15;
+    if (op.logo && op.logo.url) {
+      var lw = 96, lh = lw * op.logo.h / op.logo.w;            // proporção do arquivo: não estica
+      if (lh > 52) { lh = 52; lw = lh * op.logo.w / op.logo.h; }
+      try { doc.addImage(op.logo.url, 'PNG', (PW - lw) / 2, yc, lw, lh); } catch (e) { console.warn('logo', e); }
+      yc += lh + 7;
+    } else {
+      cor(ROXO); fonte('bold', 26); doc.text('AS CONSTRUCTION', PW / 2, yc + 16, { align: 'center' }); yc += 28;
+    }
+    cor(ROXO); fonte('bold', 12.5);
+    doc.text(p ? 'RELATÓRIO DE ANDAMENTO DA ETAPA' : 'RELATÓRIO DE ANDAMENTO', PW / 2, yc, { align: 'center' });
+    doc.setDrawColor(115, 1, 140); doc.setLineWidth(0.7); doc.line(PW / 2 - 28, yc + 3.5, PW / 2 + 28, yc + 3.5); doc.setLineWidth(0.2);
+    yc += 12;
+    if (p) {
+      cor(ROXO); fonte('bold', 15);
+      var lNomeE = doc.splitTextToSize(_txtPDF(p.nome), CW - 20);
+      doc.text(lNomeE, PW / 2, yc, { align: 'center' });
+      yc += lNomeE.length * 6.5 + 2;
+    }
+    cor(ESCURO); fonte('bold', p ? 13 : 17);
+    var lObra = doc.splitTextToSize(_txtPDF(obra.nome || ''), CW - 20);
+    doc.text(lObra, PW / 2, yc, { align: 'center' });
+    yc += lObra.length * (p ? 5.8 : 7.2) + 5;
+
+    // Dados da obra
+    var dadosCapa = [
+      ['Cliente', info.clienteRazaoSocial || obra.cliente || '—'],
+      ['Período', _textoPeriodo(per)],
+      ['Emitido em', dateBR(hoje)]
+    ];
+    fonte('normal', 9.5);
+    var linhasDados = dadosCapa.map(function(r) { return doc.splitTextToSize(_txtPDF(r[1]), CW - 58); });
+    var hDados = linhasDados.reduce(function(s, l) { return s + l.length * 4.6 + 2.4; }, 0) + 6;
+    fundo([248, 245, 251]); doc.roundedRect(ML + 6, yc, CW - 12, hDados, 2.5, 2.5, 'F');
+    var yd = yc + 6.5;
+    dadosCapa.forEach(function(r, i) {
+      fonte('bold', 9); cor(CINZA); doc.text(r[0] + ':', ML + 12, yd);
+      fonte('normal', 9.5); cor(ESCURO); doc.text(linhasDados[i], ML + 42, yd);
+      yd += linhasDados[i].length * 4.6 + 2.4;
     });
+    yc += hDados + 7;
+
+    // Destaques: % geral, área total e etapas / esta etapa
+    var kW = (CW - 12) / 3, kH = 27;
+    var conclP = dadosP.filter(function(x) { return x.st === 'concluida'; }).length;
+    var kpis = [
+      ['% GERAL DA OBRA', pctGeral + '%', modo === 'area' ? 'pesado pela área (m²)' : modo === 'dias' ? 'pesado pela duração' : 'média das etapas'],
+      ['ÁREA TOTAL', areaTotal > 0 ? _fmtM2(areaTotal) : '—', areaTotal > 0 ? (dadosP.reduce(function(s, x) { return s + _ambientesDe(x.p).length; }, 0) + ' ambientes') : 'sem ambientes cadastrados'],
+      dEtapa ? ['ESTA ETAPA', dEtapa.pct + '%', (dEtapa.area > 0 ? _fmtM2(dEtapa.area) + ' · ' : '') + _statusLabel(dEtapa.st).toLowerCase()]
+             : hier ? ['ETAPAS CONCLUÍDAS', conclP + ' de ' + dadosP.length, dadosP.length + ' etapa' + (dadosP.length !== 1 ? 's' : '') + ' principa' + (dadosP.length !== 1 ? 'is' : 'l')]
+                    : ['ETAPAS CONCLUÍDAS', etapas.filter(function(e) { return e.status === 'concluida'; }).length + ' de ' + etapas.length, 'etapas do cronograma']
+    ];
+    kpis.forEach(function(k, i) {
+      var x = ML + i * (kW + 6);
+      doc.setDrawColor(225, 212, 238); doc.setLineWidth(0.4);
+      fundo([255, 255, 255]); doc.roundedRect(x, yc, kW, kH, 2.5, 2.5, 'FD'); doc.setLineWidth(0.2);
+      fonte('bold', 7); cor([120, 110, 135]); doc.text(k[0], x + kW / 2, yc + 6, { align: 'center' });
+      fonte('bold', 17); cor(ROXO); doc.text(_txtPDF(k[1]), x + kW / 2, yc + 15.5, { align: 'center' });
+      fonte('normal', 7); cor(CINZA); doc.text(cortar(_txtPDF(k[2]), kW - 4), x + kW / 2, yc + 21.5, { align: 'center' });
+    });
+    yc += kH + 6;
+    fundo([226, 218, 238]); doc.roundedRect(ML, yc, CW, 4, 2, 2, 'F');
+    if (pctGeral > 0) { fundo(ROXO); doc.roundedRect(ML, yc, Math.max(4, CW * Math.min(100, pctGeral) / 100), 4, 2, 2, 'F'); }
+    fonte('normal', 7); cor(CINZA);
+    doc.text('Conclusão geral da obra: ' + pctGeral + '%', ML, yc + 8.5);
+    yc += 14;
+
+    // Resumo das etapas
+    if (hier) {
+      cor(ROXO); fonte('bold', 9); doc.text('RESUMO DAS ETAPAS', ML, yc); yc += 3;
+      var colsCapa = [{ t: 'ETAPA', w: 66 }, { t: 'PERÍODO', w: 40 }, { t: 'ÁREA', w: 26, al: 'right' }, { t: '% DA OBRA', w: 22, al: 'right' }, { t: '% CONCLUÍDO', w: 26, al: 'right' }];
+      var linhasCapa = dadosP.map(function(x) {
+        return [x.p.nome, periodoP(x.p), x.area > 0 ? _fmtM2(x.area) : '—', x.area > 0 && areaTotal > 0 ? _fmtPct1(x.peso) : '—', x.pct + '%'];
+      });
+      var estilosCapa = dadosP.map(function(x) { return dEtapa && x.p.id === dEtapa.p.id ? { fundo: [238, 228, 247], negrito: true, cor: ROXO } : {}; });
+      linhasCapa.push(['Total da obra', '', areaTotal > 0 ? _fmtM2(areaTotal) : '—', areaTotal > 0 ? '100%' : '—', pctGeral + '%']);
+      estilosCapa.push({ negrito: true, fundo: [244, 240, 249] });
+      yc = tabela(yc, colsCapa, linhasCapa, { estilos: estilosCapa, tam: 8 });
+      if (modo !== 'area') yc = nota(yc, 'Sem a metragem (m²) de todas as etapas, o % geral é a média das sub-etapas ponderada pela duração (dias).');
+    }
+    if (doc.getNumberOfPages() === 1 && yc + 26 <= BASE) {
+      yc += 3;
+      cor(ROXO); fonte('bold', 9); doc.text('NESTE PERÍODO', ML, yc);
+      fonte('normal', 7.5); cor(CINZA); doc.text(dateBR(per.ini) + ' a ' + dateBR(per.fim), ML + 31, yc);
+      yc += 3;
+      var mini = [
+        [diasDiario.length, diasDiario.length === 1 ? 'dia com registro no diário' : 'dias com registro no diário'],
+        [totalFotosPeriodo, totalFotosPeriodo === 1 ? 'foto no registro fotográfico' : 'fotos no registro fotográfico'],
+        [totalPendencias, totalPendencias === 1 ? 'pendência registrada' : 'pendências registradas']
+      ];
+      var mW = (CW - 12) / 3, mH = 16;
+      mini.forEach(function(k, i) {
+        var x = ML + i * (mW + 6);
+        fundo([248, 245, 251]); doc.roundedRect(x, yc, mW, mH, 2.5, 2.5, 'F');
+        fonte('bold', 15); cor(ROXO); doc.text(String(k[0]), x + 11, yc + 10.6, { align: 'center' });
+        fonte('normal', 7.5); cor(CINZA);
+        var lk = doc.splitTextToSize(k[1], mW - 25);
+        doc.text(lk, x + 21, yc + 9.7 - (lk.length - 1) * 1.55);
+      });
+      yc += mH + 4;
+    }
+
+    // ═════════ CORPO ═════════
+    var y = novaPagina();
+    var nSec = 0;
+    function proxSec(txt) { nSec++; return nSec + '. ' + txt; }
+
+    // 1. ANDAMENTO GERAL
+    y = secTitle(y, proxSec('ANDAMENTO GERAL'));
+    fonte('bold', 8.5); cor(CINZA); doc.text('Conclusão geral da obra:', ML, y + 3);
+    fonte('bold', 20); cor(ROXO); doc.text(pctGeral + '%', ML + 46, y + 4);
+    y += 9;
+    fundo([226, 218, 238]); doc.rect(ML, y, CW, 5, 'F');
+    if (pctGeral > 0) { fundo(ROXO); doc.rect(ML, y, CW * Math.min(100, pctGeral) / 100, 5, 'F'); }
+    y += 9;
+    if (hier && modo === 'area') {
+      var colsAnd = [{ t: 'ETAPA', w: 72 }, { t: 'ÁREA', w: 26, al: 'right' }, { t: 'PESO NA OBRA', w: 26, al: 'right' }, { t: '% CONCLUÍDO', w: 26, al: 'right' }, { t: 'CONTRIBUI', w: 30, al: 'right' }];
+      var linhasAnd = dadosP.map(function(x) { return [x.p.nome, _fmtM2(x.area), _fmtPct1(x.peso), x.pct + '%', _fmtPct1(x.pct * x.peso / 100)]; });
+      var estilosAnd = dadosP.map(function(x) { return dEtapa && x.p.id === dEtapa.p.id ? { fundo: [238, 228, 247], negrito: true, cor: ROXO } : {}; });
+      linhasAnd.push(['Obra inteira', _fmtM2(areaTotal), '100%', '', pctGeral + '%']);
+      estilosAnd.push({ negrito: true, fundo: [244, 240, 249], cor: ROXO });
+      y = tabela(y, colsAnd, linhasAnd, { estilos: estilosAnd });
+      var ex = dadosP.find(function(x) { return x.pct > 0; }) || dadosP[0];
+      y = nota(y, 'Como é calculado: cada etapa principal pesa pela sua área (m²). O % geral é a soma de "% concluído × peso na obra"'
+        + (ex ? ' (ex.: ' + _txtPDF(ex.p.nome.split(/\s+[–-]\s+/)[0]) + ': ' + ex.pct + '% × ' + _fmtPct1(ex.peso) + ' = ' + _fmtPct1(ex.pct * ex.peso / 100) + ')' : '')
+        + '. O % de cada etapa é a média das suas sub-etapas ponderada pela duração (dias).');
+    } else if (hier) {
+      y = nota(y, 'Percentuais ponderados pela duração (em dias) de cada sub-etapa. Cadastre os ambientes (m²) de todas as etapas para o % geral ser pesado pela área.');
+      dadosP.forEach(function(x) {
+        y = checkY(y, 6);
+        fonte('normal', 8.5); cor(ESCURO);
+        doc.text(_txtPDF(x.p.nome) + ':  ' + x.pct + '%   (' + periodoP(x.p) + ')' + (x.area > 0 ? '   ·   ' + _fmtM2(x.area) : ''), ML, y + 3);
+        y += 5.5;
+      });
+      y += 2;
+    } else {
+      var conclE = etapas.filter(function(e) { return e.status === 'concluida'; }).length;
+      fonte('normal', 8.5); cor(CINZA); doc.text('Etapas concluídas: ' + conclE + ' de ' + etapas.length, ML, y + 3); y += 8;
+    }
+    if (hier) {
+      var proxima = dadosP.find(function(x) { return x.st === 'nao_iniciada'; });
+      var andando = dadosP.filter(function(x) { return x.st === 'em_andamento'; });
+      fonte('normal', 8.5); cor(ESCURO);
+      if (andando.length) { y = checkY(y, 6); doc.text(_txtPDF('Em andamento: ' + andando.map(function(x) { return x.p.nome + ' (' + x.pct + '%)'; }).join(', ')), ML, y + 3); y += 5.5; }
+      if (proxima) { y = checkY(y, 6); doc.text(_txtPDF('Próxima etapa: ' + proxima.p.nome + (proxima.p.dataInicio ? ' (início previsto ' + dateBR(proxima.p.dataInicio) + ')' : '')), ML, y + 3); y += 5.5; }
+    }
     y += 4;
 
-    // 4. Atividades do Diário no período
-    var diariosPeriodo = (obra.diario || []).filter(function(d) { return d.data >= iniPeriodoISO && d.data <= hoje; }).sort(function(a,b){ return a.data > b.data ? -1 : 1; });
-    if (diariosPeriodo.length > 0) {
-      y = secTitle(y, '4. ATIVIDADES EXECUTADAS NO PERÍODO');
-      diariosPeriodo.forEach(function(d) {
-        var descLines = doc.splitTextToSize(d.descricao||'', CW-28);
-        var badges = [];
-        if (d.percentual !== null && d.percentual !== undefined) badges.push(d.percentual + '%');
-        if (d.etapa) badges.push(d.etapa);
-        var blockH = Math.max(10, descLines.length * 5 + (badges.length > 0 ? 5 : 0) + 4);
-        y = checkY(y, blockH);
-        doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(115,1,140);
-        doc.text(dateBR(d.data), ML, y+4);
-        doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-        doc.text(descLines, ML+28, y+4);
-        if (badges.length > 0) { doc.setTextColor(100,100,100); doc.text(badges.join(' · '), ML+28, y+4+descLines.length*5); }
-        doc.setTextColor(30,30,30);
-        y += blockH;
+    // 2. AMBIENTES
+    var listaAmb = p ? dadosP.filter(function(x) { return x.p.id === p.id; }) : dadosP;
+    if (hier) {
+      y = secTitle(y, proxSec(p ? 'AMBIENTES DA ETAPA' : 'AMBIENTES POR ETAPA'));
+      listaAmb.forEach(function(x) {
+        if (!p) y = subTitle(y, x.p.nome);
+        var ambs = _ambientesDe(x.p);
+        if (!ambs.length) { y = vazio(y, 'Nenhum ambiente cadastrado nesta etapa.'); return; }
+        var linhas = ambs.map(function(a) { return [a.nome, _fmtM2(a.area)]; });
+        linhas.push(['Área total da etapa', _fmtM2(x.area)]);
+        var estilos = ambs.map(function() { return {}; }); estilos.push({ negrito: true, fundo: [244, 240, 249], cor: ROXO });
+        y = tabela(y, [{ t: 'AMBIENTE', w: 140 }, { t: 'ÁREA', w: 40, al: 'right' }], linhas, { estilos: estilos });
+        y += 1;
       });
-      y += 4;
-    }
-
-    // 5. Próximas etapas
-    var proximas = _cronoLinhas(obra).filter(function(l) { return l.tipo === 'etapa'; }).map(function(l) { return l.etapa; })
-      .filter(function(e) { return e.status !== 'concluida'; }).slice(0, 4);
-    if (proximas.length > 0) {
-      y = secTitle(y, diariosPeriodo.length > 0 ? '5. PRÓXIMAS ETAPAS' : '4. PRÓXIMAS ETAPAS');
-      proximas.forEach(function(e) {
+      if (!p && areaTotal > 0) {
         y = checkY(y, 8);
-        doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(115,1,140);
-        doc.text('•', ML, y+4);  // a seta "→" não existe nas fontes padrão do PDF
-        doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-        var txt = _txtPDF(_nomeCompletoSub(obra, e));
-        if (e.status === 'em_andamento' && e.dataFimPrevisto) {
-          var diasR = _diasEntre(hoje, e.dataFimPrevisto);
-          txt += ': conclusão prevista ' + dateBR(e.dataFimPrevisto) + (diasR >= 0 ? ' (' + diasR + ' dia' + (diasR!==1?'s':'') + ' restante' + (diasR!==1?'s':'') + ')' : ' — prazo vencido');
-        } else if (e.status === 'nao_iniciada' && e.dataInicioPrevisto) {
-          txt += ': início previsto ' + dateBR(e.dataInicioPrevisto);
-        }
-        var tLines = doc.splitTextToSize(txt, CW-8);
-        doc.text(tLines, ML+6, y+4);
-        y += Math.max(8, tLines.length * 5) + 3;
-      });
-      y += 4;
+        fonte('bold', 9); cor(ROXO); doc.text('Área total da obra: ' + _fmtM2(areaTotal), ML + CW, y + 3, { align: 'right' });
+        cor(ESCURO); y += 9;
+      }
+      y += 2;
     }
 
-    // Nota de rodapé do documento
-    y = checkY(y, 14);
-    doc.setDrawColor(200,190,215); doc.line(ML, y, ML+CW, y);
+    // 3. STATUS (única tabela com as sub-etapas; etapa não iniciada = uma linha só)
+    y = secTitle(y, proxSec(p ? 'STATUS DA ETAPA' : 'STATUS DAS ETAPAS'), 40);
+    var cS = { nome: ML + 2, prazo: ML + 74, dias: ML + 112, pct: ML + 132, status: ML + 136, sit: ML + 160 };
+    var algumaNaoIniciada = hier && (p ? dadosP.filter(function(x) { return x.p.id === p.id; }) : dadosP).some(function(x) { return x.st === 'nao_iniciada' && x.pct === 0; });
+    if (hier) y = nota(y, 'O % de cada etapa principal é a média das sub-etapas ponderada pela duração (dias).' + (algumaNaoIniciada ? ' Etapa ainda não iniciada aparece numa linha só, sem as sub-etapas.' : '')) + 1;
+    function cabSubs() {
+      fundo([240, 238, 245]); doc.rect(ML, y, CW, 7, 'F');
+      fonte('bold', 7); cor([80, 80, 80]);
+      doc.text('SUB-ETAPA', cS.nome, y + 4.8);
+      doc.text('PRAZO PREVISTO', cS.prazo, y + 4.8);
+      doc.text('DIAS', cS.dias, y + 4.8);
+      doc.text('%', cS.pct, y + 4.8, { align: 'right' });
+      doc.text('STATUS', cS.status, y + 4.8);
+      doc.text('SITUAÇÃO', cS.sit, y + 4.8);
+      y += 8;
+    }
+    function linhaSub(e, i) {
+      fonte('normal', 8);
+      var nl = doc.splitTextToSize(_txtPDF(e.nome || ''), 70);
+      var h = Math.max(7, nl.length * 3.9 + 3);
+      if (y + h > BASE) { y = novaPagina(); cabSubs(); }
+      if (i % 2 === 1) { fundo([251, 249, 253]); doc.rect(ML, y - 0.5, CW, h, 'F'); }
+      var pe = Math.min(100, Math.max(0, Number(e.percentual) || 0));
+      var ie = _calcIndicadorEtapa(e);
+      cor(ESCURO); fonte('normal', 8); doc.text(nl, cS.nome, y + 3.6);
+      fonte('normal', 7.5);
+      doc.text((e.dataInicioPrevisto ? dateBR(e.dataInicioPrevisto) : '?') + ' a ' + (e.dataFimPrevisto ? dateBR(e.dataFimPrevisto) : '?'), cS.prazo, y + 3.6);
+      doc.text(String(_duracaoDias(e.dataInicioPrevisto, e.dataFimPrevisto)), cS.dias, y + 3.6);
+      fonte('bold', 8); cor(ROXO); doc.text(pe + '%', cS.pct, y + 3.6, { align: 'right' });
+      fonte('normal', 7.5); cor(ESCURO); doc.text(_statusLabel(e.status), cS.status, y + 3.6);
+      var ci = corInd(ie); fonte('bold', 7.5); doc.setTextColor(ci[0], ci[1], ci[2]); doc.text(ie.label, cS.sit, y + 3.6);
+      doc.setDrawColor(236, 232, 242); doc.line(ML, y + h - 0.5, ML + CW, y + h - 0.5);
+      y += h;
+    }
+    // Etapa principal NÃO iniciada: uma linha com nome, datas, ambientes, área e "Não iniciada".
+    function linhaNaoIniciada(x) {
+      var ambTxt = _ambientesDe(x.p).map(function(a) { return a.nome; }).join(', ') || 'sem ambientes cadastrados';
+      fonte('bold', 8.5); var lN = doc.splitTextToSize(_txtPDF((x.num ? '' : '') + x.p.nome), 56);
+      fonte('normal', 7.5); var lA = doc.splitTextToSize(_txtPDF(ambTxt), 50);
+      var h = Math.max(lN.length * 4.1, lA.length * 3.6) + 5;
+      y = checkY(y, h + 2);
+      fundo([243, 240, 247]); doc.rect(ML, y - 0.5, CW, h, 'F');
+      fundo([170, 160, 185]); doc.rect(ML, y - 0.5, 1.4, h, 'F');
+      cor(ESCURO); fonte('bold', 8.5); doc.text(lN, ML + 3, y + 3.8);
+      fonte('normal', 7.5); cor([70, 70, 70]);
+      doc.text(periodoP(x.p), ML + 61, y + 3.8);
+      doc.text(lA, ML + 97, y + 3.8);
+      fonte('bold', 7.5); cor(ESCURO); doc.text(x.area > 0 ? _fmtM2(x.area) : '—', ML + 160, y + 3.8, { align: 'right' });
+      cor(CLARO); doc.text('Não iniciada', ML + CW - 2, y + 3.8, { align: 'right' });
+      cor(ESCURO);
+      y += h + 2;
+    }
+    // Etapa principal iniciada/concluída: faixa com o resumo dela e depois as sub-etapas.
+    function faixaPrincipal(x) {
+      fonte('bold', 9); var lN = doc.splitTextToSize(_txtPDF(x.p.nome), CW - 30);
+      var h = lN.length * 4.6 + 8;
+      y = checkY(y, h + 18);
+      fundo([235, 228, 245]); doc.rect(ML, y - 0.5, CW, h, 'F');
+      fundo(ROXO); doc.rect(ML, y - 0.5, 1.4, h, 'F');
+      cor(ROXO); fonte('bold', 9); doc.text(lN, ML + 3, y + 4);
+      fonte('bold', 11); doc.text(x.pct + '%', ML + CW - 2, y + 4.6, { align: 'right' });
+      var dias = (x.p.dataInicio && x.p.dataFim) ? ' (' + _duracaoDias(x.p.dataInicio, x.p.dataFim) + ' dias)' : '';
+      var info = periodoP(x.p) + dias + (x.area > 0 ? '  ·  ' + _fmtM2(x.area) : '') + '  ·  ' + x.subs.length + ' sub-etapa' + (x.subs.length !== 1 ? 's' : '') + '  ·  ' + _statusLabel(x.st);
+      fonte('normal', 7.5); cor([80, 80, 80]); doc.text(_txtPDF(info), ML + 3, y + 3.6 + lN.length * 4.6);
+      var ci = corInd(x.ind); fonte('bold', 7.5); doc.setTextColor(ci[0], ci[1], ci[2]);
+      doc.text(x.ind.label, ML + CW - 2, y + 3.6 + lN.length * 4.6, { align: 'right' });
+      cor(ESCURO);
+      y += h + 1.5;
+    }
+    if (hier) {
+      var listaSt = p ? dadosP.filter(function(x) { return x.p.id === p.id; }) : dadosP;
+      listaSt.forEach(function(x) {
+        if (x.st === 'nao_iniciada' && x.pct === 0) { linhaNaoIniciada(x); return; }
+        faixaPrincipal(x);
+        if (!x.subs.length) { y = vazio(y, 'Nenhuma sub-etapa nesta etapa principal.'); return; }
+        y = checkY(y, 16);
+        cabSubs();
+        x.subs.forEach(function(e, i) { linhaSub(e, i); });
+        y += 4;
+      });
+      if (!p) {
+        var soltas = _subEtapasSemPrincipal(obra);
+        if (soltas.length) {
+          y = subTitle(y, 'Sem etapa principal');
+          cabSubs();
+          soltas.forEach(function(e, i) { linhaSub(e, i); });
+          y += 4;
+        }
+      }
+    } else {
+      cabSubs();
+      etapas.forEach(function(e, i) { linhaSub(e, i); });
+      y += 4;
+    }
+    y += 2;
+
+    // 4. DIÁRIO: uma linha por dia
+    var dias = diasDiario;
+    y = secTitle(y, proxSec('ATIVIDADES DO PERÍODO (DIÁRIO DE OBRA)'));
+    y = nota(y, _textoPeriodo(per) + '. Uma linha por dia; o percentual oficial de cada etapa está na tabela de status.');
+    if (!dias.length) {
+      y = vazio(y, p ? 'Nenhum lançamento desta etapa no Diário de Obra neste período.' : 'Nenhum lançamento no Diário de Obra neste período.');
+    } else {
+      y = tabela(y, [{ t: 'DATA', w: 22, negrito: true }, { t: 'ATIVIDADES DO DIA', w: 104 }, { t: p ? 'SUB-ETAPAS CITADAS' : 'SUB-ETAPAS CITADAS', w: 54 }],
+        dias.map(function(d) { return [dateBR(d.data), d.texto, d.subs || '—']; }),
+        { estilos: dias.map(function() { return { cores: [ROXO, ESCURO, [90, 90, 90]] }; }), tam: 8, lh: 3.8 });
+    }
+    y += 2;
+
+    // 5. PENDÊNCIAS
+    if (hier) {
+      var listaPend = p ? dadosP.filter(function(x) { return x.p.id === p.id; }) : dadosP;
+      var totalPend = listaPend.reduce(function(s, x) { return s + _pendenciasDe(x.p).length; }, 0);
+      var hPrimeiro = totalPend && listaPend.length ? 12 + (p ? 2 : 16) + Math.max(1, _pendenciasDe(listaPend[0].p).length) * 5.8 : 24;
+      y = secTitle(y, proxSec(p ? 'PENDÊNCIAS DA ETAPA' : 'PENDÊNCIAS'), Math.min(hPrimeiro, 120));
+      if (!totalPend) {
+        y = vazio(y, 'Nenhuma pendência registrada.');
+      } else {
+        listaPend.forEach(function(x) {
+          var pend = _pendenciasDe(x.p);
+          var hBloco = (p ? 2 : 16) + Math.max(1, pend.length) * 5.8;
+          if (hBloco < 120) y = checkY(y, hBloco);
+          if (!p) y = subTitle(y, x.p.nome);
+          if (!pend.length) { y = vazio(y, 'Nenhuma pendência.'); return; }
+          pend.forEach(function(it) {
+            fonte('normal', 8.5);
+            var l = doc.splitTextToSize(_txtPDF(_textoPendencia(it)), CW - 8);
+            y = checkY(y, l.length * 4.2 + 2);
+            fundo(ROXO); doc.circle(ML + 1.8, y + 2.1, 0.8, 'F');
+            cor(ESCURO); doc.text(l, ML + 6, y + 3);
+            y += l.length * 4.2 + 1.6;
+          });
+          y += 2;
+        });
+      }
+      y += 2;
+    }
+
+    // 6. REGISTRO FOTOGRÁFICO: 2 por linha, com a data embaixo
+    var fotos = op.fotos || [];
+    y = secTitle(y, proxSec('REGISTRO FOTOGRÁFICO'), fotos.length ? 90 : 24);
+    if (!fotos.length) {
+      y = vazio(y, 'Nenhuma foto registrada neste período.');
+    } else {
+      var gap = 6, cW = (CW - gap) / 2, cH = 68, legenda = 7;
+      for (var fi = 0; fi < fotos.length; fi += 2) {
+        if (y + cH + legenda > BASE) y = novaPagina();
+        for (var c = 0; c < 2 && fi + c < fotos.length; c++) {
+          var f = fotos[fi + c];
+          var x0 = ML + c * (cW + gap);
+          fundo([246, 244, 249]); doc.rect(x0, y, cW, cH, 'F');
+          var esc = Math.min((cW - 2) / f.w, (cH - 2) / f.h);
+          var iw = f.w * esc, ih = f.h * esc;
+          try { doc.addImage(f.url, 'JPEG', x0 + (cW - iw) / 2, y + (cH - ih) / 2, iw, ih); } catch (e) { console.warn('foto no PDF', e); }
+          doc.setDrawColor(225, 215, 238); doc.rect(x0, y, cW, cH, 'S');
+          fonte('bold', 8); cor(ROXO);
+          doc.text(dateBR(f.data), x0 + cW / 2, y + cH + 4.6, { align: 'center' });
+        }
+        y += cH + legenda + 4;
+      }
+      cor(ESCURO);
+    }
+    if (op.fotosFalharam) y = nota(y, op.fotosFalharam + ' foto' + (op.fotosFalharam !== 1 ? 's' : '') + ' do período não ' + (op.fotosFalharam !== 1 ? 'puderam' : 'pôde') + ' ser carregada' + (op.fotosFalharam !== 1 ? 's' : '') + ' da nuvem (sem internet?).');
+
+    // Fechamento
+    y = checkY(y + 4, 16);
+    doc.setDrawColor(200, 190, 215); doc.line(ML, y, ML + CW, y);
     y += 6;
-    doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
-    doc.text('Documento emitido para liberação de pagamento/nota fiscal. Não contém informações financeiras internas.', ML, y);
+    fonte('italic', 7.5); cor([120, 120, 120]);
+    doc.text(p ? 'Relatório desta etapa. Não contém informações financeiras internas.' : 'Documento emitido para liberação de pagamento/nota fiscal. Não contém informações financeiras internas.', ML, y);
     y += 8;
-    doc.setFont('helvetica','bold'); doc.setTextColor(115,1,140);
+    fonte('bold', 8); cor(ROXO);
     doc.text('AS Construction', PW - ML, y, { align: 'right' });
 
-    // Numeração das páginas
+    // Rodapé: UM por página
     var totalPgs = doc.getNumberOfPages();
     for (var pg = 1; pg <= totalPgs; pg++) {
       doc.setPage(pg);
-      doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(150,150,150);
-      doc.text('AS Construction  ·  Relatório de Andamento  ·  ' + dateBR(hoje), PW/2, PH-5, { align: 'center' });
-      doc.text('Pág. ' + pg + ' / ' + totalPgs, PW-ML, PH-5, { align: 'right' });
+      fonte('normal', 7); cor(CLARO);
+      doc.text('AS Construction · Relatório de Andamento · ' + dateBR(hoje) + ' · Pág. ' + pg + ' / ' + totalPgs, PW / 2, PH - 7, { align: 'center' });
     }
 
-    var slug = (obra.nome||'obra').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30);
-    doc.save('andamento-' + slug + '-' + hoje + '.pdf');
+    var nomeArq = p ? 'relatorio-' + _slugArquivo(p.nome) + '-' + _slugArquivo(obra.nome) + '-' + hoje + '.pdf'
+                    : 'andamento-' + _slugArquivo(obra.nome || 'obra') + '-' + hoje + '.pdf';
+    doc.save(nomeArq);
+    return nomeArq;
   }
 
   // Faixa de etapa principal nas tabelas dos PDFs (nome, período, nº de sub-etapas e %).
@@ -7581,271 +8974,6 @@
     doc.text(info, ML + 2, y + 4 + nomeLines.length * 5);
     doc.setTextColor(30, 30, 30);
     return y + h + 3;
-  }
-
-  // ── PDF 3: Relatório de UMA etapa principal ──
-  // Traz só a etapa principal, as sub-etapas dela, os percentuais e os lançamentos
-  // do Diário de Obra com data dentro do período da etapa.
-
-  function gerarRelatorioEtapaPrincipal(principalId) {
-    var obra = getObra(obraAtualId);
-    if (!obra) return;
-    var p = _cronoPrincipais(obra).find(function(x) { return x.id === principalId; });
-    if (!p) { alert('Etapa principal não encontrada.'); return; }
-    function _doGerar(logoURL) {
-      if (window.jspdf) { _gerarRelatorioEtapaPrincipal(obra, p, logoURL); return; }
-      var s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-      s.onload = function() { _gerarRelatorioEtapaPrincipal(obra, p, logoURL); };
-      s.onerror = function() { alert('Erro ao carregar biblioteca de PDF. Verifique sua conexão.'); };
-      document.head.appendChild(s);
-    }
-    _fetchLogoDataURL(_doGerar);
-  }
-
-  // Lançamentos do diário dentro do período da etapa principal (datas inclusivas), do mais antigo ao mais novo.
-  function _lancamentosDaEtapa(obra, p) {
-    if (!p.dataInicio || !p.dataFim) return [];
-    return (obra.diario || []).filter(function(d) { return d.data && d.data >= p.dataInicio && d.data <= p.dataFim; })
-      .sort(function(a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });
-  }
-
-  function _gerarRelatorioEtapaPrincipal(obra, p, logoURL) {
-    var jsPDF = window.jspdf.jsPDF;
-    var doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    var PW = 210, PH = 297, ML = 15, CW = 180;
-    var info = obra.info || {};
-    var hoje = hojeISO();
-    var subs = _subEtapasDe(obra, p.id);
-    var pct = Math.round(_pctPonderado(subs));
-    var st = _statusPrincipal(subs);
-    var ind = _indicadorPrincipal(p, subs);
-    var dias = (p.dataInicio && p.dataFim) ? _duracaoDias(p.dataInicio, p.dataFim) : 0;
-    var periodoTxt = (p.dataInicio && p.dataFim) ? dateBR(p.dataInicio) + ' a ' + dateBR(p.dataFim) : 'sem datas';
-    var registros = _lancamentosDaEtapa(obra, p);
-    var nomeEtapa = _txtPDF(p.nome);
-    function corInd(i) { return i.pdfCor === 'green' ? [5,150,105] : i.pdfCor === 'red' ? [220,38,38] : i.pdfCor === 'amber' ? [217,119,6] : [150,150,150]; }
-
-    function addHeader() {
-      doc.setFillColor(115, 1, 140); doc.rect(0, 0, PW, 14, 'F');
-      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(8);
-      doc.text('AS CONSTRUCTION', ML, 9);
-      doc.setFont('helvetica','normal');
-      doc.text('Relatório da Etapa', PW - ML, 9, { align: 'right' });
-      doc.setTextColor(30,30,30);
-    }
-    function checkY(y, extra) { extra = extra || 10; if (y + extra > PH - 18) { doc.addPage(); addHeader(); return 22; } return y; }
-    function secTitle(y, txt) {
-      y = checkY(y, 14);
-      doc.setFillColor(245, 240, 250); doc.rect(ML, y, CW, 7, 'F');
-      doc.setTextColor(115,1,140); doc.setFont('helvetica','bold'); doc.setFontSize(9);
-      doc.text(txt, ML + 3, y + 5);
-      doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
-      return y + 11;
-    }
-
-    // ── CAPA ──
-    doc.setFillColor(115, 1, 140); doc.rect(0, 0, PW, 38, 'F');
-    if (logoURL) { try { doc.addImage(logoURL, 'PNG', ML, 6, 44, 22); } catch(e) {} }
-    doc.setTextColor(255,255,255); doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    doc.text('AS CONSTRUCTION', PW - ML, 14, { align: 'right' });
-
-    doc.setTextColor(30,30,30);
-    doc.setFont('helvetica','bold'); doc.setFontSize(10);
-    doc.text('RELATÓRIO DA ETAPA', PW/2, 58, { align: 'center' });
-    doc.setFontSize(17); doc.setTextColor(115,1,140);
-    var capaNome = doc.splitTextToSize(nomeEtapa, CW - 10);
-    doc.text(capaNome, PW/2, 72, { align: 'center' });
-    var yc = 72 + capaNome.length * 8 + 4;
-    doc.setTextColor(30,30,30); doc.setFont('helvetica','bold'); doc.setFontSize(12);
-    var capaObra = doc.splitTextToSize(_txtPDF(obra.nome || ''), CW - 10);
-    doc.text(capaObra, PW/2, yc, { align: 'center' });
-    yc += capaObra.length * 6 + 4;
-    if (info.clienteRazaoSocial) {
-      doc.setFont('helvetica','normal'); doc.setFontSize(11);
-      doc.text(_txtPDF(info.clienteRazaoSocial), PW/2, yc, { align: 'center' });
-      yc += 8;
-    }
-    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(80,80,80);
-    doc.text('Período da etapa: ' + periodoTxt + (dias ? ' (' + dias + ' dias)' : ''), PW/2, yc + 4, { align: 'center' });
-    doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.setTextColor(115,1,140);
-    doc.text(pct + '% concluída', PW/2, yc + 22, { align: 'center' });
-    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(100,100,100);
-    doc.text('Emitido em: ' + dateBR(hoje), PW/2, yc + 32, { align: 'center' });
-
-    // ── CORPO ──
-    doc.addPage(); addHeader();
-    var y = 24;
-
-    // 1. Resumo da etapa
-    y = secTitle(y, '1. RESUMO DA ETAPA');
-    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(115,1,140);
-    var nomeLinhas = doc.splitTextToSize(nomeEtapa, CW);
-    doc.text(nomeLinhas, ML, y + 1);
-    y += nomeLinhas.length * 5 + 4;
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
-    doc.text('Conclusão da etapa:', ML, y);
-    doc.setFontSize(20); doc.setTextColor(115,1,140);
-    doc.text(pct + '%', ML + 48, y + 1);
-    y += 8;
-    doc.setFillColor(220,215,235); doc.rect(ML, y, CW, 6, 'F');
-    if (pct > 0) { doc.setFillColor(st === 'concluida' ? 5 : 115, st === 'concluida' ? 150 : 1, st === 'concluida' ? 105 : 140); doc.rect(ML, y, CW * Math.min(100, pct) / 100, 6, 'F'); }
-    y += 11;
-    var concluidas = subs.filter(function(e) { return e.status === 'concluida'; }).length;
-    var linhasResumo = [
-      ['Período:', periodoTxt + (dias ? '  (' + dias + ' dias)' : '')],
-      ['Status:', _statusLabel(st)],
-      ['Sub-etapas:', subs.length + ' (' + concluidas + ' concluída' + (concluidas !== 1 ? 's' : '') + ')'],
-      ['Lançamentos do dia:', registros.length + ' no período da etapa']
-    ];
-    linhasResumo.forEach(function(r) {
-      y = checkY(y, 6);
-      doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
-      doc.text(r[0], ML, y);
-      doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-      doc.text(r[1], ML + 40, y);
-      y += 6;
-    });
-    y = checkY(y, 6);
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(100,100,100);
-    doc.text('Situação:', ML, y);
-    var ci = corInd(ind); doc.setTextColor(ci[0], ci[1], ci[2]);
-    doc.text(ind.label, ML + 40, y);
-    y += 7;
-    doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
-    doc.text('Percentual da etapa = média das sub-etapas ponderada pela duração (em dias) de cada uma.', ML, y);
-    doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-    y += 9;
-
-    // 2. Sub-etapas
-    y = secTitle(y, '2. SUB-ETAPAS (' + subs.length + ')');
-    var cols = { nome: ML + 2, prazo: ML + 66, dias: ML + 108, pct: ML + 122, status: ML + 136, sit: ML + 160 };
-    function cabecalhoSubs() {
-      doc.setFillColor(240,240,245); doc.rect(ML, y, CW, 7, 'F');
-      doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(80,80,80);
-      doc.text('SUB-ETAPA', cols.nome, y + 5);
-      doc.text('PRAZO PREVISTO', cols.prazo, y + 5);
-      doc.text('DIAS', cols.dias, y + 5);
-      doc.text('%', cols.pct, y + 5);
-      doc.text('STATUS', cols.status, y + 5);
-      doc.text('SITUAÇÃO', cols.sit, y + 5);
-      y += 9;
-    }
-    if (!subs.length) {
-      doc.setFontSize(8.5); doc.setTextColor(120,120,120);
-      doc.text('Nenhuma sub-etapa cadastrada nesta etapa principal.', ML, y + 2);
-      doc.setTextColor(30,30,30);
-      y += 10;
-    } else {
-      cabecalhoSubs();
-      subs.forEach(function(e, i) {
-        var pe = Number(e.percentual) || 0;
-        var ie = _calcIndicadorEtapa(e);
-        doc.setFont('helvetica','normal'); doc.setFontSize(8);
-        var nl = doc.splitTextToSize(_txtPDF(e.nome || ''), 62);
-        var rowH = Math.max(8, nl.length * 4.5 + 3);
-        var yAntes = y;
-        y = checkY(y, rowH + 2);
-        if (y !== yAntes) cabecalhoSubs();
-        if (i % 2 === 0) { doc.setFillColor(252,250,254); doc.rect(ML, y - 1, CW, rowH + 1, 'F'); }
-        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
-        doc.text(nl, cols.nome, y + 4);
-        doc.setFontSize(7.5);
-        doc.text((e.dataInicioPrevisto ? dateBR(e.dataInicioPrevisto) : '?') + ' a ' + (e.dataFimPrevisto ? dateBR(e.dataFimPrevisto) : '?'), cols.prazo, y + 4);
-        doc.text(String(_duracaoDias(e.dataInicioPrevisto, e.dataFimPrevisto)), cols.dias, y + 4);
-        doc.setFont('helvetica','bold'); doc.setTextColor(115,1,140);
-        doc.text(pe + '%', cols.pct, y + 4);
-        doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-        doc.text(_statusLabel(e.status), cols.status, y + 4);
-        var c2 = corInd(ie);
-        doc.setFont('helvetica','bold'); doc.setTextColor(c2[0], c2[1], c2[2]);
-        doc.text(ie.label, cols.sit, y + 4);
-        doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
-        y += rowH + 2;
-      });
-      y += 2;
-      y = checkY(y, 8);
-      doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(115,1,140);
-      var somaDias = subs.reduce(function(s, e) { return s + _duracaoDias(e.dataInicioPrevisto, e.dataFimPrevisto); }, 0);
-      doc.text('Etapa principal (ponderado por ' + somaDias + ' dias de sub-etapas): ' + pct + '%', ML + CW, y + 2, { align: 'right' });
-      doc.setTextColor(30,30,30); doc.setFont('helvetica','normal');
-      y += 9;
-    }
-
-    // 3. Progresso por sub-etapa
-    if (subs.length) {
-      y = secTitle(y, '3. PROGRESSO POR SUB-ETAPA');
-      subs.forEach(function(e) {
-        y = checkY(y, 10);
-        var pe = Math.min(100, Math.max(0, Number(e.percentual) || 0));
-        doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(30,30,30);
-        var nl = doc.splitTextToSize(_txtPDF(e.nome || ''), 55);
-        doc.text(nl[0] || '', ML, y + 4);
-        var barX = ML + 58, barW = CW - 76;
-        doc.setFillColor(220,215,235); doc.rect(barX, y + 1, barW, 5, 'F');
-        if (pe > 0) {
-          if (e.status === 'concluida') doc.setFillColor(5,150,105); else doc.setFillColor(115,1,140);
-          doc.rect(barX, y + 1, barW * pe / 100, 5, 'F');
-        }
-        doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(115,1,140);
-        doc.text(pe + '%', barX + barW + 3, y + 5);
-        doc.setTextColor(30,30,30);
-        y += 9;
-      });
-      y += 4;
-    }
-
-    // 4. Lançamentos do dia dentro do período da etapa
-    y = secTitle(y, (subs.length ? '4' : '3') + '. LANÇAMENTOS DO DIA NO PERÍODO (' + periodoTxt + ')');
-    if (!registros.length) {
-      doc.setFontSize(8.5); doc.setTextColor(120,120,120);
-      doc.text('Nenhum lançamento no Diário de Obra dentro do período desta etapa.', ML, y + 2);
-      doc.setTextColor(30,30,30);
-      y += 10;
-    } else {
-      registros.forEach(function(d) {
-        doc.setFont('helvetica','normal'); doc.setFontSize(8);
-        var descLines = doc.splitTextToSize(_txtPDF(d.descricao || ''), CW - 28);
-        var badges = [];
-        if (d.percentual !== null && d.percentual !== undefined && d.percentual !== '') badges.push(d.percentual + '%');
-        var etapaReg = d.etapaId ? ((obra.cronograma && obra.cronograma.etapas) || []).find(function(e) { return e.id === d.etapaId; }) : null;
-        if (etapaReg) badges.push(_txtPDF(_nomeCompletoSub(obra, etapaReg)));
-        else if (d.etapa) badges.push(_txtPDF(d.etapa));
-        var badgeLines = badges.length ? doc.splitTextToSize(badges.join('  ·  '), CW - 28) : [];
-        var blockH = Math.max(9, descLines.length * 4.5 + badgeLines.length * 4.5 + 4);
-        y = checkY(y, blockH);
-        doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(115,1,140);
-        doc.text(dateBR(d.data), ML, y + 4);
-        doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30);
-        doc.text(descLines, ML + 28, y + 4);
-        if (badgeLines.length) { doc.setFontSize(7.5); doc.setTextColor(100,100,100); doc.text(badgeLines, ML + 28, y + 4 + descLines.length * 4.5); }
-        doc.setTextColor(30,30,30);
-        doc.setDrawColor(235,230,242); doc.line(ML, y + blockH - 1, ML + CW, y + blockH - 1);
-        y += blockH + 1;
-      });
-      y += 4;
-    }
-
-    // Nota de rodapé do documento
-    y = checkY(y, 16);
-    doc.setDrawColor(200,190,215); doc.line(ML, y, ML + CW, y);
-    y += 6;
-    doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(120,120,120);
-    doc.text('Relatório somente desta etapa. Não contém informações financeiras internas.', ML, y);
-    y += 8;
-    doc.setFont('helvetica','bold'); doc.setTextColor(115,1,140);
-    doc.text('AS Construction', PW - ML, y, { align: 'right' });
-
-    // Numeração das páginas
-    var totalPgs = doc.getNumberOfPages();
-    for (var pg = 1; pg <= totalPgs; pg++) {
-      doc.setPage(pg);
-      doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(150,150,150);
-      doc.text('AS Construction  ·  ' + nomeEtapa + '  ·  ' + dateBR(hoje), PW/2, PH - 5, { align: 'center' });
-      doc.text('Pág. ' + pg + ' / ' + totalPgs, PW - ML, PH - 5, { align: 'right' });
-    }
-
-    doc.save('relatorio-' + _slugArquivo(p.nome) + '-' + _slugArquivo(obra.nome) + '-' + hoje + '.pdf');
   }
 
   function salvarMargemPrevista() {
@@ -8095,7 +9223,8 @@
       var andGeral = _pctGeralObra(obra);
       checkPage(8);
       doc.setTextColor(80, 80, 80); doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-      doc.text(_temHierarquia(obra) ? 'Andamento geral (ponderado pela duração das sub-etapas):' : 'Andamento geral (média das etapas):', ML + 2, y);
+      var modoSaude = _modoPctGeral(obra);
+      doc.text(modoSaude === 'area' ? 'Andamento geral (ponderado pela área em m² de cada etapa):' : _temHierarquia(obra) ? 'Andamento geral (ponderado pela duração das sub-etapas):' : 'Andamento geral (média das etapas):', ML + 2, y);
       doc.setFont('helvetica', 'bold'); doc.setTextColor(115, 1, 140);
       doc.text(andGeral + '%', PW - MR - 2, y, { align: 'right' });
       y += 8;
@@ -8375,6 +9504,38 @@
     } catch(e) { console.error('Firestore load:', e); }
   }
 
+  // Documento da pasta "dados" do usuário na nuvem (a mesma onde ficam as obras).
+  function _docDados(id) {
+    return window._fbdb.collection('usuarios').doc(usuarioAtual.uid).collection('dados').doc(id);
+  }
+
+  function _comTempoLimite(promessa, ms) {
+    return new Promise(function(ok, falha) {
+      var t = setTimeout(function() { falha(new Error('A nuvem demorou demais para responder.')); }, ms);
+      promessa.then(function(v) { clearTimeout(t); ok(v); }, function(e) { clearTimeout(t); falha(e); });
+    });
+  }
+
+  // Envia os backups de obra feitos no carregamento (ver _fazerBackupObra).
+  async function _enviarBackupsObraParaNuvem() {
+    var lista = Array.isArray(window.__backupsObraParaNuvem) ? window.__backupsObraParaNuvem : [];
+    window.__backupsObraParaNuvem = [];
+    if (!lista.length || !usuarioAtual || !window._fbdb) return;
+    for (var i = 0; i < lista.length; i++) {
+      var bk = lista[i];
+      var o = getObra(bk.obraId);
+      var reg = (o && o.backupObra && o.backupObra.id === bk.id) ? o.backupObra : null;
+      try {
+        await _comTempoLimite(_docDados(bk.id).set(bk), 12000);
+        if (reg) reg.nuvem = bk.id;
+      } catch (e) {
+        // A nuvem não aceitou um documento separado: a cópia vai dentro da própria obra.
+        console.warn('Backup da obra na nuvem (documento separado) não foi aceito; vai dentro da obra.', e);
+        if (reg) { reg.dados = bk.obra; reg.nuvem = 'dentro da obra'; }
+      }
+    }
+  }
+
   let _saveObrasTimer = null;
   function salvarNaFirestore() {
     if (!usuarioAtual || !window._fbdb) return;
@@ -8429,7 +9590,9 @@
     document.getElementById('modal-bg').classList.add('show');
     window._confirmarMigracao = async () => {
       document.getElementById('modal-bg').classList.remove('show');
+      window.__backupsObraParaNuvem = [];
       estado = { obras: migrarObras(obrasReais) };
+      if (window.__backupsObraParaNuvem.length) await _enviarBackupsObraParaNuvem();
       try { const localOrcs = JSON.parse(localStorage.getItem(KEY_ORC) || '[]'); orcamentos = Array.isArray(localOrcs) ? localOrcs : []; } catch(e) { orcamentos = []; }
       await Promise.all([salvarNaFirestore(), salvarOrcamentosNaFirestore()]);
       telaAtual = 'home';
@@ -8452,11 +9615,19 @@
     usuarioAtual = user;
     if (!user) { telaAtual = 'login'; render(); return; }
     window.__cronoReorganizadoAgora = false;
+    window.__metragemCadastradaAgora = false;
+    window.__backupsObraParaNuvem = [];
     await carregarDaFirestore();
     if (_firestoreHadData) {
       _guardarBackupsCronogramaNoAparelho();
-      // O cronograma foi organizado em etapas principais agora: grava (aparelho + nuvem).
-      if (window.__cronoReorganizadoAgora) { window.__cronoReorganizadoAgora = false; salvar(); }
+      // Backup das obras mexidas agora vai para a nuvem ANTES de gravar a mudança.
+      if (window.__backupsObraParaNuvem.length) await _enviarBackupsObraParaNuvem();
+      // O cronograma foi organizado / a metragem foi cadastrada agora: grava (aparelho + nuvem).
+      if (window.__cronoReorganizadoAgora || window.__metragemCadastradaAgora) {
+        window.__cronoReorganizadoAgora = false;
+        window.__metragemCadastradaAgora = false;
+        salvar();
+      }
     }
     if (verificarMigracao()) return;
     if (telaAtual === 'login') telaAtual = 'home';
