@@ -2347,7 +2347,149 @@
     return false;
   }
 
+  // ============ IA: pedir uma resposta em JSON sem quebrar ============
+  // 1. Pede com structured outputs (output_config.format com JSON Schema): a API só devolve JSON válido nesse formato.
+  //    Se a API recusar o schema (erro 400), repete sem ele e, dando certo, não usa mais o schema nesta sessão.
+  // 2. Lê o JSON mesmo com texto ou ``` em volta.
+  // 3. Se mesmo assim não vier JSON, pede uma vez para a IA corrigir a própria resposta.
+  // 4. Resposta cortada (max_tokens), recusada ou vazia: erro com mensagem clara.
+  function ErroIA(codigo, mensagem, resposta) {
+    var e = new Error(mensagem);
+    e.name = 'ErroIA';
+    e.codigoIA = codigo;
+    e.respostaIA = resposta || '';
+    return e;
+  }
+
+  function _primeiroObjetoJSON(s) {
+    var ini = s.indexOf('{');
+    if (ini === -1) return null;
+    var prof = 0, emTexto = false, escape = false;
+    for (var i = ini; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (emTexto) {
+        if (escape) escape = false;
+        else if (ch === '\\') escape = true;
+        else if (ch === '"') emTexto = false;
+      } else if (ch === '"') emTexto = true;
+      else if (ch === '{') prof++;
+      else if (ch === '}') { prof--; if (prof === 0) return s.slice(ini, i + 1); }
+    }
+    return null;
+  }
+
+  function extrairJSONDaIA(texto) {
+    var s = String(texto || '').replace(/^\uFEFF/, '').trim();
+    if (!s) return null;
+    var candidatos = [s];
+    var cerca = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (cerca) candidatos.push(cerca[1].trim());
+    var obj = _primeiroObjetoJSON(s);
+    if (obj) candidatos.push(obj);
+    var ini = s.indexOf('{'), fim = s.lastIndexOf('}');
+    if (ini !== -1 && fim > ini) candidatos.push(s.slice(ini, fim + 1));
+    for (var i = 0; i < candidatos.length; i++) {
+      var versoes = [candidatos[i], candidatos[i].replace(/,\s*([}\]])/g, '$1')]; // vírgula sobrando antes de } ou ]
+      for (var j = 0; j < versoes.length; j++) {
+        try {
+          var v = JSON.parse(versoes[j]);
+          if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+        } catch (e) {}
+      }
+    }
+    return null;
+  }
+
+  function _checarParadaIA(r) {
+    if (r.stopReason === 'max_tokens' || r.stopReason === 'model_context_window_exceeded') throw ErroIA('cortada', 'Resposta da IA cortada: texto grande demais.', r.texto);
+    if (r.stopReason === 'refusal') throw ErroIA('recusa', 'A IA recusou o pedido.', r.texto);
+    if (!String(r.texto || '').trim()) throw ErroIA('vazia', 'A IA não devolveu resposta (motivo: ' + r.stopReason + ').', '');
+  }
+
+  async function pedirJSONIA(apiKey, system, texto, schema) {
+    var mensagens = [{ role: 'user', content: texto }];
+    var extra = (schema && !window.__iaSemSchema) ? { output_config: { format: { type: 'json_schema', schema: schema } } } : null;
+    var r;
+    try {
+      r = await window._anthropicPedir(apiKey, system, mensagens, extra);
+    } catch (e) {
+      if (!extra || !e || e.status !== 400) throw e;
+      console.warn('IA: pedido com formato fixo recusado; tentando sem ele.', e && e.message);
+      r = await window._anthropicPedir(apiKey, system, mensagens, null);
+      window.__iaSemSchema = true;
+      extra = null;
+    }
+    _checarParadaIA(r);
+    var obj = extrairJSONDaIA(r.texto);
+    if (obj) return obj;
+
+    console.warn('IA: resposta fora do formato; pedindo correção. Início da resposta:', String(r.texto).slice(0, 300));
+    var correcao = mensagens.concat([
+      { role: 'assistant', content: r.texto },
+      { role: 'user', content: 'Sua resposta anterior não é um JSON válido. Responda de novo APENAS com o JSON, exatamente no FORMATO DE RETORNO pedido, sem nenhum texto antes ou depois e sem ```.' }
+    ]);
+    var r2 = await window._anthropicPedir(apiKey, system, correcao, extra);
+    _checarParadaIA(r2);
+    var obj2 = extrairJSONDaIA(r2.texto);
+    if (obj2) return obj2;
+    throw ErroIA('formato', 'A IA respondeu fora do formato esperado.', r2.texto || r.texto);
+  }
+
+  // Formatos (JSON Schema) das respostas. Toda propriedade é obrigatória e todo objeto tem
+  // additionalProperties:false, como o structured outputs exige. Sem limites numéricos nem de tamanho.
+  function _schemaObj(props) { return { type: 'object', additionalProperties: false, required: Object.keys(props), properties: props }; }
+  function _schemaLista(props) { return { type: 'array', items: _schemaObj(props) }; }
+  function _schemaTextos() { return { type: 'array', items: { type: 'string' } }; }
+
+  function _schemaIALancamento() {
+    var S = { type: 'string' }, N = { type: 'number' }, B = { type: 'boolean' };
+    return _schemaObj({
+      diarias: _schemaLista({ trabId: S, trabNome: S, data: S, periodo: { type: 'string', enum: ['completo', 'meio'] }, marmita: B, diaria: N, incerto: B }),
+      avulsos: _schemaLista({ categoria: { type: 'string', enum: ['combustivel', 'alimentacao', 'ferramenta', 'transporte', 'outros'] }, descricao: S, valor: N, data: S, incerto: B }),
+      materiais: _schemaLista({ nome: S, quantidade: N, unidade: S, valorUnit: N, data: S, incerto: B }),
+      diario: _schemaLista({ data: S, descricao: S, percentual: { anyOf: [{ type: 'number' }, { type: 'null' }] }, etapa: S, etapaId: S, incerto: B }),
+      recebimentos: _schemaLista({ descricao: S, valor: N, data: S, incerto: B }),
+      adiantamentos: _schemaLista({ empreitadaId: S, empreitadaNome: S, descricao: S, valor: N, data: S, incerto: B }),
+      incertos: _schemaTextos()
+    });
+  }
+
+  function _schemaIAInfo() {
+    var SN = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+    return _schemaObj({
+      campos: _schemaObj({ clienteRazaoSocial: SN, clienteCpfCnpj: SN, clienteEndereco: SN, clienteContato: SN, clienteTelefone: SN, clienteEmail: SN, escopoDetalhado: SN, garantia: SN }),
+      frentes: _schemaLista({ nome: { type: 'string' }, descricao: { type: 'string' }, incerto: { type: 'boolean' } }),
+      incertos: _schemaTextos()
+    });
+  }
+
+  function _schemaIAMontar() {
+    var S = { type: 'string' }, N = { type: 'number' }, B = { type: 'boolean' };
+    return _schemaObj({
+      principais: _schemaLista({ nome: S, dataInicio: S, dataFim: S, incerto: B,
+        subetapas: _schemaLista({ nome: S, descricao: S, dataInicioPrevisto: S, dataFimPrevisto: S, percentual: N, incerto: B }) }),
+      etapas: _schemaLista({ nome: S, descricao: S, dataInicioPrevisto: S, dataFimPrevisto: S, ordem: { type: 'integer' }, incerto: B }),
+      incertos: _schemaTextos()
+    });
+  }
+
+  function _schemaIAAndamento() {
+    return _schemaObj({
+      atualizacoes: _schemaLista({ etapaId: { type: 'string' }, percentual: { type: 'number' },
+        status: { type: 'string', enum: ['nao_iniciada', 'em_andamento', 'concluida'] }, incerto: { type: 'boolean' } }),
+      incertos: _schemaTextos()
+    });
+  }
+
   function explicarErroIA(e) {
+    if (e && e.codigoIA) {
+      if (e.codigoIA === 'cortada') return 'O texto ficou grande demais para a IA responder de uma vez. Divida em partes menores (por exemplo, um dia ou uma etapa por vez) e tente de novo.';
+      if (e.codigoIA === 'recusa') return 'A IA não quis responder a este texto. Escreva de outro jeito e tente de novo.';
+      if (e.codigoIA === 'vazia') return 'A IA não devolveu resposta. Tente de novo.';
+      var trecho = String(e.respostaIA || '').replace(/\s+/g, ' ').trim();
+      if (trecho.length > 220) trecho = trecho.slice(0, 220) + '…';
+      return 'A IA respondeu fora do formato esperado, mesmo depois de tentar corrigir sozinha. Tente de novo.' + (trecho ? '\n\nO que a IA respondeu: "' + trecho + '"' : '');
+    }
     if (e instanceof SyntaxError) return 'A IA respondeu, mas fora do formato esperado. Tente de novo ou divida o texto em partes menores.';
     const msgApi = window._anthropicExplicarErro ? window._anthropicExplicarErro(e) : null;
     if (msgApi) return msgApi;
@@ -5336,9 +5478,7 @@
     render();
 
     try {
-      var resposta = await window._anthropicSend(apiKey, system, [{ role: 'user', content: texto }]);
-      var jsonStr = resposta.trim().replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/,'').trim();
-      var parsed = JSON.parse(jsonStr);
+      var parsed = await pedirJSONIA(apiKey, system, texto, _schemaIALancamento());
       ['diarias','avulsos','materiais','diario','recebimentos','adiantamentos'].forEach(function(t) {
         if (!Array.isArray(parsed[t])) parsed[t] = [];
         parsed[t].forEach(function(item) { item.incluir = true; });
@@ -5584,9 +5724,7 @@
     render();
 
     try {
-      var resposta = await window._anthropicSend(apiKey, system, [{ role: 'user', content: texto }]);
-      var jsonStr = resposta.trim().replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/,'').trim();
-      var parsed = JSON.parse(jsonStr);
+      var parsed = await pedirJSONIA(apiKey, system, texto, _schemaIAInfo());
 
       // Filtrar campos com valor não-nulo
       var campos = {};
@@ -6476,9 +6614,7 @@
       + '"etapas":[{"nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","ordem":1,"incerto":false}],"incertos":[]}';
 
     try {
-      var resp = await window._anthropicSend(apiKey, system, [{ role: 'user', content: texto }]);
-      var jsonStr = resp.trim().replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/,'').trim();
-      var parsed = JSON.parse(jsonStr);
+      var parsed = await pedirJSONIA(apiKey, system, texto, _schemaIAMontar());
       function limparSub(s) {
         s.nome = String(s.nome || '').trim();
         s.descricao = String(s.descricao || '');
@@ -6567,9 +6703,7 @@
       + '{"atualizacoes":[{"etapaId":"","percentual":0,"status":"nao_iniciada","incerto":false}],"incertos":[]}';
 
     try {
-      var resp = await window._anthropicSend(apiKey, system, [{ role: 'user', content: texto }]);
-      var jsonStr = resp.trim().replace(/^```json\s*/i,'').replace(/^```\s*/i,'').replace(/```\s*$/,'').trim();
-      var parsed = JSON.parse(jsonStr);
+      var parsed = await pedirJSONIA(apiKey, system, texto, _schemaIAAndamento());
       var atualizacoes = (parsed.atualizacoes || []).filter(function(a) {
         return a && a.etapaId && etapas.find(function(e) { return e.id === a.etapaId; });
       });
@@ -8382,6 +8516,20 @@
         .join('');
       if (!texto) throw new Error('A IA não devolveu resposta (motivo: ' + msg.stop_reason + '). Tente de novo.');
       return texto;
+    };
+
+    // Pedido completo: devolve { texto, stopReason } sem lançar erro se vier vazio.
+    // "extra" pode levar output_config (structured outputs: resposta presa a um JSON Schema).
+    window._anthropicPedir = async function (apiKey, system, messages, extra) {
+      const client = new Anthropic({ apiKey: apiKey, dangerouslyAllowBrowser: true });
+      const params = Object.assign({ model: MODELO_IA, max_tokens: 16000, messages: messages }, extra || {});
+      if (system) params.system = system;
+      const msg = await client.messages.create(params);
+      const texto = msg.content
+        .filter(function (b) { return b.type === 'text'; })
+        .map(function (b) { return b.text; })
+        .join('');
+      return { texto: texto, stopReason: msg.stop_reason };
     };
 
     // Traduz os erros da API em mensagens claras. Ordem: classes mais específicas primeiro.
