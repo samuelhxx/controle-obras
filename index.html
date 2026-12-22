@@ -111,6 +111,11 @@
   .btn-pago { padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: var(--surface); color: var(--ink-2); border: 1.5px solid rgba(0,0,0,0.12); font-family: inherit; flex-shrink: 0; transition: all 0.15s ease; }
   .btn-pago.ativo { background: var(--green); color: #fff; border-color: var(--green); }
   .emp-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .emp-ed-sec { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--ink-3); text-transform: uppercase; margin: 18px 0 8px; padding-top: 14px; border-top: 1px dashed rgba(0,0,0,0.10); }
+  .emp-ed-ad { border: 1.5px solid rgba(0,0,0,0.08); border-radius: 12px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .emp-ed-ad-linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .emp-ed-ad input { padding: 10px 12px; font-size: 15px; min-width: 0; }
+  .emp-ed-ajuda { font-size: 12px; color: var(--ink-3); margin: 12px 0 0; }
   .btn-mini { font-size: 12px; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-family: inherit; border: 1.5px solid rgba(0,0,0,0.10); background: var(--surface); color: var(--ink-2); transition: all 0.15s ease; }
   .btn-mini.danger { border-color: rgba(220,38,38,0.3); color: var(--red); }
 
@@ -259,6 +264,8 @@
   [data-theme="dark"] .empreitada-form { background: #1C1C1E; }
   [data-theme="dark"] .empreitada-item { background: #1C1C1E; }
   [data-theme="dark"] .empreitada-item.pago { background: #1E1430; }
+  [data-theme="dark"] .emp-ed-ad { border-color: rgba(255,255,255,0.08); }
+  [data-theme="dark"] .emp-ed-sec { border-top-color: rgba(255,255,255,0.10); }
   .ad-form { background:var(--bg); border:1.5px dashed rgba(115,1,140,0.22); border-radius:10px; padding:14px; margin-top:10px; display:none; }
   [data-theme="dark"] .ad-form { background:#1C1C1E; }
   .adiantamento-item { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed rgba(0,0,0,0.07); }
@@ -1518,7 +1525,7 @@
         const totalAd = adList.reduce((s,a) => s + Number(a.valor||0), 0);
         const saldo = Math.max(0, Number(e.valor||0) - totalAd);
 
-        html += '<div class="empreitada-item ' + (e.pago ? 'pago' : '') + '">';
+        html += '<div class="empreitada-item ' + (e.pago ? 'pago' : '') + '" id="emp-item-' + e.id + '">';
 
         // Cabeçalho: nome + valor acordado
         html += '<div class="emp-row">';
@@ -1569,7 +1576,10 @@
           html += '</div>';
         }
 
-        html += '<div class="emp-actions"><button class="btn-mini danger" onclick="removerEmpreitada(\'' + e.id + '\')">Remover</button></div>';
+        html += '<div class="emp-actions">';
+        html += '<button class="btn-mini" onclick="abrirEditarEmpreitada(\'' + e.id + '\')">✎ Editar</button>';
+        html += '<button class="btn-mini danger" onclick="removerEmpreitada(\'' + e.id + '\')">Remover</button>';
+        html += '</div>';
         html += '</div>';
       });
     }
@@ -2181,6 +2191,97 @@
     obra.empreitadas = (obra.empreitadas || []).filter(e => e.id !== id);
     salvar();
     render();
+  }
+
+  // ── Editar empreitada sem apagar: o que já foi pago e os adiantamentos continuam ──
+  function _linhaEdAdiantamentoHTML(a, i) {
+    return '<div class="emp-ed-ad" data-id="' + escapeHtml(a.id || '') + '" data-idx="' + i + '">'
+      + '<input type="text" class="emp-ed-ad-desc" aria-label="Descrição do adiantamento" placeholder="Descrição (ex.: vale, gasolina)" value="' + escapeHtml(a.descricao || '') + '">'
+      + '<div class="emp-ed-ad-linha">'
+      +   '<input type="date" class="emp-ed-ad-data" aria-label="Data do adiantamento" value="' + escapeHtml(a.data || '') + '">'
+      +   '<input type="text" inputmode="decimal" class="emp-ed-ad-valor" aria-label="Valor do adiantamento (R$)" placeholder="Valor (R$)" value="' + _fmtNum2(a.valor) + '">'
+      + '</div></div>';
+  }
+
+  function abrirEditarEmpreitada(id) {
+    const obra = getObra(obraAtualId);
+    if (!obra) return;
+    const e = (obra.empreitadas || []).find(x => x.id === id);
+    if (!e) return;
+    const ads = e.adiantamentos || [];
+    let html = '<div class="modal-title">Editar empreitada</div>';
+    html += '<label class="field-label" for="emp-ed-nome">Nome / Descrição</label>'
+      + '<input type="text" id="emp-ed-nome" value="' + escapeHtml(e.nome || '') + '">';
+    html += '<label class="field-label" for="emp-ed-valor">Valor (R$)</label>'
+      + '<input type="text" inputmode="decimal" id="emp-ed-valor" value="' + _fmtNum2(e.valor) + '">';
+    html += '<label class="field-label" for="emp-ed-bonus">Bônus por entrega no prazo (R$) — opcional</label>'
+      + '<input type="text" inputmode="decimal" id="emp-ed-bonus" placeholder="0,00" value="' + (Number(e.bonus || 0) > 0 ? _fmtNum2(e.bonus) : '') + '">';
+    if (ads.length) {
+      html += '<div class="emp-ed-sec">Adiantamentos (' + ads.length + ')</div>';
+      html += ads.map(_linhaEdAdiantamentoHTML).join('');
+    }
+    html += '<p class="emp-ed-ajuda">O que já está marcado como pago continua marcado.</p>';
+    html += '<div class="modal-actions">'
+      + '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>'
+      + '<button class="btn-primary" id="emp-ed-salvar" style="margin-top:0" onclick="salvarEdicaoEmpreitada(\'' + e.id + '\')">Salvar</button>'
+      + '</div>';
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-bg').classList.add('show');
+  }
+
+  function salvarEdicaoEmpreitada(id) {
+    const obra = getObra(obraAtualId);
+    const e = obra && (obra.empreitadas || []).find(x => x.id === id);
+    if (!e) { fecharModal(); toast('Empreitada não encontrada'); return; }
+
+    const nome = (document.getElementById('emp-ed-nome').value || '').trim();
+    if (!nome) { alert('Informe o nome.'); return; }
+    const valor = parseNum(document.getElementById('emp-ed-valor').value);
+    if (valor <= 0) { alert('Informe um valor válido.'); return; }
+    const bonusTxt = (document.getElementById('emp-ed-bonus').value || '').trim();
+    const bonus = bonusTxt ? parseNum(bonusTxt) : 0;
+    if (bonus < 0) { alert('Informe um bônus válido (ou deixe em branco).'); return; }
+
+    // Adiantamentos: casa pelo id (ou pela posição, se algum antigo não tiver id)
+    const ads = e.adiantamentos || [];
+    const linhas = Array.prototype.slice.call(document.querySelectorAll('#modal-content .emp-ed-ad'));
+    const novos = [];
+    for (let i = 0; i < linhas.length; i++) {
+      const el = linhas[i];
+      const desc = (el.querySelector('.emp-ed-ad-desc').value || '').trim() || 'Adiantamento';
+      const data = el.querySelector('.emp-ed-ad-data').value;
+      const v = parseNum(el.querySelector('.emp-ed-ad-valor').value);
+      if (!data) { alert('Informe a data do adiantamento "' + desc + '".'); return; }
+      if (v <= 0) { alert('Informe um valor válido no adiantamento "' + desc + '".'); return; }
+      const idAd = el.getAttribute('data-id');
+      const alvo = idAd ? ads.find(a => a.id === idAd) : ads[Number(el.getAttribute('data-idx'))];
+      if (alvo) novos.push({ alvo: alvo, descricao: desc, data: data, valor: v });
+    }
+    const totalAds = ads.reduce((s, a) => {
+      const n = novos.find(x => x.alvo === a);
+      return s + (n ? n.valor : Number(a.valor || 0));
+    }, 0);
+    if (totalAds > valor && !confirm('Os adiantamentos somam ' + brl(totalAds) + ', mais que o valor da empreitada (' + brl(valor) + ').\n\nSalvar mesmo assim?')) return;
+
+    const mudou = nome !== e.nome || valor !== Number(e.valor || 0) || bonus !== Number(e.bonus || 0)
+      || novos.some(n => n.descricao !== n.alvo.descricao || n.data !== n.alvo.data || n.valor !== Number(n.alvo.valor || 0));
+    if (!mudou) { fecharModal(); toast('Nada foi alterado'); return; }
+
+    e.nome = nome;
+    e.valor = valor;
+    e.bonus = bonus;
+    if (!(bonus > 0)) e.bonusPago = false;   // sem bônus, não fica "bônus pago" escondido
+    novos.forEach(n => { n.alvo.descricao = n.descricao; n.alvo.data = n.data; n.alvo.valor = n.valor; });
+
+    salvar();
+    fecharModal();
+    render();
+    const card = document.getElementById('emp-item-' + id);
+    if (card) {
+      card.classList.add('highlight-pulse');
+      setTimeout(function() { card.classList.remove('highlight-pulse'); }, 3800);
+    }
+    toast('Empreitada atualizada');
   }
 
   function toggleAdiantamentoForm(empId) {
