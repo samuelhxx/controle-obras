@@ -718,10 +718,53 @@
   .crono-principal-vazia { font-size:13px; color:var(--ink-3); padding:12px 0; text-align:center; }
   .crono-sem-principal { border-style:dashed; }
   .crono-aviso { background:rgba(115,1,140,0.06); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--ink-2); margin-bottom:12px; line-height:1.5; }
-  .crono-rev-principal { border:1.5px solid rgba(115,1,140,0.18); border-radius:12px; padding:10px; margin-bottom:10px; }
+  .crono-rev-principal { border:1.5px solid rgba(115,1,140,0.18); border-radius:12px; padding:10px 8px; margin-bottom:10px; }
   .crono-rev-principal.desmarcado { opacity:0.45; }
   [data-theme="dark"] .crono-principal { border-color:rgba(255,255,255,0.10); }
   [data-theme="dark"] .crono-principal-head { background:rgba(255,255,255,0.04); }
+  /* Revisão da IA: o que vai ser feito em cada item, com a data antiga ao lado da nova */
+  .tag-acao { display:inline-block; flex-shrink:0; font-size:10px; font-weight:800; letter-spacing:0.5px; line-height:1; padding:5px 7px; border-radius:6px; color:#fff; }
+  .tag-alterar { background:#73018C; }
+  .tag-criar { background:#047857; }
+  .tag-excluir { background:#B91C1C; }
+  .rev-resumo { font-size:13px; font-weight:600; color:var(--ink-2); line-height:1.3; margin-bottom:12px; }
+  .rev-resumo div { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .rev-item { flex-direction:column; align-items:stretch; gap:6px; padding:10px 8px; }
+  .rev-topo { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; }
+  .rev-marcar { display:flex; align-items:center; gap:8px; padding:4px 0; cursor:pointer; }
+  .rev-marcar .lanc-item-check { width:18px; height:18px; margin:0; }
+  .rev-nome { flex:1 1 110px; min-width:0; font-size:14px; font-weight:700; color:var(--ink); line-height:1.3; overflow-wrap:anywhere; }
+  .rev-topo input[type="text"] { flex:1 1 130px; width:auto; min-width:0; font-size:13px; font-weight:700; padding:8px 10px; border-radius:8px; }
+  .rev-incerto, .rev-aviso { font-size:12px; color:var(--amber); line-height:1.4; }
+  .rev-onde { font-size:11px; font-weight:700; color:var(--purple); }
+  [data-theme="dark"] .rev-onde, [data-theme="dark"] .amb-etapa-nome { color:#C084FC; }
+  .rev-nota { font-size:12px; color:var(--ink-3); line-height:1.4; overflow-wrap:anywhere; }
+  .rev-pct { align-self:center; font-size:12px; font-weight:600; color:var(--ink-2); }
+  .rev-item > textarea { min-height:0; font-size:12px; padding:8px 10px; border-radius:8px; }
+  .antes-depois { display:grid; grid-template-columns:46px auto auto minmax(0, 1fr); gap:5px; align-items:center; font-size:12px; font-variant-numeric:tabular-nums; color:var(--ink-2); }
+  .antes-depois b { font-size:10px; letter-spacing:0.5px; text-transform:uppercase; color:var(--ink-3); }
+  .antes-depois input[type="date"] { min-width:0; min-height:34px; padding:6px 5px; font-size:12px; border-radius:8px; }
+  .antes-depois input[type="date"].mudou { font-weight:700; border-color:var(--purple); }
+  .rev-datas { display:flex; flex-wrap:wrap; gap:6px; }
+  .rev-datas > div { flex:1; min-width:110px; }
+  .rev-datas label { font-size:11px; color:var(--ink-3); }
+  .rev-datas input[type="date"] { min-width:0; font-size:12px; padding:10px 8px; }
+  .crono-rev-principal > .rev-datas { margin-bottom:8px; }
+  [data-theme="dark"] .rev-nota, [data-theme="dark"] .antes-depois b, [data-theme="dark"] .pend-troca-saem { color:var(--ink-2); }
+  [data-theme="dark"] .crono-rev-principal { border-color:rgba(192,132,252,0.25); }
+  /* Limpar repetidas */
+  .btn-repetidas.tem { border-color:rgba(217,119,6,0.45); color:var(--amber); font-weight:700; }
+  .rep-lista { max-height:43vh; overflow-y:auto; -webkit-overflow-scrolling:touch; border-bottom:1px solid rgba(0,0,0,0.07); }
+  .rep-grupo { border-top:1px solid rgba(0,0,0,0.07); padding:10px 0; }
+  [data-theme="dark"] .rep-lista, [data-theme="dark"] .rep-grupo { border-color:rgba(255,255,255,0.08); }
+  .rep-nome { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+  .rep-linha { display:flex; gap:8px; font-size:13px; line-height:1.6; color:var(--ink-2); }
+  .rep-linha b { width:34px; flex-shrink:0; color:var(--green); }
+  .rep-sai { color:var(--ink-3); }
+  .rep-sai span { text-decoration:line-through; }
+  .rep-sai b { color:var(--red); }
+  .rep-juntar { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; line-height:1.4; color:var(--ink); padding:10px 0; cursor:pointer; }
+  .rep-juntar .lanc-item-check { width:18px; height:18px; margin:0; flex-shrink:0; }
   /* Fotos do Lançamento do dia / Diário */
   .lanc-fotos-box { margin-top:12px; border:1.5px dashed rgba(115,1,140,0.28); border-radius:12px; padding:10px 12px; position:relative; }
   .lanc-fotos-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -917,6 +960,7 @@
     });
     _migrarCronogramaEmEtapasPrincipais(lista);
     _migrarMetragemAmbientes(lista);
+    _backupAntesDaEdicaoPelaIA(lista);
     return lista;
   }
 
@@ -1044,6 +1088,7 @@
   function _fazerBackupObra(o, motivo) {
     var agora = new Date().toISOString();
     var copia = JSON.parse(JSON.stringify(o));
+    if (copia.backupObra) delete copia.backupObra.dados;   // não guarda um backup dentro do outro
     var id = 'backup_obra_' + String(o.id || 'obra').replace(/[^A-Za-z0-9_-]/g, '_') + '_' + agora.replace(/\D/g, '').slice(0, 14);
     var bk = { id: id, criadoEm: agora, motivo: motivo, obraId: o.id, obraNome: o.nome, obra: copia };
     try { localStorage.setItem(_backupObraKey(o.id), JSON.stringify(bk)); } catch (e) {}
@@ -1115,6 +1160,18 @@
     });
   }
 
+  // Backup pedido para a obra "Reforma de 7 banheiros, 175 m2": cópia completa, uma vez só, feita quando esta
+  // versão abre os dados pela primeira vez (antes de a IA poder alterar e excluir sub-etapas).
+  function _backupAntesDaEdicaoPelaIA(obras) {
+    _obrasComONome(obras, 'Reforma de 7 banheiros, 175 m2').forEach(function(o) {
+      if (o.backupEdicaoIAEm) return;   // já foi feito
+      // Se um backup desta obra acabou de ser feito neste carregamento, ele já tem os dados de antes de tudo.
+      var feitoAgora = (window.__backupsObraParaNuvem || []).some(function(bk) { return bk.obraId === o.id; });
+      if (!feitoAgora) _fazerBackupObra(o, 'Obra como estava antes de a IA poder alterar e excluir sub-etapas');
+      o.backupEdicaoIAEm = new Date().toISOString();
+      window.__backupEdicaoIAAgora = true;
+    });
+  }
 
   function salvar() {
     try {
@@ -2718,21 +2775,32 @@
     });
   }
 
+  function _schemaIAExcluir() {
+    var S = { type: 'string' }, B = { type: 'boolean' };
+    return _schemaLista({ etapaId: S, principalId: S, nome: S, repetida: B, incerto: B });
+  }
+
   function _schemaIAMontar() {
-    var S = { type: 'string' }, N = { type: 'number' }, B = { type: 'boolean' };
+    var S = { type: 'string' }, PN = { anyOf: [{ type: 'number' }, { type: 'null' }] }, B = { type: 'boolean' };
     return _schemaObj({
-      principais: _schemaLista({ nome: S, dataInicio: S, dataFim: S, incerto: B,
-        subetapas: _schemaLista({ nome: S, descricao: S, dataInicioPrevisto: S, dataFimPrevisto: S, percentual: N, incerto: B }) }),
-      etapas: _schemaLista({ nome: S, descricao: S, dataInicioPrevisto: S, dataFimPrevisto: S, ordem: { type: 'integer' }, incerto: B }),
+      principais: _schemaLista({ principalId: S, nome: S, dataInicio: S, dataFim: S, incerto: B,
+        subetapas: _schemaLista({ etapaId: S, nome: S, descricao: S, dataInicioPrevisto: S, dataFimPrevisto: S, percentual: PN, incerto: B }) }),
+      etapas: _schemaLista({ etapaId: S, nome: S, descricao: S, dataInicioPrevisto: S, dataFimPrevisto: S, percentual: PN, ordem: { type: 'integer' }, incerto: B }),
+      excluir: _schemaIAExcluir(),
       incertos: _schemaTextos()
     });
   }
 
   function _schemaIAAndamento() {
+    var S = { type: 'string' }, PN = { anyOf: [{ type: 'number' }, { type: 'null' }] }, B = { type: 'boolean' };
     return _schemaObj({
-      atualizacoes: _schemaLista({ etapaId: { type: 'string' }, percentual: { type: 'number' },
-        status: { type: 'string', enum: ['nao_iniciada', 'em_andamento', 'concluida'] }, incerto: { type: 'boolean' } }),
-      pendencias: _schemaLista({ principalId: { type: 'string' }, texto: { type: 'string' }, incerto: { type: 'boolean' } }),
+      atualizacoes: _schemaLista({ etapaId: S, percentual: PN,
+        status: { anyOf: [{ type: 'string', enum: ['nao_iniciada', 'em_andamento', 'concluida'] }, { type: 'null' }] },
+        dataInicioPrevisto: S, dataFimPrevisto: S, descricao: S, incerto: B }),
+      novas: _schemaLista({ principalId: S, nome: S, descricao: S, dataInicioPrevisto: S, dataFimPrevisto: S, percentual: PN, incerto: B }),
+      principais: _schemaLista({ principalId: S, dataInicio: S, dataFim: S, incerto: B }),
+      excluir: _schemaIAExcluir(),
+      pendencias: _schemaLista({ principalId: S, texto: S, incerto: B }),
       incertos: _schemaTextos()
     });
   }
@@ -6581,6 +6649,101 @@
     return _ordenarSubEtapas(etapas.filter(function(e) { return !e.principalId || !ids[e.principalId]; }));
   }
 
+  // ── Sub-etapas repetidas: mesmo nome na mesma etapa principal ──
+
+  // Etapa principal da sub-etapa ('' se não tem, ou se a etapa principal não existe mais).
+  function _principalIdDe(obra, e) {
+    return (e && e.principalId && _cronoPrincipais(obra).some(function(p) { return p.id === e.principalId; })) ? e.principalId : '';
+  }
+
+  // Sub-etapas da etapa principal ('' = as que não têm), na ordem em que foram cadastradas.
+  function _subEtapasCadastradas(obra, principalId) {
+    var etapas = (obra && obra.cronograma && obra.cronograma.etapas) || [];
+    return etapas.filter(function(e) { return _principalIdDe(obra, e) === (principalId || ''); });
+  }
+
+  // Quando a sub-etapa foi criada: pela data gravada; sem ela, pelo número que vem no id.
+  function _criadaEmMs(e) {
+    var t = Date.parse((e && e.criadaEm) || '');
+    if (!isNaN(t)) return t;
+    var m = String((e && e.id) || '').match(/\d{12,}/);
+    return m ? Number(m[0]) : 0;
+  }
+
+  // Repetidas na ordem em que saem: menor percentual primeiro; com percentual igual, a mais antiga.
+  // A última da lista é a que fica.
+  function _ordenarRepetidas(lista) {
+    return (lista || []).slice().sort(function(a, b) {
+      return ((Number(a.percentual) || 0) - (Number(b.percentual) || 0)) || (_criadaEmMs(a) - _criadaEmMs(b));
+    });
+  }
+  function _melhorRepetida(lista) { return _ordenarRepetidas(lista).pop() || null; }
+
+  // Nomes que aparecem mais de uma vez na etapa principal (ou na lista de etapas principais): [{ fica, saem }]
+  function _gruposRepetidas(obra, principalIds) {
+    var porNome = Object.create(null);
+    [].concat(principalIds).forEach(function(pid) {
+      _subEtapasCadastradas(obra, pid).forEach(function(e) {
+        var n = _normTexto(e.nome);
+        if (n) (porNome[n] = porNome[n] || []).push(e);
+      });
+    });
+    return Object.keys(porNome).filter(function(n) { return porNome[n].length > 1; }).map(function(n) {
+      var fica = _melhorRepetida(porNome[n]);
+      return { fica: fica, saem: porNome[n].filter(function(e) { return e !== fica; }) };
+    });
+  }
+
+  // Cópias da mesma etapa principal: nome igual, ou mesmo número com um nome que é o começo do outro (a IA
+  // antiga criava uma "Etapa 1" ao lado da "Etapa 1 – 2 banheiros"). A primeira da lista, a mais antiga, é a que fica.
+  function _copiasDaPrincipal(obra, p) {
+    function iguais(a) {
+      var n = _normTexto(a.nome), num = _numeroEtapaPrincipal(a.nome);
+      return _cronoPrincipais(obra).filter(function(q) {
+        var m = _normTexto(q.nome);
+        return q.id === a.id || (m && m === n) || (num && _numeroEtapaPrincipal(q.nome) === num && (m.indexOf(n) === 0 || n.indexOf(m) === 0));
+      }).sort(function(x, y) { return (Number(x.ordem) || 0) - (Number(y.ordem) || 0); });
+    }
+    return iguais(iguais(p)[0]);
+  }
+
+  // Passa tudo da cópia para a etapa principal que fica. Nome, datas e ambientes são os da que fica: da cópia só
+  // vem o que faltar nela.
+  function _juntarPrincipal(obra, fica, sai) {
+    (obra.cronograma.etapas || []).concat(obra.diario || []).forEach(function(x) { if (x.principalId === sai.id) x.principalId = fica.id; });
+    ['dataInicio', 'dataFim'].forEach(function(c) { if (!fica[c] && sai[c]) fica[c] = sai[c]; });
+    if (!_ambientesDe(fica).length && _ambientesDe(sai).length) fica.ambientes = sai.ambientes;
+    var pend = _pendenciasDe(fica), chaves = pend.map(function(x) { return _chavePendencia(_textoPendencia(x)); });
+    var faltam = _pendenciasDe(sai).filter(function(x) { return chaves.indexOf(_chavePendencia(_textoPendencia(x))) === -1; });
+    if (faltam.length) fica.pendencias = pend.concat(faltam);
+    obra.cronograma.principais = obra.cronograma.principais.filter(function(x) { return x.id !== sai.id; });
+    delete cronoPrincipaisAbertos[sai.id];
+  }
+
+  // Sub-etapa que já existe com esse nome na etapa principal ('' = sem etapa principal). Sem nome igual, vale
+  // o etapaId indicado (a mesma sub-etapa escrita de outro jeito). Havendo repetidas, a que fica.
+  function _subExistente(obra, principalId, nome, etapaId) {
+    var lista = _subEtapasCadastradas(obra, principalId);
+    function comNome(n) { return n ? lista.filter(function(e) { return _normTexto(e.nome) === n; }) : []; }
+    var iguais = comNome(_normTexto(nome));
+    if (!iguais.length && etapaId) {
+      var porId = lista.find(function(e) { return e.id === etapaId; });
+      if (porId) iguais = [porId].concat(comNome(_normTexto(porId.nome)).filter(function(e) { return e !== porId; }));
+    }
+    return _melhorRepetida(iguais);
+  }
+
+  // Tira sub-etapas do cronograma. Se ficou outra com o mesmo nome na mesma etapa principal,
+  // os registros do diário ligados à que saiu passam para ela.
+  function _tirarSubEtapas(obra, saem) {
+    obra.cronograma.etapas = obra.cronograma.etapas.filter(function(e) { return saem.indexOf(e) === -1; });
+    saem.forEach(function(e) {
+      var fica = _subExistente(obra, _principalIdDe(obra, e), e.nome, '');
+      if (fica) (obra.diario || []).forEach(function(d) { if (d.etapaId === e.id) d.etapaId = fica.id; });
+      if (cronoEtapaEditandoId === e.id) cronoEtapaEditandoId = null;
+    });
+  }
+
   // Média dos percentuais ponderada pela duração (dias) de cada sub-etapa.
   function _pctPonderado(subs) {
     var somaPesos = 0, soma = 0;
@@ -6719,6 +6882,10 @@
   // ── Render principal ──
 
   function _placeholderCronoIA(modo) {
+    var obra = getObra(obraAtualId);
+    if (modo === 'montar' && obra && _temHierarquia(obra)) {
+      return 'Ex:\nETAPA 1 (04/01/2027 a 29/01/2027)\nDemolição 04/01 a 06/01\nHidráulica 07/01 a 12/01\nExcluir a sub-etapa Pintura da etapa 2';
+    }
     return modo === 'montar'
       ? 'Ex:\nETAPA 1 – 2 banheiros (30/11/2026 a 22/12/2026)\nDemolição 30/11 a 02/12\nHidráulica 03/12 a 08/12\nETAPA 2 – 1 vestiário e 1 banheiro (23/12/2026 a 29/01/2027)\nDemolição 23/12 a 28/12...'
       : 'Ex: Etapa 1: demolição 100% concluída, hidráulica em 40%. Etapa 2 ainda não começou.';
@@ -6784,6 +6951,9 @@
     html += '<button class="btn-mini" onclick="novaSubEtapaEm(\'' + p.id + '\')">+ Sub-etapa</button>';
     html += '<button class="btn-mini" onclick="abrirModalPrincipal(\'' + p.id + '\')">Editar</button>';
     html += '<button class="btn-mini danger" onclick="removerPrincipal(\'' + p.id + '\')">Excluir</button>';
+    var copias = _copiasDaPrincipal(obra, p);
+    var nRep = _gruposRepetidas(obra, copias.map(function(q) { return q.id; })).reduce(function(s, g) { return s + g.saem.length; }, copias.length - 1);
+    html += '<button class="btn-mini btn-repetidas' + (nRep ? ' tem' : '') + '" onclick="abrirLimparRepetidas(\'' + p.id + '\')">Limpar repetidas' + (nRep ? ' (' + nRep + ')' : '') + '</button>';
     html += '</div>';
     html += _renderCronoAmbientesBox(obra, p);
     html += _renderCronoPendenciasBox(p);
@@ -7050,6 +7220,7 @@
       html += '<div style="font-size:16px;font-weight:700;color:var(--purple);margin-bottom:10px;">';
       html += cronoIAModo === 'montar' ? 'Cronograma salvo!' : 'Andamento atualizado!';
       html += '</div>';
+      if (cronoIARevisao && cronoIARevisao.feito) html += '<div id="crono-ia-feito" style="font-size:13px;color:var(--ink-2);margin-bottom:12px;">' + escapeHtml(cronoIARevisao.feito) + '</div>';
       html += '<button class="btn-secondary" onclick="novoCronoIA()" style="width:auto;padding:8px 20px;">Novo</button>';
       html += '</div>';
     } else if (cronoIAEstado === 'revisao' && cronoIARevisao) {
@@ -7336,6 +7507,71 @@
     toast('Etapa principal excluída.');
   }
 
+  // ── Limpar repetidas: junta as sub-etapas com o mesmo nome dentro da etapa principal ──
+
+  // soEsta: não junta as cópias da própria etapa principal (caixa desmarcada na janela).
+  function abrirLimparRepetidas(principalId, soEsta) {
+    var obra = getObra(obraAtualId);
+    var p = obra && _cronoPrincipais(obra).find(function(x) { return x.id === principalId; });
+    if (!p) return;
+    var copias = _copiasDaPrincipal(obra, p), juntar = copias.length > 1 && !soEsta, fica = juntar ? copias[0] : p;
+    var grupos = _gruposRepetidas(obra, juntar ? copias.map(function(q) { return q.id; }) : p.id);
+    if (!grupos.length && copias.length < 2) { toast('Nenhuma sub-etapa repetida nesta etapa.'); return; }
+    var n = grupos.reduce(function(s, g) { return s + g.saem.length; }, juntar ? copias.length - 1 : 0);
+    function linha(rotulo, texto) { return '<div class="rep-linha rep-' + rotulo.toLowerCase() + '"><b>' + rotulo + '</b><span>' + escapeHtml(texto) + '</span></div>'; }
+    function daSub(e) { return _periodoTxt(e) + ' · ' + (Number(e.percentual) || 0) + '%'; }
+    function daPrincipal(q) { return q.nome + (q.dataInicio && q.dataFim ? ' (' + dateBR(q.dataInicio) + ' a ' + dateBR(q.dataFim) + ')' : ''); }
+    var lista = '';
+    if (juntar) {
+      lista += '<div class="rep-grupo"><div class="rep-nome">Etapa principal</div>' + linha('Fica', daPrincipal(fica))
+        + copias.slice(1).map(function(q) { return linha('Sai', daPrincipal(q)); }).join('')
+        + '<div class="rev-nota">As sub-etapas da que sai passam para a que fica.</div></div>';
+    }
+    lista += grupos.map(function(g) {
+      return '<div class="rep-grupo"><div class="rep-nome">' + escapeHtml(g.fica.nome) + '</div>' + linha('Fica', daSub(g.fica))
+        + g.saem.map(function(e) { return linha('Sai', daSub(e)); }).join('') + '</div>';
+    }).join('') || '<div class="rep-grupo rev-nota">Nenhuma sub-etapa repetida nesta etapa.</div>';
+    var html = '<div class="modal-title">Limpar repetidas</div>'
+      + '<div class="amb-etapa-nome">' + escapeHtml(fica.nome) + '</div>'
+      + '<p class="amb-ajuda">Fica uma de cada: a de maior percentual; com percentual igual, a mais recente. Valem as datas da que fica.</p>'
+      + (copias.length > 1 ? '<label class="rep-juntar"><input type="checkbox" class="lanc-item-check"' + (juntar ? ' checked' : '') + ' onchange="abrirLimparRepetidas(\'' + p.id + '\',!this.checked)"><span>Esta etapa principal também está repetida: juntar em uma só</span></label>' : '')
+      + '<div class="rep-lista">' + lista + '</div>'
+      + '<div class="modal-actions">'
+      +   '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>'
+      +   (n ? '<button class="btn-primary" style="margin-top:0" onclick="limparRepetidas(\'' + p.id + '\',' + !juntar + ')">Limpar (' + n + ')</button>' : '')
+      + '</div>';
+    document.getElementById('modal-content').innerHTML = html;
+    document.getElementById('modal-bg').classList.add('show');
+  }
+
+  function limparRepetidas(principalId, soEsta) {
+    var obra = getObra(obraAtualId);
+    var p = obra && _cronoPrincipais(obra).find(function(x) { return x.id === principalId; });
+    if (!p) return;
+    var copias = soEsta ? [p] : _copiasDaPrincipal(obra, p), fica = copias[0], n = 0;
+    copias.slice(1).forEach(function(q) { _juntarPrincipal(obra, fica, q); });
+    _gruposRepetidas(obra, fica.id).forEach(function(g) {
+      // A que fica mantém os dados dela; só o que estiver em branco vem da mais recente das que saem.
+      _ordenarRepetidas(g.saem).reverse().forEach(function(e) {
+        if (!g.fica.descricao && e.descricao) g.fica.descricao = e.descricao;
+        if (!g.fica.dataInicioPrevisto && !g.fica.dataFimPrevisto) {
+          g.fica.dataInicioPrevisto = e.dataInicioPrevisto || '';
+          g.fica.dataFimPrevisto = e.dataFimPrevisto || '';
+        }
+      });
+      _tirarSubEtapas(obra, g.saem);
+      n += g.saem.length;
+    });
+    fecharModal();
+    cronoPrincipaisAbertos[fica.id] = true;
+    if (n || copias.length > 1) salvar();
+    render();
+    var partes = [];
+    if (copias.length > 1) partes.push('Etapas principais juntadas.');
+    if (n) partes.push(n + ' repetida' + (n !== 1 ? 's' : '') + ' removida' + (n !== 1 ? 's' : '') + '. Ficou uma de cada.');
+    toast(partes.join(' ') || 'Nenhuma sub-etapa repetida nesta etapa.');
+  }
+
   // ── Backup do cronograma ──
 
   function baixarBackupCronograma() {
@@ -7415,11 +7651,11 @@
     var obra = getObra(obraAtualId);
     var hier = !!(obra && _temHierarquia(obra));
     if (modo === 'montar') {
-      return 'Descreva as etapas em texto livre. Para etapas principais, escreva "ETAPA 1 – nome (início a fim)" e liste as sub-etapas embaixo. A IA monta o cronograma — você revisa antes de salvar.';
+      return 'Descreva em texto livre o que criar, mudar ou excluir. Para etapas principais, escreva "ETAPA 1 – nome (início a fim)" e liste as sub-etapas embaixo. A que já existe muda de data e mantém o percentual. Para apagar: "excluir a sub-etapa X da etapa 1". Você revisa antes de salvar.';
     }
     return hier
-      ? 'Descreva o progresso. Se o nome se repete entre etapas principais, diga de qual é (ex.: "demolição da etapa 2 em 50%"). Para anotar pendências, escreva "Pendente também: ..." ou "(falta ...)". A IA atualiza a sub-etapa certa e as pendências — você confirma antes de salvar.'
-      : 'Descreva o progresso atual de cada etapa. A IA atualiza os percentuais — você confirma antes de salvar.';
+      ? 'Descreva o progresso. Se o nome se repete entre etapas principais, diga de qual é (ex.: "demolição da etapa 2 em 50%"). Também dá para mudar datas e excluir sub-etapas. Para anotar pendências, escreva "Pendente também: ..." ou "(falta ...)": a lista nova troca a antiga. Você confirma antes de salvar.'
+      : 'Descreva o progresso atual de cada etapa. Também dá para mudar datas e excluir etapas. Você confirma antes de salvar.';
   }
 
   function setCronoIAModo(modo) {
@@ -7461,66 +7697,324 @@
 
   function _statusPorPct(pct) { return pct >= 100 ? 'concluida' : pct > 0 ? 'em_andamento' : 'nao_iniciada'; }
 
-  // Etapa principal já existente com o mesmo nome (para não duplicar ao montar de novo).
-  function _principalExistentePorNome(obra, nome) {
-    var n = _normTexto(nome);
-    if (!n) return '';
-    var p = _cronoPrincipais(obra).find(function(x) { return _normTexto(x.nome) === n; });
-    return p ? p.id : '';
+  // Etapa principal que já existe (para não duplicar ao montar de novo): pelo id que a IA indicou, pelo mesmo
+  // nome ou pelo mesmo número ("Etapa 2" é a "Etapa 2 – 1 vestiário e 1 banheiro").
+  function _principalExistente(obra, nome, principalId) {
+    var ps = _cronoPrincipais(obra), n = _normTexto(nome), num = _numeroEtapaPrincipal(nome);
+    var p = principalId ? ps.find(function(x) { return x.id === principalId; }) : null;
+    if (!p && n) p = ps.find(function(x) { return _normTexto(x.nome) === n; });
+    if (!p && num) {
+      // Mais de uma com esse número só serve se forem cópias da mesma (aí vale a mais antiga).
+      var mesmoNumero = ps.filter(function(x) { return _numeroEtapaPrincipal(x.nome) === num; });
+      var copias = mesmoNumero.length ? _copiasDaPrincipal(obra, mesmoNumero[0]) : [];
+      if (copias.length === mesmoNumero.length) p = copias[0];
+    }
+    return p || null;
+  }
+
+  // Percentual dito no texto (0 a 100) ou null, quando o texto não fala dele.
+  function _pctOuNulo(v) {
+    if (v === null || v === undefined || v === '' || isNaN(Number(v))) return null;
+    return Math.min(100, Math.max(0, Number(v)));
+  }
+
+  function _textosIncertos(parsed) {
+    return (Array.isArray(parsed.incertos) ? parsed.incertos : []).map(function(t) { return String(t || '').trim(); }).filter(Boolean);
+  }
+
+  // O item da revisão muda as datas ou a descrição da sub-etapa que já existe?
+  // Data ou descrição em branco no item = o texto não falou dela (fica como está).
+  function _mudaSubEtapa(e, it) {
+    var d = String(it.descricao || '').trim();
+    return !!((it.dataInicioPrevisto && it.dataInicioPrevisto !== (e.dataInicioPrevisto || ''))
+      || (it.dataFimPrevisto && it.dataFimPrevisto !== (e.dataFimPrevisto || ''))
+      || (d && d !== String(e.descricao || '').trim()));
+  }
+
+  // Altera datas e descrição; percentual e status ficam como estavam.
+  function _alterarSubEtapa(e, it) {
+    var d = String(it.descricao || '').trim();
+    if (it.dataInicioPrevisto) e.dataInicioPrevisto = it.dataInicioPrevisto;
+    if (it.dataFimPrevisto) e.dataFimPrevisto = it.dataFimPrevisto;
+    if (d) e.descricao = d;
+  }
+
+  // Mesma sub-etapa duas vezes na resposta: vira um item só, com os últimos dados (e um aviso, se eram diferentes).
+  function _juntarItemRevisao(a, b, nome, incertos) {
+    var diferente = false;
+    ['descricao', 'dataInicioPrevisto', 'dataFimPrevisto', 'status', 'percentual'].forEach(function(c) {
+      if (b[c] === '' || b[c] === null || b[c] === undefined) return;
+      if (a[c] !== '' && a[c] !== null && a[c] !== undefined && a[c] !== b[c]) diferente = true;
+      a[c] = b[c];
+    });
+    a.incerto = a.incerto || b.incerto;
+    if (diferente) incertos.push('"' + nome + '" aparece mais de uma vez no mesmo lugar: ficou um item só, com os últimos dados. Se são duas sub-etapas, use nomes diferentes.');
+  }
+
+  function _mudaDatasPrincipal(p, x) {
+    return !!((x.dataInicio && x.dataInicio !== (p.dataInicio || '')) || (x.dataFim && x.dataFim !== (p.dataFim || '')));
+  }
+
+  // Sub-etapa que a IA devolveu → item da revisão (existenteId é preenchido depois, se ela já existir).
+  function _lerSubIA(x) {
+    return {
+      nome: String(x.nome || '').trim(),
+      etapaIdIA: String(x.etapaId || ''),
+      existenteId: '',
+      principalId: '',
+      descricao: String(x.descricao || '').trim(),
+      dataInicioPrevisto: _isoOuVazio(x.dataInicioPrevisto),
+      dataFimPrevisto: _isoOuVazio(x.dataFimPrevisto),
+      percentual: _pctOuNulo(x.percentual),
+      incerto: !!x.incerto,
+      incluir: true
+    };
+  }
+
+  // Sub-etapa citada sem dizer a etapa principal: acha onde ela já está (null se não existe em nenhuma).
+  function _ondeEstaSubEtapa(obra, s, incertos) {
+    var todas = (obra.cronograma && obra.cronograma.etapas) || [];
+    var mesmoNome = todas.filter(function(e) { return _normTexto(e.nome) === _normTexto(s.nome); });
+    var porId = todas.find(function(e) { return e.id === s.etapaIdIA; });
+    if (porId && (!mesmoNome.length || mesmoNome.indexOf(porId) !== -1)) return porId;
+    var lugares = {};
+    mesmoNome.forEach(function(e) { lugares[_principalIdDe(obra, e)] = true; });
+    if (Object.keys(lugares).length > 1) {
+      s.incerto = true;
+      incertos.push('"' + s.nome + '" existe em mais de uma etapa principal e o texto não diz qual: confira onde ela ficou.');
+      return _acharSubEtapaPorNome(obra, s.nome, s.dataInicioPrevisto);
+    }
+    return mesmoNome[0] || null;
+  }
+
+  // Regras de datas, iguais nos dois modos.
+  function _regrasDatasIA(n) {
+    return n + '. Datas em YYYY-MM-DD. Sem ano: escolha o ano a partir da DATA HOJE mantendo a sequência cronológica (se o mês "volta", é o ano seguinte); para o que já existe, o ano mais próximo do período atual dele.\n'
+      + (n + 1) + '. Datas relativas ("mês que vem", "daqui a 15 dias"): calcule a partir de DATA HOJE. Adiar, adiantar ou mudar a duração: calcule a partir das datas atuais da lista. Se o texto mudar só o início e ele passar do término atual, mantenha a duração e calcule o término. "Adiar a etapa 2 em 7 dias" muda as datas da etapa principal e de cada sub-etapa dela; já "a etapa 3 começa em 08/02 e termina em 05/03" muda só o início e o fim da etapa principal, e as sub-etapas ficam como estão.\n';
+  }
+
+  // Só entra na instrução quando a lista tem repetidas: a mudança vai para a que fica no "Limpar repetidas".
+  function _regraRepetidasIA(lista) {
+    return lista.indexOf('| repetida') === -1 ? '' : ' Linha marcada com "repetida" é cópia de outra com o mesmo nome na mesma etapa principal: para mudar datas, descrição ou andamento, use a linha sem essa marca, uma vez só, e não comente as repetidas.';
+  }
+
+  var _REGRA_NOTAS_IA = 'Notas em "incertos": só o que a pessoa precisa conferir, em frases curtas e simples, sem ids nem nomes de campos.\n';
+
+  // Regra de exclusão, igual nos dois modos. hier: a obra tem etapas principais (sem elas, cada etapa da lista pode sair).
+  function _regraExcluirIA(n, hier) {
+    if (!hier) return n + '. EXCLUIR: só quando o texto mandar excluir, apagar, remover ou tirar uma etapa. Em "excluir", um item para cada etapa da lista que sai: etapaId dela; principalId ""; nome como está no texto; repetida:true se o texto falar em duplicada/repetida, ou se houver mais de uma com esse nome e o texto não disser qual delas (pela data ou pelo percentual); incerto:true se não der para saber qual é. Nome não se muda por aqui: só uma nota em "incertos" dizendo para usar o botão Editar do cronograma.\n';
+    return n + '. EXCLUIR: só quando o texto mandar excluir, apagar, remover ou tirar uma sub-etapa. Em "excluir", um item para cada sub-etapa que sai ("a sub-etapa X duplicada" é um item só): etapaId dela; principalId da etapa principal que o texto cita ("" se não citar nenhuma); nome como está no texto; repetida:true se o texto falar em duplicada/repetida, ou se houver mais de uma com esse nome na mesma etapa principal e o texto não disser qual delas (pela data ou pelo percentual); incerto:true se o nome existir em mais de uma etapa principal e o texto não disser de qual é (sem nota: o app pergunta). Etapa principal inteira não se exclui por aqui e nome não se muda por aqui: nesses casos, só uma nota em "incertos" dizendo para usar os botões Excluir e Editar do cronograma.\n';
+  }
+
+  // O texto diz qual das repetidas é, pela data ("a de 05/01") ou pelo percentual ("a que está em 0%")?
+  function _textoCitaSubEtapa(texto, e) {
+    function cita(padrao) { return new RegExp('(?:^|[^\\d,./])' + padrao).test(String(texto || '')); }
+    function data(iso) {
+      var d = _isoOuVazio(iso).split('-');
+      return d.length === 3 && cita('0?' + Number(d[2]) + '/0?' + Number(d[1]) + '(?!\\d)');
+    }
+    return data(e.dataInicioPrevisto) || data(e.dataFimPrevisto) || cita((Number(e.percentual) || 0) + '\\s*%');
+  }
+
+  // Sub-etapas que o texto manda excluir → itens da revisão. Com repetidas, sai a que o "Limpar repetidas"
+  // tiraria e sempre fica uma. Na dúvida, o item vem desmarcado, com o motivo e as opções para escolher.
+  function _exclusoesDaRespostaIA(obra, lista, texto, incertos) {
+    var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
+    var querTodas = /\b(?:tod[ao]s|amb[ao]s|as duas|os dois|tudo)\b/i.test(String(texto || ''));
+    var falaRepetida = /\b(?:duplicad|repetid)/i.test(String(texto || ''));   // "todas as repetidas" ainda deixa uma de cada
+    var out = [];
+    function jaSai(e) { return out.some(function(o) { return o.etapaId === e.id; }); }
+    (Array.isArray(lista) ? lista : []).forEach(function(x) {
+      if (!x) return;
+      var nome = String(x.nome || '').trim();
+      var porId = etapas.find(function(e) { return e.id === x.etapaId; }) || null;
+      var citada = _cronoPrincipais(obra).some(function(p) { return p.id === x.principalId; }) ? x.principalId : null;
+      if (porId && !_principalIdDe(obra, porId) && /sem\s+etapa\s+principal/i.test(String(texto || ''))) citada = '';
+      var repetida = !!x.repetida && (falaRepetida || !querTodas), motivo = '';
+      if (nome && ['duplicad', 'repetid'].some(function(r) { return _normTexto(texto).indexOf(_normTexto(nome) + r) !== -1; })) repetida = true;   // "Demolição duplicada"
+      function comNome(n, pid) {
+        n = _normTexto(n);
+        return n ? etapas.filter(function(e) { return _normTexto(e.nome) === n && (pid === null || _principalIdDe(obra, e) === pid); }) : [];
+      }
+      function procurar(pid) {
+        var achadas = comNome(nome, pid);
+        // "Demolição duplicada" → "Demolição"
+        var semPalavra = nome.replace(/\b(?:duplicad|repetid)[ao]s?\b/gi, ' ');
+        if (!achadas.length && semPalavra !== nome) { achadas = comNome(semPalavra, pid); if (achadas.length) repetida = true; }
+        return achadas;
+      }
+      var cands = procurar(citada);
+      if (!cands.length && porId) { cands = comNome(porId.nome, _principalIdDe(obra, porId)); if (!cands.length) cands = [porId]; }
+      if (!cands.length && citada !== null) { cands = procurar(null); if (cands.length) motivo = 'Não achei na etapa principal que o texto cita: confira se é esta.'; }
+      if (!cands.length) { if (nome) incertos.push('Não achei a sub-etapa "' + nome + '" para excluir.'); return; }
+
+      // Separa por etapa principal. "Duplicada" só vale onde o nome aparece mais de uma vez.
+      var grupos = [];
+      cands.forEach(function(e) {
+        var pid = _principalIdDe(obra, e);
+        var g = grupos.find(function(q) { return q.pid === pid; });
+        if (!g) { g = { pid: pid, lista: [] }; grupos.push(g); }
+        g.lista.push(e);
+      });
+      if (repetida && grupos.length > 1) {
+        var comRepetida = grupos.filter(function(g) { return g.lista.length > 1; });
+        if (comRepetida.length) grupos = comRepetida;
+      }
+      var grupo = (porId && grupos.find(function(g) { return g.lista.indexOf(porId) !== -1; })) || grupos[0];
+      if (!motivo && grupos.length > 1 && !(querTodas && porId)) motivo = 'O nome existe em mais de uma etapa principal: escolha qual sai.';
+
+      var livres = grupo.lista.filter(function(e) { return !jaSai(e); });
+      if (!livres.length) return;                                                    // já está na lista
+      if (repetida && grupo.lista.length > 1 && livres.length === 1) return;          // é a que fica
+      var disseQual = porId && _textoCitaSubEtapa(texto, porId) && !livres.some(function(e) { return e !== porId && _textoCitaSubEtapa(texto, e); });
+      var alvo = ((!repetida || disseQual) && porId && livres.indexOf(porId) !== -1) ? porId : _ordenarRepetidas(livres)[0];
+      if (!motivo && repetida && grupo.lista.length === 1) motivo = 'Só existe uma com esse nome aqui. Marque só se quiser mesmo apagar.';
+      if (!motivo && grupo.lista.length > 1 && livres.length === 1 && !querTodas) motivo = 'É a última com esse nome nesta etapa principal.';
+      var soAquiRepete = repetida && grupos.length === 1 && grupo.lista.length > 1;   // sai uma cópia e fica a outra: não há dúvida
+      if (!motivo && x.incerto && !soAquiRepete) motivo = 'A IA ficou em dúvida: confira antes de marcar.';
+      out.push({ etapaId: alvo.id, motivo: motivo, incluir: !motivo,
+        opcoes: motivo && cands.length > 1 ? cands.map(function(e) { return e.id; }) : [] });
+    });
+    return out;
+  }
+
+  // Resposta do "Montar" → revisão. Cada sub-etapa é ligada à que já existe com o mesmo nome na mesma etapa
+  // principal (existenteId: vai ser ALTERADA). Sem nenhuma, é nova. O que não muda nada sai da lista (iguais).
+  function _revisaoDoMontar(obra, parsed, texto) {
+    var todas = (obra.cronograma && obra.cronograma.etapas) || [];
+    var incertos = _textosIncertos(parsed), iguais = [], grupos = [], soltas = [];
+
+    function grupoDe(p, nome) {
+      var g = grupos.find(function(x) { return p ? x.existenteId === p.id : (!x.existenteId && _normTexto(x.nome) === _normTexto(nome)); });
+      if (!g) {
+        g = { nome: p ? p.nome : nome, nomeTexto: nome, existenteId: p ? p.id : '', editavel: !p, dataInicio: '', dataFim: '', mudaDatas: false, incluirDatas: true, incerto: false, incluir: true, subetapas: [] };
+        grupos.push(g);
+      }
+      return g;
+    }
+    function preparar(principalId, itens) {
+      var usadas = {};
+      function ligar(s, e) { if (e) { s.existenteId = e.id; usadas[e.id] = true; } }
+      if (principalId !== null) {
+        // Primeiro o nome igual; depois a que a IA apontou (a mesma sub-etapa escrita de outro jeito).
+        itens.forEach(function(s) { ligar(s, _subExistente(obra, principalId, s.nome, '')); });
+        itens.forEach(function(s) {
+          var e = (s.existenteId || !s.etapaIdIA) ? null : _subExistente(obra, principalId, '', s.etapaIdIA);
+          if (e && !usadas[e.id]) ligar(s, e);
+        });
+      }
+      var saida = [];
+      itens.forEach(function(s) {
+        var igual = saida.find(function(x) { return s.existenteId ? x.existenteId === s.existenteId : (!x.existenteId && _normTexto(x.nome) === _normTexto(s.nome)); });
+        if (igual) _juntarItemRevisao(igual, s, s.nome, incertos);
+        else saida.push(s);
+      });
+      return saida.filter(function(s) {
+        var e = s.existenteId ? todas.find(function(x) { return x.id === s.existenteId; }) : null;
+        s.editavel = !e;
+        if (!e) return true;
+        if (s.percentual !== null && s.percentual !== (Number(e.percentual) || 0)) incertos.push('"' + e.nome + '": o percentual não muda em Montar Cronograma. Use Atualizar Andamento.');
+        if (_mudaSubEtapa(e, s)) return true;
+        iguais.push(e.id);
+        return false;
+      });
+    }
+
+    (Array.isArray(parsed.principais) ? parsed.principais : []).forEach(function(x) {
+      if (!x) return;
+      var nome = String(x.nome || '').trim();
+      var p = _principalExistente(obra, nome, x.principalId);
+      if (!p && !nome) return;
+      var g = grupoDe(p, nome);
+      g.dataInicio = _isoOuVazio(x.dataInicio) || g.dataInicio;
+      g.dataFim = _isoOuVazio(x.dataFim) || g.dataFim;
+      g.incerto = g.incerto || !!x.incerto;
+      (Array.isArray(x.subetapas) ? x.subetapas : []).forEach(function(s) { if (s && String(s.nome || '').trim()) g.subetapas.push(_lerSubIA(s)); });
+    });
+    (Array.isArray(parsed.etapas) ? parsed.etapas : []).forEach(function(x) {
+      if (!x || !String(x.nome || '').trim()) return;
+      var s = _lerSubIA(x), pid = _principalIdDe(obra, _ondeEstaSubEtapa(obra, s, incertos));
+      if (pid) grupoDe(_cronoPrincipais(obra).find(function(p) { return p.id === pid; }), '').subetapas.push(s);
+      else soltas.push(s);
+    });
+
+    grupos.forEach(function(g) {
+      var p = g.existenteId ? _principalExistente(obra, '', g.existenteId) : null;
+      if (p) g.mudaDatas = _mudaDatasPrincipal(p, g);
+      g.subetapas = preparar(p ? p.id : null, g.subetapas);
+    });
+    return {
+      principais: grupos.filter(function(g) { return !g.existenteId || g.mudaDatas || g.subetapas.length; }),
+      etapas: preparar('', soltas),
+      excluir: _exclusoesDaRespostaIA(obra, parsed.excluir, texto, incertos),
+      incertos: incertos,
+      iguais: iguais
+    };
+  }
+
+  // "Já está assim": sub-etapas que o texto citou, mas que não mudam nada (agrupadas por etapa principal).
+  function _textoIguais(obra, rev) {
+    var grupos = [];
+    ((rev && rev.iguais) || []).forEach(function(id) {
+      var e = ((obra.cronograma && obra.cronograma.etapas) || []).find(function(x) { return x.id === id; });
+      if (!e) return;
+      var onde = _nomePrincipalDe(obra, e), g = grupos.find(function(x) { return x.onde === onde; });
+      if (!g) { g = { onde: onde, nomes: [] }; grupos.push(g); }
+      if (g.nomes.indexOf(e.nome) === -1) g.nomes.push(e.nome);
+    });
+    return grupos.map(function(g) { return (g.onde ? g.onde + ': ' : '') + g.nomes.join(', '); }).join('; ');
+  }
+
+  // Nada para revisar: volta para o texto e diz por quê.
+  function _cronoIASemMudancas(obra, rev, aviso) {
+    cronoIAEstado = 'entrada';
+    cronoIARevisao = null;
+    render();
+    var iguais = _textoIguais(obra, rev);
+    var motivos = (iguais ? ['Já está assim: ' + iguais + '.'] : []).concat(rev.incertos);
+    if (motivos.length) alert('Nada para mudar no cronograma.\n\n' + motivos.join('\n\n'));
+    else toast(aviso);
   }
 
   async function _interpretarMontarCronograma(obra, texto, apiKey) {
+    var hier = _temHierarquia(obra);
+    var listaEtapas = _listaEtapasParaIA(obra, false, true);
     var system = 'Você é um assistente de planejamento de obras para o app AS Construction.\n'
-      + 'Interprete a descrição em linguagem natural e estruture o cronograma.\n'
+      + 'Interprete a descrição em linguagem natural e diga o que criar, alterar ou excluir no cronograma da obra.\n'
       + 'Retorne APENAS JSON válido, sem markdown, sem explicações.\n\n'
       + 'OBRA: ' + obra.nome + '\n'
       + 'DATA HOJE: ' + hojeISO() + '\n\n'
+      + 'CRONOGRAMA ATUAL (etapaId | nome | período | % atual):\n' + (listaEtapas || '(vazio: tudo é novo)') + '\n\n'
       + 'O CRONOGRAMA PODE TER 2 NÍVEIS:\n'
       + '- ETAPA PRINCIPAL: uma linha no formato "ETAPA 1 – nome (início a fim)". Aceite variações: "Etapa 1 - nome", "ETAPA 1: nome", travessão, hífen ou dois-pontos, datas com ou sem parênteses ("30/11/2026 a 22/12/2026", "30/11 até 22/12").\n'
       + '- SUB-ETAPAS: as linhas seguintes, até a próxima linha de ETAPA, pertencem a essa etapa principal (ex.: Demolição, Hidráulica, Contrapiso...).\n\n'
       + 'REGRAS:\n'
-      + '1. Cada linha de ETAPA vira um item de "principais": nome = o título sem as datas, mantendo o "Etapa N – " (ex.: "Etapa 1 – 2 banheiros"); dataInicio e dataFim no formato YYYY-MM-DD; e a lista "subetapas".\n'
-      + '2. Cada sub-etapa: nome, descricao (1 frase curta, opcional), dataInicioPrevisto e dataFimPrevisto (YYYY-MM-DD) e percentual (número 0-100 se o texto disser o andamento; senão 0).\n'
-      + '3. Etapas que não estão abaixo de nenhuma linha de ETAPA vão em "etapas" (lista simples). Se o texto não tiver nenhuma linha de ETAPA, devolva "principais": [] e tudo em "etapas", com campo "ordem" crescente (1, 2, 3...).\n'
-      + '4. Mantenha a ordem do texto. Datas sem ano: escolha o ano a partir da DATA HOJE mantendo a sequência cronológica (se o mês "volta", é o ano seguinte).\n'
-      + '5. Datas relativas ("mês que vem", "daqui a 15 dias"): calcule a partir de DATA HOJE.\n'
-      + '6. Nunca invente datas. Data ausente ou ambígua → deixe "" e incerto:true + nota em "incertos".\n'
-      + '7. Se o início de uma sub-etapa cair fora do período da etapa principal dela, mantenha onde o texto colocou e marque incerto:true com uma nota em "incertos".\n\n'
-      + 'FORMATO DE RETORNO:\n'
-      + '{"principais":[{"nome":"","dataInicio":"YYYY-MM-DD","dataFim":"YYYY-MM-DD","incerto":false,"subetapas":[{"nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","percentual":0,"incerto":false}]}],'
-      + '"etapas":[{"nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","ordem":1,"incerto":false}],"incertos":[]}';
+      + '1. Devolva SÓ o que o texto manda criar, alterar ou excluir. O que o texto não cita continua como está e não deve ser devolvido.\n'
+      + '2. NÃO DUPLIQUE O QUE JÁ EXISTE. Etapa principal que já está no cronograma atual (mesmo nome ou mesmo número: "Etapa 1" é a "Etapa 1 – ..."): use o principalId dela. Sub-etapa que já está nessa etapa principal (mesmo nome, ainda que com diferença de acento, plural ou abreviação): use o etapaId dela, e só as datas e a descrição serão alteradas. O que é novo fica com o id "". "Pintura" e "Pintura 2ª demão" são sub-etapas diferentes.' + _regraRepetidasIA(listaEtapas) + '\n'
+      + '3. Cada etapa principal citada vira um item de "principais": nome = o título sem as datas, mantendo o "Etapa N – " (ex.: "Etapa 1 – 2 banheiros"); dataInicio e dataFim (YYYY-MM-DD) da própria etapa principal, ou "" se ela já existe e o texto não muda as datas dela; e a lista "subetapas".\n'
+      + '4. Cada sub-etapa: nome; descricao (só o que o texto disser dela além do nome, das datas e do andamento; senão ""; nunca invente); dataInicioPrevisto e dataFimPrevisto (YYYY-MM-DD; se ela já existe, deixe "" a data que o texto não muda); percentual (0-100 se o texto disser o andamento; senão null).\n'
+      + (hier
+        ? '5. Sub-etapa citada sem dizer a etapa principal: se ela já existe em uma só etapa principal, devolva dentro dela, com o principalId. Se existe em mais de uma, escolha a de período mais próximo das datas do texto, com incerto:true e nota em "incertos". Se não existe em nenhuma, coloque em "etapas".\n'
+        : '5. Etapas que não estão abaixo de nenhuma linha de ETAPA vão em "etapas" (lista simples). Se o texto não tiver nenhuma linha de ETAPA, devolva "principais": [] e tudo em "etapas", com campo "ordem" crescente (1, 2, 3...).\n')
+      + _regrasDatasIA(6)
+      + '8. Mantenha a ordem do texto. Nunca invente datas. Em algo novo, data ausente ou ambígua → deixe "" e incerto:true + nota em "incertos".\n'
+      + '9. Se as datas de sub-etapas caírem fora do período da etapa principal delas, mantenha onde o texto colocou e escreva uma nota só, por etapa principal, em "incertos".\n'
+      + _regraExcluirIA(10, hier)
+      + '11. ' + _REGRA_NOTAS_IA
+      + '\nFORMATO DE RETORNO:\n'
+      + '{"principais":[{"principalId":"","nome":"","dataInicio":"YYYY-MM-DD","dataFim":"YYYY-MM-DD","incerto":false,"subetapas":[{"etapaId":"","nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","percentual":null,"incerto":false}]}],'
+      + '"etapas":[{"etapaId":"","nome":"","descricao":"","dataInicioPrevisto":"YYYY-MM-DD","dataFimPrevisto":"YYYY-MM-DD","percentual":null,"ordem":1,"incerto":false}],'
+      + '"excluir":[{"etapaId":"","principalId":"","nome":"","repetida":false,"incerto":false}],"incertos":[]}';
 
     try {
       var parsed = await pedirJSONIA(apiKey, system, texto, _schemaIAMontar());
-      function limparSub(s) {
-        s.nome = String(s.nome || '').trim();
-        s.descricao = String(s.descricao || '');
-        s.dataInicioPrevisto = _isoOuVazio(s.dataInicioPrevisto);
-        s.dataFimPrevisto = _isoOuVazio(s.dataFimPrevisto);
-        s.percentual = Math.min(100, Math.max(0, Number(s.percentual) || 0));
-        s.incluir = true;
-        return s;
-      }
-      var principais = (Array.isArray(parsed.principais) ? parsed.principais : []).filter(function(p) { return p && p.nome; }).map(function(p) {
-        var subs = (Array.isArray(p.subetapas) ? p.subetapas : []).filter(function(s) { return s && s.nome; }).map(limparSub);
-        return {
-          nome: String(p.nome).trim(),
-          dataInicio: _isoOuVazio(p.dataInicio),
-          dataFim: _isoOuVazio(p.dataFim),
-          incerto: !!p.incerto,
-          incluir: true,
-          existenteId: _principalExistentePorNome(obra, p.nome),
-          subetapas: subs
-        };
-      });
-      var etapas = (Array.isArray(parsed.etapas) ? parsed.etapas : []).filter(function(e) { return e && e.nome; }).map(limparSub);
-      if (etapas.length === 0 && principais.length === 0) {
-        cronoIAEstado = 'entrada';
-        render();
-        toast('Nenhuma etapa identificada. Tente descrever com mais detalhes.');
+      if (obraAtualId !== obra.id) return;   // saiu desta obra enquanto a IA respondia
+      var rev = _revisaoDoMontar(obra, parsed, texto);
+      if (!rev.principais.length && !rev.etapas.length && !rev.excluir.length) {
+        _cronoIASemMudancas(obra, rev, 'Nenhuma etapa identificada. Tente descrever com mais detalhes.');
         return;
       }
-      cronoIARevisao = { principais: principais, etapas: etapas, incertos: Array.isArray(parsed.incertos) ? parsed.incertos : [] };
+      cronoIARevisao = rev;
       cronoIAEstado = 'revisao';
       render();
     } catch(e) {
@@ -7532,9 +8026,14 @@
   }
 
   // Lista das etapas do cronograma para a IA (agrupada por etapa principal, se houver).
-  function _listaEtapasParaIA(obra, incluirStatus) {
+  // marcarRepetidas: marca as cópias que o "Limpar repetidas" tiraria.
+  function _listaEtapasParaIA(obra, incluirStatus, marcarRepetidas) {
+    var repetidas = [];
+    if (marcarRepetidas) _cronoPrincipais(obra).map(function(p) { return p.id; }).concat('').forEach(function(pid) {
+      _gruposRepetidas(obra, pid).forEach(function(g) { repetidas = repetidas.concat(g.saem); });
+    });
     function linha(e) {
-      return e.id + ' | ' + e.nome + ' | ' + _periodoTxt(e) + ' | ' + (Number(e.percentual) || 0) + '%' + (incluirStatus ? ' | ' + (e.status || 'nao_iniciada') : '');
+      return e.id + ' | ' + e.nome + ' | ' + _periodoTxt(e) + ' | ' + (Number(e.percentual) || 0) + '%' + (incluirStatus ? ' | ' + (e.status || 'nao_iniciada') : '') + (repetidas.indexOf(e) !== -1 ? ' | repetida' : '');
     }
     if (!_temHierarquia(obra)) return ((obra.cronograma && obra.cronograma.etapas) || []).map(linha).join('\n');
     var txt = _cronoPrincipais(obra).map(function(p) {
@@ -7556,6 +8055,19 @@
       && !/^(?:lugar|mulher|colher|par|bar|mar|lar|ar|pilar|andar|altar|exterior|interior|superior|inferior|anterior|posterior|maior|menor|melhor|pior|cor|flor|motor|sensor|vapor|valor|setor)$/.test(w);
   }
 
+  // Para comparar pendências: sem "falta/pendente", sem palavrinhas (de, do, no...) e sem plural.
+  // "Falta o rejunte do box" = "Rejunte no box"; "2 paredes" e "3 paredes" continuam diferentes.
+  function _chavePendencia(t) {
+    return String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(function(w) {
+      return w && !/^(?:faltam?|faltando|pendentes?|pendencias?|ainda|a|o|as|os|um|uma|de|da|do|das|dos|na|no|nas|nos|em|e)$/.test(w);
+    }).map(function(w) { return w.length > 3 ? w.replace(/s$/, '') : w; }).join(' ') || _normTexto(t);
+  }
+
+  // "Pendências: nenhuma" não é uma pendência: é a lista vazia.
+  function _semPendencia(t) {
+    return /^(?:|nada|zero|sempendencias?|naotem|naoha|(?:naotem|naoha)?(?:mais)?nenhuma?(?:pendencia)?(?:nomomento|porenquanto|mais)?)$/.test(_normTexto(t));
+  }
+
   function _pendenciasNoTexto(texto) {
     var itens = [];
     function add(t) {
@@ -7563,9 +8075,9 @@
       // "falta rejunte no box" → "Rejunte no box" (mas "faltam 2 paredes" fica como está)
       if (!/^(?:falta(?:m)?)\s+\d/i.test(t)) t = t.replace(/^\s*(?:falta(?:m)?|pendente(?:s)?|pend[eê]ncias?)\s*(?:de\s+)?[:\-–]?\s*/i, '');
       t = t.replace(/[\s.;:,]+$/, '').trim();
-      if (t.length < 2) return;
+      if (t.length < 2 || _semPendencia(t)) return;
       t = t.charAt(0).toUpperCase() + t.slice(1);
-      if (itens.every(function(x) { return _normTexto(x) !== _normTexto(t); })) itens.push(t);
+      if (itens.every(function(x) { return _chavePendencia(x) !== _chavePendencia(t); })) itens.push(t);
     }
     var txt = String(texto || '');
     var reLista = /(?:pendente(?:s)?\s+tamb[eé]m|pendente(?:s)?|pend[eê]ncias?|falta(?:m)?\s+tamb[eé]m)\s*:\s*([^\n]+)/gi, m;
@@ -7606,18 +8118,28 @@
   function _pendenciasDaRespostaIA(obra, lista, texto, atualizacoes) {
     var ps = _cronoPrincipais(obra);
     var ids = {};
-    ps.forEach(function(p) { ids[p.id] = true; });
+    ps.forEach(function(p) { ids[p.id] = p; });
+    lista = (Array.isArray(lista) ? lista : []).filter(function(x) { return !!x; });
     var out = [];
     function add(principalId, t, incerto) {
       t = String(t || '').replace(/\s+/g, ' ').trim();
-      if (!t) return;
-      if (out.some(function(x) { return x.principalId === principalId && _normTexto(x.texto) === _normTexto(t); })) return;
-      out.push({ principalId: principalId, texto: t, incerto: !!incerto, incluir: true });
+      // "Sem pendências": a lista da etapa principal fica vazia (só se o texto falar mesmo de pendências).
+      var vazia = _semPendencia(t);
+      if (vazia && !(/pend|falta/i.test(texto) && ids[principalId] && _pendenciasDe(ids[principalId]).length)) return;
+      if (out.some(function(x) { return x.principalId === principalId && (vazia ? x.vazia : _chavePendencia(x.texto) === _chavePendencia(t)); })) return;
+      out.push({ principalId: principalId, texto: vazia ? '' : t, vazia: vazia, incerto: !!incerto, incluir: !(vazia && incerto) });
     }
-    (Array.isArray(lista) ? lista : []).forEach(function(x) {
-      if (!x || !x.texto) return;
-      var pid = ids[x.principalId] ? x.principalId : _principalProvavel(obra, texto, atualizacoes);
-      add(pid, x.texto, x.incerto || !ids[x.principalId]);
+    // Na dúvida de qual etapa principal, vale a que já tem essas pendências anotadas (senão a mesma lista
+    // iria parar em duas etapas).
+    var duvida = lista.filter(function(x) { return x.incerto || !ids[x.principalId]; });
+    var jaTem = ps.map(function(p) {
+      var chaves = _pendenciasDe(p).map(function(y) { return _chavePendencia(_textoPendencia(y)); });
+      return { id: p.id, n: duvida.filter(function(x) { return !_semPendencia(x.texto) && chaves.indexOf(_chavePendencia(x.texto)) !== -1; }).length };
+    }).sort(function(a, b) { return b.n - a.n; })[0];
+    lista.forEach(function(x) {
+      var emDuvida = duvida.indexOf(x) !== -1;
+      var pid = (emDuvida && jaTem && jaTem.n) ? jaTem.id : ids[x.principalId] ? x.principalId : _principalProvavel(obra, texto, atualizacoes);
+      add(pid, x.texto, emDuvida);
     });
     if (!out.length) {
       _pendenciasNoTexto(texto).forEach(function(t) { add(_principalProvavel(obra, texto, atualizacoes), t, true); });
@@ -7630,19 +8152,21 @@
   function _novasListasPendencias(obra, rev) {
     var grupos = {}, ordem = [];
     ((rev && rev.pendencias) || []).forEach(function(x) {
-      var texto = String(x.texto || '').replace(/\s+/g, ' ').trim();
-      if (!x.incluir || !texto) return;
+      var texto = x.vazia ? '' : String(x.texto || '').replace(/\s+/g, ' ').trim();
+      if (!x.incluir || (!texto && !x.vazia)) return;
       var p = _cronoPrincipais(obra).find(function(q) { return q.id === x.principalId; });
       if (!p) return;
       if (!grupos[p.id]) { grupos[p.id] = { p: p, textos: [] }; ordem.push(p.id); }
       var g = grupos[p.id];
-      if (!g.textos.some(function(t) { return _normTexto(t) === _normTexto(texto); })) g.textos.push(texto);
+      if (texto && !g.textos.some(function(t) { return _chavePendencia(t) === _chavePendencia(texto); })) g.textos.push(texto);
     });
+    function fora(lista, outra) {
+      return lista.filter(function(t) { return !outra.some(function(n) { return _chavePendencia(n) === _chavePendencia(t); }); });
+    }
     return ordem.map(function(id) {
       var g = grupos[id];
       var atuais = _pendenciasDe(g.p).map(_textoPendencia);
-      var saem = atuais.filter(function(t) { return !g.textos.some(function(n) { return _normTexto(n) === _normTexto(t); }); });
-      return { p: g.p, textos: g.textos, atuais: atuais, saem: saem };
+      return { p: g.p, textos: g.textos, atuais: atuais, entram: fora(g.textos, atuais), saem: fora(atuais, g.textos) };
     });
   }
 
@@ -7650,65 +8174,135 @@
     return _novasListasPendencias(obra, rev).map(function(l) {
       var n = l.textos.length, itens = n + ' ite' + (n !== 1 ? 'ns' : 'm');
       var h = '<div class="pend-troca-item"><b>' + escapeHtml(l.p.nome) + ':</b> ';
-      h += l.atuais.length
+      h += !n ? 'a lista de pendências vai ficar vazia.'
+        : l.atuais.length
         ? 'a lista atual (' + l.atuais.length + ') vai ser trocada por esta (' + itens + ').'
         : 'a lista de pendências vai ficar com ' + (n !== 1 ? 'estes ' : 'este ') + itens + '.';
-      if (l.saem.length) h += '<div class="pend-troca-saem">Saem da lista: ' + l.saem.map(escapeHtml).join('; ') + '</div>';
+      if (l.entram.length) h += '<div class="pend-troca-saem">' + _tagAcao('criar') + ' ' + l.entram.map(escapeHtml).join('; ') + '</div>';
+      if (l.saem.length) h += '<div class="pend-troca-saem">' + _tagAcao('excluir') + ' ' + l.saem.map(escapeHtml).join('; ') + '</div>';
+      if (n > l.entram.length) h += '<div class="pend-troca-saem">Continuam como estão: ' + (n - l.entram.length) + '</div>';
       return h + '</div>';
     }).join('');
   }
 
+  // Resposta do "Atualizar Andamento" → revisão. O que já existe é sempre ALTERADO, mesmo que a IA tenha
+  // devolvido como nova: só fica para CRIAR o nome que não existe na etapa principal.
+  function _revisaoDoAndamento(obra, parsed, texto) {
+    var todas = (obra.cronograma && obra.cronograma.etapas) || [];
+    var ps = _cronoPrincipais(obra), incertos = _textosIncertos(parsed), iguais = [], ats = [], novas = [], principais = [];
+    function porId(id) { return todas.find(function(e) { return e.id === id; }) || null; }
+    function lista(x) { return (Array.isArray(x) ? x : []).filter(function(i) { return !!i; }); }
+
+    function alterar(e, x) {
+      var a = _lerSubIA(x);
+      a.etapaId = _subExistente(obra, _principalIdDe(obra, e), e.nome, e.id).id;   // havendo repetidas, a que fica
+      a.status = ['nao_iniciada', 'em_andamento', 'concluida'].indexOf(x.status) !== -1 ? x.status : '';
+      if (a.percentual === null && a.status === 'concluida') a.percentual = 100;
+      if (a.percentual === null && a.status === 'nao_iniciada') a.status = '';     // sem percentual no texto, não zera
+      if (a.percentual !== null && !a.status) a.status = _statusPorPct(a.percentual);
+      var igual = ats.find(function(y) { return y.etapaId === a.etapaId; });
+      if (igual) _juntarItemRevisao(igual, a, e.nome, incertos);
+      else ats.push(a);
+    }
+
+    lista(parsed.atualizacoes).forEach(function(x) { var e = porId(x.etapaId); if (e) alterar(e, x); });
+    lista(parsed.novas).forEach(function(x) {
+      var s = _lerSubIA(x);
+      if (!s.nome) return;
+      var citada = ps.some(function(p) { return p.id === x.principalId; });
+      var e = citada ? _subExistente(obra, x.principalId, s.nome, '') : _ondeEstaSubEtapa(obra, s, incertos);
+      // Já existe: altera. Percentual 0 numa "nova" é só o valor de partida: não zera o andamento da que existe.
+      if (e) { alterar(e, Object.assign({}, x, { incerto: s.incerto, percentual: s.percentual || null })); return; }
+      s.editavel = true;
+      s.principalId = citada ? x.principalId : (ps.length ? _principalProvavel(obra, texto, ats) : '');
+      s.incerto = s.incerto || (ps.length > 0 && !citada);
+      var igual = novas.find(function(y) { return y.principalId === s.principalId && _normTexto(y.nome) === _normTexto(s.nome); });
+      if (igual) _juntarItemRevisao(igual, s, s.nome, incertos);
+      else novas.push(s);
+    });
+    lista(parsed.principais).forEach(function(x) {
+      var p = ps.find(function(q) { return q.id === x.principalId; });
+      if (!p) return;
+      var g = principais.find(function(q) { return q.existenteId === p.id; });
+      if (!g) { g = { nome: p.nome, existenteId: p.id, dataInicio: '', dataFim: '', mudaDatas: true, incluirDatas: true, incerto: false, incluir: true, subetapas: [] }; principais.push(g); }
+      g.dataInicio = _isoOuVazio(x.dataInicio) || g.dataInicio;
+      g.dataFim = _isoOuVazio(x.dataFim) || g.dataFim;
+      g.incerto = g.incerto || !!x.incerto;
+    });
+
+    return {
+      atualizacoes: ats.filter(function(a) {
+        var e = porId(a.etapaId);
+        if (a.incerto || _mudaAndamento(e, a) || _mudaSubEtapa(e, a)) return true;
+        iguais.push(e.id);
+        return false;
+      }),
+      novas: novas,
+      principais: principais.filter(function(g) { return _mudaDatasPrincipal(ps.find(function(p) { return p.id === g.existenteId; }), g); }),
+      excluir: _exclusoesDaRespostaIA(obra, parsed.excluir, texto, incertos),
+      pendencias: ps.length ? _pendenciasDaRespostaIA(obra, parsed.pendencias, texto, ats) : [],
+      incertos: incertos,
+      iguais: iguais
+    };
+  }
+
+  // O item muda o andamento da sub-etapa? (percentual null e status vazio = o texto não falou dele)
+  function _mudaAndamento(e, a) {
+    return (a.percentual !== null && a.percentual !== (Number(e.percentual) || 0)) || !!(a.status && a.status !== (e.status || 'nao_iniciada'));
+  }
+
   async function _interpretarAndamentoCronograma(obra, texto, apiKey) {
     var etapas = (obra.cronograma && obra.cronograma.etapas) || [];
-    if (etapas.length === 0) {
+    var hier = _temHierarquia(obra);
+    if (etapas.length === 0 && !hier) {
       cronoIAEstado = 'entrada';
       render();
       toast('Cadastre etapas no cronograma antes de atualizar o andamento.');
       return;
     }
-    var hier = _temHierarquia(obra);
-    var listaEtapas = _listaEtapasParaIA(obra, true);
+    var listaEtapas = _listaEtapasParaIA(obra, true, true);
 
     var system = 'Você é um assistente de acompanhamento de obras para o app AS Construction.\n'
-      + 'Interprete o relato de progresso e mapeie os percentuais para as etapas cadastradas.\n'
+      + 'Interprete o relato e diga o que muda no cronograma: andamento, datas, descrição, sub-etapas a criar ou excluir' + (hier ? ', datas das etapas principais e pendências' : '') + '.\n'
       + 'Retorne APENAS JSON válido, sem markdown, sem explicações.\n\n'
       + 'DATA HOJE: ' + hojeISO() + '\n\n'
       + 'ETAPAS CADASTRADAS (etapaId | nome | período | % atual | status):\n' + listaEtapas + '\n\n'
       + 'REGRAS:\n'
-      + '1. Mapeie cada menção a uma etapa da lista acima (busca aproximada por nome).\n'
-      + '2. Nunca crie etapas novas — só atualize as existentes pelo etapaId.\n'
+      + '1. Mapeie cada menção a uma etapa da lista acima (busca aproximada por nome) e devolva em "atualizacoes", pelo etapaId, só as que o relato cita.\n'
+      + '2. NÃO DUPLIQUE: nunca recrie uma etapa que já está na lista. Só use "novas" quando o relato pedir para criar ou incluir uma sub-etapa, ou der datas ou andamento de uma que não está na lista.' + _regraRepetidasIA(listaEtapas) + '\n'
       + '3. "concluída/pronta/100%/finalizada" → percentual:100, status:"concluida".\n'
-      + '4. "em andamento/N%" → status:"em_andamento", percentual conforme mencionado.\n'
+      + '4. "em andamento/N%" → status:"em_andamento", percentual conforme mencionado (sem número no relato → null).\n'
       + '5. "não começou/0%/aguardando" → percentual:0, status:"nao_iniciada".\n'
-      + '6. Se ambíguo → incerto:true + nota em "incertos".\n'
+      + '6. Se o relato não disser o andamento da etapa (só muda datas ou descrição) → percentual:null e status:null: o andamento dela não muda.\n'
+      + '7. dataInicioPrevisto, dataFimPrevisto: só quando o relato der um período novo ou pedir para mudar, adiar ou adiantar; senão "". Dizer quando algo aconteceu ("concluída ontem", "começou dia 5") não muda as datas previstas. descricao: só o que o relato mandar escrever na descrição; senão "". Nunca invente.\n'
+      + _regrasDatasIA(8)
+      + _regraExcluirIA(10, hier)
+      + '11. Se ambíguo → incerto:true + nota em "incertos". ' + _REGRA_NOTAS_IA
       + (hier
-        ? '7. O cronograma tem ETAPAS PRINCIPAIS com SUB-ETAPAS, e os nomes das sub-etapas se repetem entre as etapas principais (ex.: "Demolição" na Etapa 1 e na Etapa 2). Use SEMPRE o etapaId da sub-etapa certa.\n'
-          + '8. Se o relato citar a etapa principal (ex.: "etapa 2", "segunda etapa", "vestiário"), use só as sub-etapas dela.\n'
-          + '9. Se não citar e o nome existir em mais de uma etapa principal: use a sub-etapa cujo período inclui a DATA HOJE; se nenhuma incluir, a que está em andamento; se ainda houver dúvida, incerto:true e explique em "incertos".\n'
-          + '10. Se o relato der o andamento de uma etapa principal inteira (ex.: "a etapa 1 está concluída"), atualize cada sub-etapa dela. Nunca devolva o nome da etapa principal como etapaId: o percentual dela é calculado automaticamente a partir das sub-etapas.\n'
-          + '11. PENDÊNCIAS: quando o relato tiver "Pendente também: ..." (ou "Pendente:", "Pendências:", "Falta:") ou itens entre parênteses do tipo "(falta ...)", coloque cada coisa pendente em "pendencias", com o principalId da etapa principal a que ela se refere (a etapa citada naquele trecho; se não citar, a da sub-etapa mencionada junto; se ainda houver dúvida, a etapa principal em andamento, com incerto:true). Um item por coisa pendente; quando for uma lista ("espelhos, acessórios e limpeza"), separe em itens. Texto curto, começando com letra maiúscula, sem as palavras "falta"/"pendente" no começo (ex.: "(falta rejunte no box)" → "Rejunte no box"; "falta instalar espelho" → "Instalar espelho"). Pendência não muda percentual: o percentual dito no mesmo trecho continua valendo para a sub-etapa. Sem pendências no relato → "pendencias": [].\n'
-        : '')
+        ? '12. O cronograma tem ETAPAS PRINCIPAIS com SUB-ETAPAS, e os nomes das sub-etapas se repetem entre as etapas principais (ex.: "Demolição" na Etapa 1 e na Etapa 2). Use SEMPRE o etapaId da sub-etapa certa.\n'
+          + '13. Se o relato citar a etapa principal (ex.: "etapa 2", "segunda etapa", "vestiário"), use só as sub-etapas dela.\n'
+          + '14. Se não citar e o nome existir em mais de uma etapa principal: use a sub-etapa cujo período inclui a DATA HOJE; se nenhuma incluir, a que está em andamento; se ainda houver dúvida, incerto:true e explique em "incertos".\n'
+          + '15. Se o relato der o andamento de uma etapa principal inteira (ex.: "a etapa 1 está concluída"), atualize cada sub-etapa dela. Nunca devolva o nome da etapa principal como etapaId: o percentual dela é calculado automaticamente a partir das sub-etapas.\n'
+          + '16. Datas da própria etapa principal ("a etapa 2 passa a terminar em 20/01") → "principais", com o principalId; deixe "" a data que não muda.\n'
+          + '17. Sub-etapa em "novas": principalId da etapa principal em que ela entra ("" e incerto:true se o relato não deixar claro).\n'
+          + '18. PENDÊNCIAS: quando o relato tiver "Pendente também: ..." (ou "Pendente:", "Pendências:", "Falta:") ou itens entre parênteses do tipo "(falta ...)", coloque cada coisa pendente em "pendencias", com o principalId da etapa principal a que ela se refere (a etapa citada naquele trecho; se não citar, a da sub-etapa mencionada junto; se ainda houver dúvida, a etapa principal em andamento, com incerto:true). Um item por coisa pendente, sem repetir a mesma coisa com outras palavras; quando for uma lista ("espelhos, acessórios e limpeza"), separe em itens. Texto curto, começando com letra maiúscula, sem as palavras "falta"/"pendente" no começo (ex.: "(falta rejunte no box)" → "Rejunte no box"; "falta instalar espelho" → "Instalar espelho"). Pendência não muda percentual: o percentual dito no mesmo trecho continua valendo para a sub-etapa. Se o relato disser que uma etapa principal não tem mais pendências ("Pendências da etapa 1: nenhuma") → um item com o principalId dela e texto "". Se não falar de pendências → "pendencias": [].\n'
+        : '12. Não há etapas principais nesta obra: "principais" e "pendencias" ficam [], e o principalId fica "".\n')
       + '\nFORMATO DE RETORNO:\n'
-      + '{"atualizacoes":[{"etapaId":"","percentual":0,"status":"nao_iniciada","incerto":false}],"pendencias":[{"principalId":"","texto":"","incerto":false}],"incertos":[]}';
+      + '{"atualizacoes":[{"etapaId":"","percentual":null,"status":null,"dataInicioPrevisto":"","dataFimPrevisto":"","descricao":"","incerto":false}],'
+      + '"novas":[{"principalId":"","nome":"","descricao":"","dataInicioPrevisto":"","dataFimPrevisto":"","percentual":null,"incerto":false}],'
+      + '"principais":[{"principalId":"","dataInicio":"","dataFim":"","incerto":false}],'
+      + '"excluir":[{"etapaId":"","principalId":"","nome":"","repetida":false,"incerto":false}],'
+      + '"pendencias":[{"principalId":"","texto":"","incerto":false}],"incertos":[]}';
 
     try {
       var parsed = await pedirJSONIA(apiKey, system, texto, _schemaIAAndamento());
-      var atualizacoes = (parsed.atualizacoes || []).filter(function(a) {
-        return a && a.etapaId && etapas.find(function(e) { return e.id === a.etapaId; });
-      });
-      atualizacoes.forEach(function(a) {
-        a.incluir = true;
-        a.percentual = Math.min(100, Math.max(0, Number(a.percentual) || 0));
-        if (['nao_iniciada','em_andamento','concluida'].indexOf(a.status) === -1) a.status = _statusPorPct(a.percentual);
-      });
-      var pendencias = hier ? _pendenciasDaRespostaIA(obra, parsed.pendencias, texto, atualizacoes) : [];
-      if (atualizacoes.length === 0 && pendencias.length === 0) {
-        cronoIAEstado = 'entrada';
-        render();
-        toast('Nenhuma etapa correspondente encontrada. Verifique o texto e tente novamente.');
+      if (obraAtualId !== obra.id) return;   // saiu desta obra enquanto a IA respondia
+      var rev = _revisaoDoAndamento(obra, parsed, texto);
+      if (!rev.atualizacoes.length && !rev.novas.length && !rev.principais.length && !rev.excluir.length && !rev.pendencias.length) {
+        _cronoIASemMudancas(obra, rev, 'Nenhuma etapa correspondente encontrada. Verifique o texto e tente novamente.');
         return;
       }
-      cronoIARevisao = { atualizacoes: atualizacoes, pendencias: pendencias, incertos: parsed.incertos || [] };
+      cronoIARevisao = rev;
       cronoIAEstado = 'revisao';
       render();
     } catch(e) {
@@ -7721,72 +8315,167 @@
 
   // ── Render de revisão ──
 
-  function _renderCronoRevItemSub(s, idAttr, onToggle, onField) {
-    var html = '<div class="lanc-item' + (s.incluir ? '' : ' desmarcado') + '" id="' + idAttr + '" style="flex-direction:column;align-items:stretch;gap:6px;">';
-    html += '<div style="display:flex;align-items:center;gap:8px;">';
-    html += '<input type="checkbox" class="lanc-item-check" ' + (s.incluir ? 'checked' : '') + ' onchange="' + onToggle + '">';
-    html += '<input type="text" value="' + escapeHtml(s.nome) + '" oninput="' + onField.replace('CAMPO', 'nome') + '" style="flex:1;font-size:13px;font-weight:700;">';
-    if (s.incerto) html += '<span style="color:var(--amber);font-size:11px;white-space:nowrap;">⚠ incerto</span>';
-    html += '</div>';
-    html += '<div style="display:flex;gap:6px;flex-wrap:wrap;">';
-    html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Início</label>';
-    html += '<input type="date" value="' + escapeHtml(s.dataInicioPrevisto || '') + '" oninput="' + onField.replace('CAMPO', 'dataInicioPrevisto') + '" style="width:100%;font-size:12px;"></div>';
-    html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Término</label>';
-    html += '<input type="date" value="' + escapeHtml(s.dataFimPrevisto || '') + '" oninput="' + onField.replace('CAMPO', 'dataFimPrevisto') + '" style="width:100%;font-size:12px;"></div>';
-    html += '</div>';
-    if (s.percentual) html += '<div style="font-size:11px;color:var(--ink-3);">Andamento informado: ' + s.percentual + '%</div>';
-    if (s.descricao) html += '<textarea rows="2" oninput="' + onField.replace('CAMPO', 'descricao') + '" style="width:100%;font-size:12px;">' + escapeHtml(s.descricao) + '</textarea>';
+  function _tagAcao(acao) { return '<span class="tag-acao tag-' + acao + '">' + acao.toUpperCase() + '</span>'; }
+
+  // Primeira linha de um item: marcar ou não, o que vai ser feito (ALTERAR, CRIAR ou EXCLUIR) e o nome.
+  function _htmlRevTopo(acao, incluir, onToggle, nomeHtml, incerto) {
+    return '<div class="rev-topo"><label class="rev-marcar"><input type="checkbox" class="lanc-item-check" ' + (incluir ? 'checked' : '') + ' onchange="' + onToggle + '">'
+      + (acao ? _tagAcao(acao) : '') + '</label>' + nomeHtml + (incerto ? '<span class="rev-incerto">⚠ incerto</span>' : '') + '</div>';
+  }
+
+  // Data antiga e data nova lado a lado. linhas: [rótulo, campo, data antiga, data nova]
+  function _htmlAntesDepois(linhas, onField) {
+    return '<div class="antes-depois"><span></span><b>Antes</b><span></span><b>Depois</b>' + linhas.map(function(l) {
+      var antes = _isoOuVazio(l[2]), depois = l[3] || antes;
+      return '<span>' + l[0] + '</span><span>' + (antes ? dateBR(antes) : 'sem data') + '</span><span>→</span>'
+        + '<input type="date" aria-label="' + l[0] + ': data nova" class="' + (depois !== antes ? 'mudou' : '') + '" value="' + escapeHtml(depois) + '"'
+        + ' oninput="' + onField.replace('CAMPO', l[1]) + ';this.classList.toggle(\'mudou\',!!this.value&&this.value!==\'' + antes + '\')"'
+        + ' onblur="if(!this.value)this.value=\'' + antes + '\'">';
+    }).join('') + '</div>';
+  }
+
+  function _htmlDatasNovas(rotulos, campos, valores, onField) {
+    return '<div class="rev-datas">' + campos.map(function(c, i) {
+      return '<div><label>' + rotulos[i] + '</label><input type="date" value="' + escapeHtml(valores[i] || '') + '" oninput="' + onField.replace('CAMPO', c) + '"></div>';
+    }).join('') + '</div>';
+  }
+
+  // Descrição nova (só aparece se o texto falou dela) e, embaixo, a que está hoje.
+  function _htmlRevDescricao(s, e, onField) {
+    var antes = e ? String(e.descricao || '').trim() : '';
+    if (!s.descricao || s.descricao === antes) return '';
+    return '<textarea rows="2" aria-label="Descrição" oninput="' + onField.replace('CAMPO', 'descricao') + '">' + escapeHtml(s.descricao) + '</textarea>'
+      + (antes ? '<div class="rev-nota">Descrição antes: ' + escapeHtml(antes) + '</div>' : '');
+  }
+
+  // Quando há mais de uma com o mesmo nome na etapa principal, diz qual delas vai mudar.
+  function _htmlNotaRepetidas(obra, e) {
+    var iguais = _subEtapasCadastradas(obra, _principalIdDe(obra, e)).filter(function(x) { return _normTexto(x.nome) === _normTexto(e.nome); });
+    if (iguais.length < 2) return '';
+    return '<div class="rev-nota">Há ' + iguais.length + ' com esse nome aqui. Vai mudar a de ' + _periodoTxt(e) + (_melhorRepetida(iguais) === e ? ' (a que fica no "Limpar repetidas")' : '') + '.</div>';
+  }
+
+  function _opcoesPrincipais(obra, selId) {
+    return _cronoPrincipais(obra).map(function(p) { return '<option value="' + escapeHtml(p.id) + '"' + (p.id === selId ? ' selected' : '') + '>' + escapeHtml(p.nome) + '</option>'; }).join('');
+  }
+
+  // Sub-etapas da revisão. onde: posição da etapa principal (número), 'etapas' (sem etapa principal) ou
+  // 'novas' (as que o Atualizar Andamento cria).
+  function _revSub(onde, i) {
+    var rev = cronoIARevisao || {};
+    var lista = typeof onde === 'number' ? ((rev.principais || [])[onde] || {}).subetapas : rev[onde];
+    return (lista || [])[i] || null;
+  }
+
+  function _renderCronoRevItemSub(obra, onde, i) {
+    var s = _revSub(onde, i);
+    var e = s.existenteId ? obra.cronograma.etapas.find(function(x) { return x.id === s.existenteId; }) : null;
+    var args = (typeof onde === 'number' ? onde : '\'' + onde + '\'') + ',' + i;
+    var onField = 'setCronoSubRevField(' + args + ',\'CAMPO\',this.value)';
+    var nome = s.editavel
+      ? '<input type="text" aria-label="Nome" value="' + escapeHtml(s.nome) + '" oninput="' + onField.replace('CAMPO', 'nome') + '" onchange="redesenharCronoSubRev(' + args + ')">'
+      : '<span class="rev-nome">' + escapeHtml(e ? e.nome : s.nome) + '</span>';
+    var html = '<div class="lanc-item rev-item' + (s.incluir ? '' : ' desmarcado') + '" id="crono-rev-s-' + onde + '-' + i + '">';
+    html += _htmlRevTopo(e ? 'alterar' : 'criar', s.incluir, 'toggleCronoSubRev(' + args + ',this.checked)', nome, s.incerto);
+    if (onde === 'novas' && _temHierarquia(obra)) {
+      html += '<div class="lanc-item-fields"><select class="sel-subetapa" aria-label="Etapa principal" onchange="' + onField.replace('CAMPO', 'principalId') + ';redesenharCronoSubRev(' + args + ')">' + _opcoesPrincipais(obra, s.principalId) + '</select></div>';
+    }
+    if (e) {
+      if (_normTexto(s.nome) !== _normTexto(e.nome)) html += '<div class="rev-nota">No texto: ' + escapeHtml(s.nome) + '</div>';
+      html += _htmlAntesDepois([['Início', 'dataInicioPrevisto', e.dataInicioPrevisto, s.dataInicioPrevisto], ['Término', 'dataFimPrevisto', e.dataFimPrevisto, s.dataFimPrevisto]], onField);
+      html += '<div class="rev-nota">Andamento: ' + (Number(e.percentual) || 0) + '% (não muda)</div>';
+      html += _htmlNotaRepetidas(obra, e);
+    } else {
+      html += _htmlDatasNovas(['Início', 'Término'], ['dataInicioPrevisto', 'dataFimPrevisto'], [s.dataInicioPrevisto, s.dataFimPrevisto], onField);
+      if (s.percentual) html += '<div class="rev-nota">Andamento informado: ' + s.percentual + '%</div>';
+    }
+    html += _htmlRevDescricao(s, e, onField);
     html += '</div>';
     return html;
   }
 
+  // Datas da própria etapa principal: item à parte, com a sua marcação.
+  function _renderCronoRevDatasPrincipal(obra, pi, comNome) {
+    var g = cronoIARevisao.principais[pi], p = g.existenteId ? _principalExistente(obra, '', g.existenteId) : null;
+    if (!p || !g.mudaDatas) return '';
+    return '<div class="lanc-item rev-item' + (g.incluirDatas ? '' : ' desmarcado') + '" id="crono-rev-pd-' + pi + '">'
+      + _htmlRevTopo('alterar', g.incluirDatas, 'toggleCronoDatasRev(' + pi + ',this.checked)', '<span class="rev-nome">Datas da etapa principal</span>', comNome && g.incerto)
+      + (comNome ? '<div class="rev-onde">' + escapeHtml(p.nome) + '</div>' : '')
+      + _htmlAntesDepois([['Início', 'dataInicio', p.dataInicio, g.dataInicio], ['Fim', 'dataFim', p.dataFim, g.dataFim]], 'setCronoPrincipalRevField(' + pi + ',\'CAMPO\',this.value)')
+      + '</div>';
+  }
+
+  function _renderCronoRevGrupo(obra, pi) {
+    var g = cronoIARevisao.principais[pi], n = g.subetapas.length;
+    var p = g.existenteId ? _principalExistente(obra, '', g.existenteId) : null;
+    var onField = 'setCronoPrincipalRevField(' + pi + ',\'CAMPO\',this.value)';
+    var nome = g.editavel
+      ? '<input type="text" aria-label="Nome da etapa principal" value="' + escapeHtml(g.nome) + '" oninput="' + onField.replace('CAMPO', 'nome') + '" onchange="redesenharCronoGrupoRev(' + pi + ')">'
+      : '<span class="rev-nome">' + escapeHtml(p ? p.nome : g.nome) + '</span>';
+    var html = '<div class="crono-rev-principal' + (g.incluir ? '' : ' desmarcado') + '" id="crono-rev-p-' + pi + '">';
+    html += _htmlRevTopo(p ? '' : 'criar', g.incluir, 'toggleCronoPrincipalRev(' + pi + ',this.checked)', nome, g.incerto);
+    html += '<div class="rev-nota" style="margin:4px 0 8px;">ETAPA PRINCIPAL · ' + (p ? 'já existe' : 'nova') + ' · ' + n + ' sub-etapa' + (n !== 1 ? 's' : '') + '</div>';
+    if (p) {
+      if (g.nomeTexto && _normTexto(p.nome).indexOf(_normTexto(g.nomeTexto)) !== 0) html += '<div class="rev-nota" style="margin-bottom:8px;">No texto: ' + escapeHtml(g.nomeTexto) + '. O nome dela não muda.</div>';
+      html += _renderCronoRevDatasPrincipal(obra, pi, false);
+    } else {
+      html += _htmlDatasNovas(['Início da etapa', 'Fim da etapa'], ['dataInicio', 'dataFim'], [g.dataInicio, g.dataFim], onField);
+    }
+    g.subetapas.forEach(function(s, si) { html += _renderCronoRevItemSub(obra, pi, si); });
+    return html + '</div>';
+  }
+
+  function _renderCronoRevExcItem(obra, i) {
+    var rev = cronoIARevisao, x = rev.excluir[i];
+    var e = obra.cronograma.etapas.find(function(y) { return y.id === x.etapaId; });
+    if (!e) return '';
+    var onde = _nomePrincipalDe(obra, e);
+    var ficam = _subEtapasCadastradas(obra, _principalIdDe(obra, e)).filter(function(y) {
+      return y !== e && _normTexto(y.nome) === _normTexto(e.nome) && !rev.excluir.some(function(o) { return o.incluir && o.etapaId === y.id; });
+    });
+    var html = '<div class="lanc-item rev-item' + (x.incluir || x.motivo ? '' : ' desmarcado') + '" id="crono-rev-x-' + i + '">';
+    html += _htmlRevTopo('excluir', x.incluir, 'toggleCronoExc(' + i + ',this.checked)', '<span class="rev-nome">' + escapeHtml(e.nome) + '</span>', false);
+    if (onde) html += '<div class="rev-onde">' + escapeHtml(onde) + '</div>';
+    html += '<div class="rev-nota">' + _periodoTxt(e) + ' · ' + (Number(e.percentual) || 0) + '%</div>';
+    if (x.motivo) html += '<div class="rev-aviso">⚠ ' + escapeHtml(x.motivo) + '</div>';
+    if (x.opcoes.length) html += '<div class="lanc-item-fields"><select class="sel-subetapa" aria-label="Qual sub-etapa sai" onchange="setCronoExcAlvo(' + i + ',this.value)">' + _opcoesSubEtapas(obra, x.etapaId, false, x.opcoes) + '</select></div>';
+    if (ficam.length) html += '<div class="rev-nota">Fica: ' + ficam.map(function(y) { return escapeHtml(y.nome) + ' de ' + _periodoTxt(y) + ' · ' + (Number(y.percentual) || 0) + '%'; }).join('; ') + '</div>';
+    return html + '</div>';
+  }
+
+  // Fim da revisão, igual nos dois modos: o que vai ser excluído, o que já estava assim e os avisos.
+  function _renderCronoRevFinal(obra, rev) {
+    var html = '', iguais = _textoIguais(obra, rev);
+    if (rev.excluir && rev.excluir.length) {
+      html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Para excluir</div>';
+      rev.excluir.forEach(function(x, i) { html += _renderCronoRevExcItem(obra, i); });
+      html += '</div>';
+    }
+    if (iguais) html += '<div class="rev-nota" style="margin:10px 0;">Já estão assim (não mudam): ' + escapeHtml(iguais) + '.</div>';
+    if (rev.incertos && rev.incertos.length > 0) {
+      html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Avisos para conferir</div>';
+      rev.incertos.forEach(function(t) { html += '<div class="lanc-incerto">' + escapeHtml(String(t)) + '</div>'; });
+      html += '</div>';
+    }
+    return html;
+  }
+
   function _renderCronoRevisaoMontar() {
-    var rev = cronoIARevisao;
+    var rev = cronoIARevisao, obra = getObra(obraAtualId);
     var principais = rev.principais || [];
     var etapas = rev.etapas || [];
     var html = '<div class="card-title">REVISE O CRONOGRAMA</div>';
     html += '<p style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">Desmarque o que não quiser. Edite nomes e datas se necessário.</p>';
+    html += '<div class="rev-resumo" id="crono-rev-resumo">' + _htmlResumoRevisao() + '</div>';
 
-    principais.forEach(function(p, pi) {
-      html += '<div class="crono-rev-principal' + (p.incluir ? '' : ' desmarcado') + '" id="crono-rev-p-' + pi + '">';
-      html += '<div style="display:flex;align-items:center;gap:8px;">';
-      html += '<input type="checkbox" class="lanc-item-check" ' + (p.incluir ? 'checked' : '') + ' onchange="toggleCronoPrincipalRev(' + pi + ',this.checked)">';
-      html += '<input type="text" value="' + escapeHtml(p.nome) + '" oninput="setCronoPrincipalRevField(' + pi + ',\'nome\',this.value)" style="flex:1;font-size:14px;font-weight:800;color:var(--purple);">';
-      if (p.incerto) html += '<span style="color:var(--amber);font-size:11px;white-space:nowrap;">⚠ incerto</span>';
-      html += '</div>';
-      html += '<div style="font-size:11px;color:var(--ink-3);margin:4px 0 6px;">ETAPA PRINCIPAL · ' + (p.subetapas || []).length + ' sub-etapa' + ((p.subetapas || []).length !== 1 ? 's' : '') + '</div>';
-      if (p.existenteId) {
-        html += '<div class="crono-aviso" style="margin-bottom:8px;">Já existe uma etapa principal com esse nome: as sub-etapas serão adicionadas a ela (as datas dela continuam as mesmas).</div>';
-      } else {
-        html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">';
-        html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Início da etapa</label>';
-        html += '<input type="date" value="' + escapeHtml(p.dataInicio || '') + '" oninput="setCronoPrincipalRevField(' + pi + ',\'dataInicio\',this.value)" style="width:100%;font-size:12px;"></div>';
-        html += '<div style="flex:1;min-width:120px;"><label style="font-size:11px;color:var(--ink-3);">Fim da etapa</label>';
-        html += '<input type="date" value="' + escapeHtml(p.dataFim || '') + '" oninput="setCronoPrincipalRevField(' + pi + ',\'dataFim\',this.value)" style="width:100%;font-size:12px;"></div>';
-        html += '</div>';
-      }
-      (p.subetapas || []).forEach(function(s, si) {
-        html += _renderCronoRevItemSub(s, 'crono-rev-s-' + pi + '-' + si,
-          'toggleCronoSubRev(' + pi + ',' + si + ',this.checked)',
-          'setCronoSubRevField(' + pi + ',' + si + ',\'CAMPO\',this.value)');
-      });
-      html += '</div>';
-    });
+    principais.forEach(function(p, pi) { html += _renderCronoRevGrupo(obra, pi); });
 
     if (etapas.length > 0) {
-      if (principais.length) html += '<div class="lanc-secao-titulo" style="margin-top:6px;">Etapas sem etapa principal</div>';
-      etapas.forEach(function(e, i) {
-        html += _renderCronoRevItemSub(e, 'crono-rev-etapa-' + i,
-          'toggleCronoEtapa(' + i + ',this.checked)',
-          'setCronoEtapaField(' + i + ',\'CAMPO\',this.value)');
-      });
+      if (principais.length || _temHierarquia(obra)) html += '<div class="lanc-secao-titulo" style="margin-top:6px;">Etapas sem etapa principal</div>';
+      etapas.forEach(function(e, i) { html += _renderCronoRevItemSub(obra, 'etapas', i); });
     }
 
-    if (rev.incertos && rev.incertos.length > 0) {
-      html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Itens incertos — não serão gravados</div>';
-      rev.incertos.forEach(function(t) { html += '<div class="lanc-incerto">' + escapeHtml(String(t)) + '</div>'; });
-      html += '</div>';
-    }
+    html += _renderCronoRevFinal(obra, rev);
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">';
     html += '<button class="btn-primary" id="crono-rev-confirmar" onclick="confirmarCronoMontar()" style="flex:1;margin-top:0;">' + _textoConfirmarMontar() + '</button>';
     html += '<button class="btn-secondary" onclick="cancelarCronoIA()" style="width:auto;margin-top:0;">Cancelar</button>';
@@ -7794,30 +8483,55 @@
     return html;
   }
 
-  function _contarRevisaoMontar() {
+  // O que está marcado na revisão (nos dois modos).
+  function _contarRevisao() {
     var rev = cronoIARevisao || {};
-    var nP = 0, nS = 0;
+    var c = { alterar: 0, criar: 0, excluir: 0, alterarPrincipais: 0, criarPrincipais: 0 };
+    function sub(s) { if (s.incluir) c[s.existenteId ? 'alterar' : 'criar']++; }
     (rev.principais || []).forEach(function(p) {
       if (!p.incluir) return;
-      if (!p.existenteId) nP++;
-      nS += (p.subetapas || []).filter(function(s) { return s.incluir; }).length;
+      if (!p.existenteId) c.criarPrincipais++;
+      else if (p.mudaDatas && p.incluirDatas) c.alterarPrincipais++;
+      p.subetapas.forEach(sub);
     });
-    nS += (rev.etapas || []).filter(function(e) { return e.incluir; }).length;
-    return { principais: nP, etapas: nS };
+    (rev.etapas || []).concat(rev.novas || []).forEach(sub);
+    c.alterar += (rev.atualizacoes || []).filter(function(a) { return a.incluir; }).length;
+    c.excluir = (rev.excluir || []).filter(function(x) { return x.incluir; }).length;
+    return c;
+  }
+
+  function _htmlResumoRevisao() {
+    var c = _contarRevisao(), obra = getObra(obraAtualId);
+    var palavra = (obra && _temHierarquia(obra)) || c.criarPrincipais ? 'sub-etapa' : 'etapa';
+    function sub(n) { return n ? [n + ' ' + palavra + (n !== 1 ? 's' : '')] : []; }
+    function princ(n, antes) { return n ? [antes + n + ' etapa' + (n !== 1 ? 's' : '') + ' principa' + (n !== 1 ? 'is' : 'l')] : []; }
+    function linha(acao, partes) { return partes.length ? '<div>' + _tagAcao(acao) + ' ' + partes.join(' + ') + '</div>' : ''; }
+    return linha('alterar', sub(c.alterar).concat(princ(c.alterarPrincipais, 'datas de ')))
+      + linha('criar', princ(c.criarPrincipais, '').concat(sub(c.criar)))
+      + linha('excluir', sub(c.excluir));
+  }
+
+  // "alterar 10 · criar 1 · excluir 1"
+  function _partesConfirmar() {
+    var c = _contarRevisao(), partes = [];
+    if (c.alterar + c.alterarPrincipais) partes.push('alterar ' + (c.alterar + c.alterarPrincipais));
+    if (c.criar + c.criarPrincipais) partes.push('criar ' + (c.criar + c.criarPrincipais));
+    if (c.excluir) partes.push('excluir ' + c.excluir);
+    return partes;
   }
 
   function _textoConfirmarMontar() {
-    var c = _contarRevisaoMontar();
-    var partes = [];
-    if (c.principais) partes.push(c.principais + ' etapa' + (c.principais !== 1 ? 's' : '') + ' principa' + (c.principais !== 1 ? 'is' : 'l'));
-    var temHier = (cronoIARevisao && cronoIARevisao.principais || []).length > 0;
-    partes.push(c.etapas + ' ' + (temHier ? 'sub-etapa' : 'etapa') + (c.etapas !== 1 ? 's' : ''));
-    return 'Confirmar e Salvar (' + partes.join(' + ') + ')';
+    var partes = _partesConfirmar();
+    return 'Confirmar e Salvar' + (partes.length ? ' (' + partes.join(' · ') + ')' : '');
   }
 
-  function _atualizarBotaoConfirmarMontar() {
+  // Resumo e botão acompanham o que está marcado.
+  function _atualizarContasRevisao() {
+    var r = document.getElementById('crono-rev-resumo');
+    if (r) r.innerHTML = _htmlResumoRevisao();
     var b = document.getElementById('crono-rev-confirmar');
     if (b) b.textContent = _textoConfirmarMontar();
+    _atualizarBotaoConfirmarAndamento();
   }
 
   function _renderCronoRevisaoAndamento(etapasObra, obra) {
@@ -7826,27 +8540,37 @@
     var hier = !!(obra && _temHierarquia(obra));
     var html = '<div class="card-title">REVISE O ANDAMENTO</div>';
     html += '<p style="font-size:12px;color:var(--ink-3);margin-bottom:12px;">Desmarque itens que não quiser. Edite valores se necessário.' + (hier ? ' Confira se cada item está na etapa principal certa.' : '') + '</p>';
+    html += '<div class="rev-resumo" id="crono-rev-resumo">' + _htmlResumoRevisao() + '</div>';
     var stOpts = [['nao_iniciada','Não iniciada'],['em_andamento','Em andamento'],['concluida','Concluída']];
+    (rev.principais || []).forEach(function(g, pi) { html += _renderCronoRevDatasPrincipal(obra, pi, true); });
     ats.forEach(function(a, i) {
       var etapa = etapasObra.find(function(e) { return e.id === a.etapaId; });
       if (!etapa) return;
       var nomePrinc = hier ? _nomePrincipalDe(obra, etapa) : '';
-      html += '<div class="lanc-item' + (a.incluir ? '' : ' desmarcado') + '" id="crono-rev-at-' + i + '">';
-      html += '<input type="checkbox" class="lanc-item-check" ' + (a.incluir ? 'checked' : '') + ' onchange="toggleCronoAt(' + i + ',this.checked)">';
-      html += '<div class="lanc-item-body">';
-      if (nomePrinc) html += '<div style="font-size:11px;font-weight:700;color:var(--purple);">' + escapeHtml(nomePrinc) + '</div>';
-      html += '<div class="lanc-item-label">' + escapeHtml(etapa.nome) + (a.incerto ? ' <span style="color:var(--amber);font-size:11px;">⚠ incerto</span>' : '') + '</div>';
-      html += '<div class="lanc-item-sub">' + _periodoTxt(etapa) + ' · Atual: ' + (Number(etapa.percentual)||0) + '% → Novo: ' + a.percentual + '%</div>';
-      html += '<div class="lanc-item-fields">';
-      if (hier) {
-        html += '<select class="sel-subetapa" onchange="setCronoAtField(' + i + ',\'etapaId\',this.value)">' + _opcoesSubEtapas(obra, a.etapaId, false) + '</select>';
+      var pct = Number(etapa.percentual) || 0, falaDoPct = a.percentual !== null || !!a.status;
+      var onField = 'setCronoAtField(' + i + ',\'CAMPO\',this.value)';
+      html += '<div class="lanc-item rev-item' + (a.incluir ? '' : ' desmarcado') + '" id="crono-rev-at-' + i + '">';
+      html += _htmlRevTopo('alterar', a.incluir, 'toggleCronoAt(' + i + ',this.checked)', '<span class="rev-nome">' + escapeHtml(etapa.nome) + '</span>', a.incerto);
+      if (nomePrinc) html += '<div class="rev-onde">' + escapeHtml(nomePrinc) + '</div>';
+      if (hier) html += '<div class="lanc-item-fields"><select class="sel-subetapa" onchange="' + onField.replace('CAMPO', 'etapaId') + '">' + _opcoesSubEtapas(obra, a.etapaId, false) + '</select></div>';
+      if (falaDoPct) {
+        html += '<div class="lanc-item-fields"><span class="rev-pct">Andamento: ' + pct + '% →</span>';
+        html += '<input type="number" min="0" max="100" aria-label="Percentual novo" value="' + (a.percentual === null ? pct : a.percentual) + '" oninput="' + onField.replace('CAMPO', 'percentual') + '" style="width:62px;">';
+        html += '<select aria-label="Status" onchange="' + onField.replace('CAMPO', 'status') + '">';
+        stOpts.forEach(function(o) { html += '<option value="' + o[0] + '"' + (a.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; });
+        html += '</select></div>';
       }
-      html += '<input type="number" min="0" max="100" value="' + a.percentual + '" oninput="setCronoAtField(' + i + ',\'percentual\',this.value)" style="width:70px;">';
-      html += '<select onchange="setCronoAtField(' + i + ',\'status\',this.value)">';
-      stOpts.forEach(function(o) { html += '<option value="' + o[0] + '"' + (a.status === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; });
-      html += '</select>';
-      html += '</div></div></div>';
+      if (a.dataInicioPrevisto || a.dataFimPrevisto) {
+        html += _htmlAntesDepois([['Início', 'dataInicioPrevisto', etapa.dataInicioPrevisto, a.dataInicioPrevisto], ['Término', 'dataFimPrevisto', etapa.dataFimPrevisto, a.dataFimPrevisto]], onField);
+      } else {
+        html += '<div class="rev-nota">Datas: ' + _periodoTxt(etapa) + ' (não mudam)</div>';
+      }
+      if (!falaDoPct) html += '<div class="rev-nota">Andamento: ' + pct + '% (não muda)</div>';
+      html += _htmlNotaRepetidas(obra, etapa);
+      html += _htmlRevDescricao(a, etapa, onField);
+      html += '</div>';
     });
+    (rev.novas || []).forEach(function(s, i) { html += _renderCronoRevItemSub(obra, 'novas', i); });
     var pends = rev.pendencias || [];
     if (pends.length) {
       html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Pendências encontradas no texto</div>';
@@ -7855,21 +8579,16 @@
         html += '<div class="lanc-item' + (x.incluir ? '' : ' desmarcado') + '" id="crono-rev-pend-' + i + '">';
         html += '<input type="checkbox" class="lanc-item-check" ' + (x.incluir ? 'checked' : '') + ' onchange="toggleCronoPend(' + i + ',this.checked)">';
         html += '<div class="lanc-item-body">';
-        html += '<input type="text" value="' + escapeHtml(x.texto) + '" oninput="setCronoPendField(' + i + ',\'texto\',this.value)" aria-label="Pendência" style="width:100%;font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px;">';
+        if (x.vazia) html += '<div class="lanc-item-label">Sem pendências: a lista fica vazia</div>';
+        else html += '<input type="text" value="' + escapeHtml(x.texto) + '" oninput="setCronoPendField(' + i + ',\'texto\',this.value)" aria-label="Pendência" style="width:100%;font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px;">';
         if (x.incerto) html += '<div style="color:var(--amber);font-size:11px;margin-top:2px;">⚠ confira a etapa principal</div>';
-        html += '<div class="lanc-item-fields"><select class="sel-subetapa" onchange="setCronoPendField(' + i + ',\'principalId\',this.value)">';
-        _cronoPrincipais(obra).forEach(function(p) { html += '<option value="' + escapeHtml(p.id) + '"' + (p.id === x.principalId ? ' selected' : '') + '>' + escapeHtml(p.nome) + '</option>'; });
-        html += '</select></div>';
+        html += '<div class="lanc-item-fields"><select class="sel-subetapa" onchange="setCronoPendField(' + i + ',\'principalId\',this.value)">' + _opcoesPrincipais(obra, x.principalId) + '</select></div>';
         html += '</div></div>';
       });
       html += '<div class="pend-troca" id="crono-rev-pend-troca">' + _htmlTrocaPendencias(obra, rev) + '</div>';
       html += '</div>';
     }
-    if (rev.incertos && rev.incertos.length > 0) {
-      html += '<div class="lanc-secao" style="margin-top:10px;"><div class="lanc-secao-titulo">Itens incertos — não serão gravados</div>';
-      rev.incertos.forEach(function(t) { html += '<div class="lanc-incerto">' + escapeHtml(String(t)) + '</div>'; });
-      html += '</div>';
-    }
+    html += _renderCronoRevFinal(obra, rev);
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">';
     html += '<button class="btn-primary" id="crono-rev-and-confirmar" onclick="confirmarCronoAndamento()" style="flex:1;margin-top:0;">' + _textoConfirmarAndamento() + '</button>';
     html += '<button class="btn-secondary" onclick="cancelarCronoIA()" style="width:auto;margin-top:0;">Cancelar</button>';
@@ -7878,24 +8597,26 @@
   }
 
   // <option>s com as sub-etapas agrupadas por etapa principal (nomes repetidos ficam claros).
-  function _opcoesSubEtapas(obra, selecionadaId, comOpcaoVazia) {
+  // soIds (opcional): mostra só essas.
+  function _opcoesSubEtapas(obra, selecionadaId, comOpcaoVazia, soIds) {
     var html = comOpcaoVazia ? '<option value="">— Não ligar ao cronograma —</option>' : '';
+    function mostra(e) { return !soIds || soIds.indexOf(e.id) !== -1; }
     function opt(e) {
       return '<option value="' + escapeHtml(e.id) + '"' + (e.id === selecionadaId ? ' selected' : '') + '>'
         + escapeHtml(e.nome) + ' (' + escapeHtml(_periodoTxt(e)) + ') · ' + (Number(e.percentual) || 0) + '%</option>';
     }
     if (!_temHierarquia(obra)) {
-      ((obra.cronograma && obra.cronograma.etapas) || []).forEach(function(e) { html += opt(e); });
+      ((obra.cronograma && obra.cronograma.etapas) || []).filter(mostra).forEach(function(e) { html += opt(e); });
       return html;
     }
     _cronoPrincipais(obra).forEach(function(p) {
-      var subs = _subEtapasDe(obra, p.id);
+      var subs = _subEtapasDe(obra, p.id).filter(mostra);
       if (!subs.length) return;
       html += '<optgroup label="' + escapeHtml(p.nome) + '">';
       subs.forEach(function(e) { html += opt(e); });
       html += '</optgroup>';
     });
-    var soltas = _subEtapasSemPrincipal(obra);
+    var soltas = _subEtapasSemPrincipal(obra).filter(mostra);
     if (soltas.length) {
       html += '<optgroup label="Sem etapa principal">';
       soltas.forEach(function(e) { html += opt(e); });
@@ -7906,138 +8627,238 @@
 
   // ── Confirmar ──
 
+  // Antes de gravar: há algo marcado? O término ficou antes do início em alguma?
+  function _revisaoPodeSalvar(obra, rev) {
+    if (!_partesConfirmar().length && !_novasListasPendencias(obra, rev).length) { toast('Nada marcado para salvar.'); return false; }
+    var ruins = [];
+    function ver(nome, ini, fim) { if (ini && fim && fim < ini) ruins.push(nome + ' (' + dateBR(ini) + ' a ' + dateBR(fim) + ')'); }
+    function verSub(s, id) {
+      if (!s.incluir || !(s.dataInicioPrevisto || s.dataFimPrevisto)) return;
+      var e = obra.cronograma.etapas.find(function(x) { return x.id === id; }) || {};
+      ver(e.nome || s.nome, s.dataInicioPrevisto || e.dataInicioPrevisto, s.dataFimPrevisto || e.dataFimPrevisto);
+    }
+    (rev.principais || []).forEach(function(g) {
+      if (!g.incluir) return;
+      var p = _principalExistente(obra, '', g.existenteId) || {};
+      if (!g.existenteId || (g.mudaDatas && g.incluirDatas)) ver(p.nome || g.nome, g.dataInicio || p.dataInicio, g.dataFim || p.dataFim);
+      g.subetapas.forEach(function(s) { verSub(s, s.existenteId); });
+    });
+    (rev.etapas || []).concat(rev.novas || []).forEach(function(s) { verSub(s, s.existenteId); });
+    (rev.atualizacoes || []).forEach(function(a) { verSub(a, a.etapaId); });
+    if (ruins.length) alert('Confira as datas: o término está antes do início em:\n\n• ' + ruins.join('\n• '));
+    return !ruins.length;
+  }
+
+  // Grava um item da revisão: ALTERA a sub-etapa que já existe com esse nome na etapa principal; só cria se não houver.
+  function _gravarSubEtapa(obra, s, principalId, feito) {
+    if (!s.incluir || !String(s.nome || '').trim()) return;
+    var etapas = obra.cronograma.etapas;
+    var e = (!s.editavel && etapas.find(function(x) { return x.id === s.existenteId; })) || _subExistente(obra, principalId, s.nome, '');
+    if (e) {
+      if (_mudaSubEtapa(e, s)) { _alterarSubEtapa(e, s); feito.alterar++; }
+      return;
+    }
+    if (!s.editavel) return;   // saiu do cronograma com a revisão aberta: não recria
+    var pct = Math.min(100, Math.max(0, Number(s.percentual) || 0));
+    var etapa = {
+      id: 'etapa_' + Date.now() + '_' + (etapas.length + 1) + '_' + Math.random().toString(36).slice(2,5),
+      nome: String(s.nome).trim(),
+      descricao: (s.descricao || '').trim(),
+      dataInicioPrevisto: s.dataInicioPrevisto || '',
+      dataFimPrevisto: s.dataFimPrevisto || '',
+      ordem: etapas.length + 1,
+      percentual: pct,
+      status: _statusPorPct(pct),
+      criadaEm: new Date().toISOString()
+    };
+    if (principalId) etapa.principalId = principalId;
+    etapas.push(etapa);
+    feito.criar++;
+  }
+
+  function _gravarDatasPrincipal(p, g, feito) {
+    if (!p || !g.incluir || !g.incluirDatas || !_mudaDatasPrincipal(p, g)) return;
+    if (g.dataInicio) p.dataInicio = g.dataInicio;
+    if (g.dataFim) p.dataFim = g.dataFim;
+    feito.alterar++;
+  }
+
+  function _excluirMarcadas(obra, rev, feito) {
+    var ids = (rev.excluir || []).filter(function(x) { return x.incluir; }).map(function(x) { return x.etapaId; });
+    var saem = obra.cronograma.etapas.filter(function(e) { return ids.indexOf(e.id) !== -1; });
+    if (saem.length) _tirarSubEtapas(obra, saem);
+    feito.excluir += saem.length;
+  }
+
+  // "10 alteradas, 1 criada e 1 excluída"
+  function _textoFeito(feito, extra) {
+    var partes = [];
+    [['alterar', 'alterada'], ['criar', 'criada'], ['excluir', 'excluída']].forEach(function(x) {
+      var n = feito[x[0]];
+      if (n) partes.push(n + ' ' + x[1] + (n !== 1 ? 's' : ''));
+    });
+    if (extra) partes.push(extra);
+    if (!partes.length) return 'Nada mudou: já estava assim.';
+    var ultima = partes.pop(), txt = (partes.length ? partes.join(', ') + ' e ' : '') + ultima;
+    return txt.charAt(0).toUpperCase() + txt.slice(1) + '!';
+  }
+
+  function _concluirRevisao(msg) {
+    salvar();
+    cronoIAEstado = 'gravado';
+    cronoIARevisao = { feito: msg };
+    toast(msg);
+    render();
+  }
+
   function confirmarCronoMontar() {
     var obra = getObra(obraAtualId);
     if (!obra || !cronoIARevisao) return;
     if (!obra.cronograma) obra.cronograma = { etapas: [] };
     if (!Array.isArray(obra.cronograma.etapas)) obra.cronograma.etapas = [];
     var rev = cronoIARevisao;
-    var agora = new Date().toISOString();
-    var base = Date.now();
-    var ordemBase = obra.cronograma.etapas.length;
-    var k = 0, nPrinc = 0, nEtapas = 0;
-
-    function gravarEtapa(e, principalId) {
-      k++;
-      var pct = Math.min(100, Math.max(0, Number(e.percentual) || 0));
-      var etapa = {
-        id: 'etapa_' + base + '_' + k + '_' + Math.random().toString(36).slice(2,5),
-        nome: String(e.nome).trim(),
-        descricao: (e.descricao || '').trim(),
-        dataInicioPrevisto: e.dataInicioPrevisto || '',
-        dataFimPrevisto: e.dataFimPrevisto || '',
-        ordem: ordemBase + k,
-        percentual: pct,
-        status: _statusPorPct(pct),
-        criadaEm: agora
-      };
-      if (principalId) etapa.principalId = principalId;
-      obra.cronograma.etapas.push(etapa);
-      nEtapas++;
-    }
+    if (!_revisaoPodeSalvar(obra, rev)) return;
+    var feito = { alterar: 0, criar: 0, excluir: 0 };
 
     (rev.principais || []).forEach(function(p, pi) {
       if (!p.incluir || !String(p.nome || '').trim()) return;
       var subs = (p.subetapas || []).filter(function(s) { return s.incluir && String(s.nome || '').trim(); });
       if (!Array.isArray(obra.cronograma.principais)) obra.cronograma.principais = [];
-      var pid = (p.existenteId && obra.cronograma.principais.some(function(x) { return x.id === p.existenteId; })) ? p.existenteId : '';
+      var existe = _principalExistente(obra, p.editavel ? p.nome : '', p.existenteId);
+      var pid = existe ? existe.id : '';
+      if (!existe && !p.editavel) return;   // saiu do cronograma com a revisão aberta: não recria
+      _gravarDatasPrincipal(existe, p, feito);
       if (!pid) {
         var ini = p.dataInicio || '', fim = p.dataFim || '';
         // Sem datas na etapa principal: usa o intervalo das sub-etapas.
         if (!ini) subs.forEach(function(s) { if (s.dataInicioPrevisto && (!ini || s.dataInicioPrevisto < ini)) ini = s.dataInicioPrevisto; });
         if (!fim) subs.forEach(function(s) { if (s.dataFimPrevisto && (!fim || s.dataFimPrevisto > fim)) fim = s.dataFimPrevisto; });
         var maxOrdem = obra.cronograma.principais.reduce(function(m, x) { return Math.max(m, Number(x.ordem) || 0); }, 0);
-        var novo = { id: 'principal_' + base + '_' + pi + '_' + Math.random().toString(36).slice(2,5), nome: String(p.nome).trim(), dataInicio: ini, dataFim: fim, ordem: maxOrdem + 1, criadaEm: agora };
+        var novo = { id: 'principal_' + Date.now() + '_' + pi + '_' + Math.random().toString(36).slice(2,5), nome: String(p.nome).trim(), dataInicio: ini, dataFim: fim, ordem: maxOrdem + 1, criadaEm: new Date().toISOString() };
         obra.cronograma.principais.push(novo);
         pid = novo.id;
-        nPrinc++;
+        feito.criar++;
       }
-      subs.forEach(function(s) { gravarEtapa(s, pid); });
+      subs.forEach(function(s) { _gravarSubEtapa(obra, s, pid, feito); });
     });
-    (rev.etapas || []).forEach(function(e) {
-      if (!e.incluir || !String(e.nome || '').trim()) return;
-      gravarEtapa(e, '');
-    });
-
-    salvar();
-    cronoIAEstado = 'gravado';
-    toast((nPrinc ? nPrinc + ' etapa' + (nPrinc!==1?'s':'') + ' principa' + (nPrinc!==1?'is':'l') + ' e ' : '') + nEtapas + ' etapa' + (nEtapas!==1?'s':'') + ' adicionada' + (nEtapas!==1?'s':'') + ' ao cronograma!');
-    render();
+    (rev.etapas || []).forEach(function(e) { _gravarSubEtapa(obra, e, '', feito); });
+    _excluirMarcadas(obra, rev, feito);
+    _concluirRevisao(_textoFeito(feito));
   }
 
   function confirmarCronoAndamento() {
     var obra = getObra(obraAtualId);
     if (!obra || !cronoIARevisao || !obra.cronograma) return;
-    var ats = (cronoIARevisao.atualizacoes || []).filter(function(a) { return a.incluir; });
-    ats.forEach(function(a) {
-      var idx = obra.cronograma.etapas.findIndex(function(e) { return e.id === a.etapaId; });
-      if (idx === -1) return;
-      obra.cronograma.etapas[idx].percentual = Math.min(100, Math.max(0, Number(a.percentual) || 0));
-      obra.cronograma.etapas[idx].status = a.status || 'nao_iniciada';
+    var rev = cronoIARevisao;
+    if (!_revisaoPodeSalvar(obra, rev)) return;
+    var feito = { alterar: 0, criar: 0, excluir: 0 };
+    (rev.principais || []).forEach(function(g) { _gravarDatasPrincipal(_principalExistente(obra, '', g.existenteId), g, feito); });
+    (rev.atualizacoes || []).forEach(function(a) {
+      var e = a.incluir ? obra.cronograma.etapas.find(function(x) { return x.id === a.etapaId; }) : null;
+      if (!e || !(_mudaAndamento(e, a) || _mudaSubEtapa(e, a))) return;
+      if (a.percentual !== null) e.percentual = Math.min(100, Math.max(0, Number(a.percentual) || 0));
+      if (a.status) e.status = a.status;
+      _alterarSubEtapa(e, a);
+      feito.alterar++;
     });
+    (rev.novas || []).forEach(function(s) { _gravarSubEtapa(obra, s, s.principalId, feito); });
+    _excluirMarcadas(obra, rev, feito);
     // Pendências: a lista nova SUBSTITUI a lista da etapa principal (o que não veio no texto sai).
     // Item que continua na lista mantém o id e a data em que foi anotado.
     var agora = new Date().toISOString();
-    var listas = _novasListasPendencias(obra, cronoIARevisao);
+    var listas = _novasListasPendencias(obra, rev);
     listas.forEach(function(l, li) {
       var antigas = _pendenciasDe(l.p);
       l.p.pendencias = l.textos.map(function(texto, i) {
-        var igual = antigas.find(function(y) { return _normTexto(_textoPendencia(y)) === _normTexto(texto); });
+        var igual = antigas.find(function(y) { return _chavePendencia(_textoPendencia(y)) === _chavePendencia(texto); });
         if (igual && typeof igual === 'object') return Object.assign({}, igual, { texto: texto });
         return { id: 'pend_' + Date.now() + '_' + li + '_' + i + '_' + Math.random().toString(36).slice(2, 5), texto: texto, criadaEm: agora, origem: 'ia' };
       });
     });
-    salvar();
-    cronoIAEstado = 'gravado';
-    var nL = listas.length, partes = [];
-    if (ats.length || !nL) partes.push(ats.length + ' etapa' + (ats.length!==1?'s':'') + ' atualizada' + (ats.length!==1?'s':''));
-    if (nL) partes.push(nL === 1 ? 'lista de pendências trocada' : nL + ' listas de pendências trocadas');
-    var msg = partes.join(' e ');
-    toast(msg.charAt(0).toUpperCase() + msg.slice(1) + '!');
-    render();
+    var nL = listas.length;
+    _concluirRevisao(_textoFeito(feito, !nL ? '' : nL === 1 ? 'lista de pendências trocada' : nL + ' listas de pendências trocadas'));
   }
 
   // In-place toggles (sem re-render)
-  function toggleCronoEtapa(idx, checked) {
-    if (!cronoIARevisao || !cronoIARevisao.etapas) return;
-    cronoIARevisao.etapas[idx].incluir = checked;
-    var el = document.getElementById('crono-rev-etapa-' + idx);
-    if (el) el.classList.toggle('desmarcado', !checked);
-    _atualizarBotaoConfirmarMontar();
-  }
-  function setCronoEtapaField(idx, campo, valor) {
-    if (!cronoIARevisao || !cronoIARevisao.etapas) return;
-    cronoIARevisao.etapas[idx][campo] = valor;
-  }
   function toggleCronoPrincipalRev(pi, checked) {
     if (!cronoIARevisao || !cronoIARevisao.principais) return;
     cronoIARevisao.principais[pi].incluir = checked;
     var el = document.getElementById('crono-rev-p-' + pi);
     if (el) el.classList.toggle('desmarcado', !checked);
-    _atualizarBotaoConfirmarMontar();
+    _atualizarContasRevisao();
+  }
+  function toggleCronoDatasRev(pi, checked) {
+    if (!cronoIARevisao || !cronoIARevisao.principais) return;
+    cronoIARevisao.principais[pi].incluirDatas = checked;
+    var el = document.getElementById('crono-rev-pd-' + pi);
+    if (el) el.classList.toggle('desmarcado', !checked);
+    _atualizarContasRevisao();
   }
   function setCronoPrincipalRevField(pi, campo, valor) {
     if (!cronoIARevisao || !cronoIARevisao.principais) return;
-    cronoIARevisao.principais[pi][campo] = valor;
+    var g = cronoIARevisao.principais[pi], obra = getObra(obraAtualId);
+    g[campo] = valor;
+    if (campo !== 'nome') return;
+    // Nome novo: se já existe uma etapa principal assim, vale a que existe.
+    var p = _principalExistente(obra, valor, '');
+    g.existenteId = p ? p.id : '';
+    g.mudaDatas = !!p && _mudaDatasPrincipal(p, g);
+    g.subetapas.forEach(function(s) { _religarSubRev(obra, pi, s); });
+    _atualizarContasRevisao();
   }
-  function toggleCronoSubRev(pi, si, checked) {
-    if (!cronoIARevisao || !cronoIARevisao.principais) return;
-    cronoIARevisao.principais[pi].subetapas[si].incluir = checked;
-    var el = document.getElementById('crono-rev-s-' + pi + '-' + si);
+  function toggleCronoSubRev(onde, i, checked) {
+    var s = _revSub(onde, i);
+    if (!s) return;
+    s.incluir = checked;
+    var el = document.getElementById('crono-rev-s-' + onde + '-' + i);
     if (el) el.classList.toggle('desmarcado', !checked);
-    _atualizarBotaoConfirmarMontar();
+    _atualizarContasRevisao();
   }
-  function setCronoSubRevField(pi, si, campo, valor) {
-    if (!cronoIARevisao || !cronoIARevisao.principais) return;
-    cronoIARevisao.principais[pi].subetapas[si][campo] = valor;
+  function setCronoSubRevField(onde, i, campo, valor) {
+    var s = _revSub(onde, i);
+    if (!s) return;
+    s[campo] = valor;
+    if (campo === 'principalId') s.incerto = false;
+    if (campo === 'nome' || campo === 'principalId') { _religarSubRev(getObra(obraAtualId), onde, s); _atualizarContasRevisao(); }
+  }
+  // O nome (ou a etapa principal) mudou na revisão: vê de novo se a sub-etapa já existe.
+  function _religarSubRev(obra, onde, s) {
+    if (!s.editavel) return;
+    var g = typeof onde === 'number' ? cronoIARevisao.principais[onde] : null;
+    var e = (g && !g.existenteId) ? null : _subExistente(obra, g ? g.existenteId : s.principalId, s.nome, '');
+    s.existenteId = e ? e.id : '';
+  }
+  // Redesenha só o item (e não a tela toda), para o toque seguinte não se perder.
+  function redesenharCronoSubRev(onde, i) {
+    var el = document.getElementById('crono-rev-s-' + onde + '-' + i);
+    if (el && _revSub(onde, i)) el.outerHTML = _renderCronoRevItemSub(getObra(obraAtualId), onde, i);
+  }
+  function redesenharCronoGrupoRev(pi) {
+    var el = document.getElementById('crono-rev-p-' + pi);
+    if (el && cronoIARevisao && cronoIARevisao.principais) el.outerHTML = _renderCronoRevGrupo(getObra(obraAtualId), pi);
+  }
+  function toggleCronoExc(i, checked) {
+    if (!cronoIARevisao || !cronoIARevisao.excluir) return;
+    var x = cronoIARevisao.excluir[i];
+    x.incluir = checked;
+    var el = document.getElementById('crono-rev-x-' + i);
+    if (el) el.classList.toggle('desmarcado', !checked && !x.motivo);
+    _atualizarContasRevisao();
+  }
+  // Escolher na lista qual sai já marca o item.
+  function setCronoExcAlvo(i, etapaId) {
+    if (!cronoIARevisao || !cronoIARevisao.excluir) return;
+    Object.assign(cronoIARevisao.excluir[i], { etapaId: etapaId, motivo: '', incluir: true });
+    var el = document.getElementById('crono-rev-x-' + i);
+    if (el) el.outerHTML = _renderCronoRevExcItem(getObra(obraAtualId), i);
+    _atualizarContasRevisao();
   }
   function _textoConfirmarAndamento() {
-    var rev = cronoIARevisao || {};
-    var n = (rev.atualizacoes || []).filter(function(a) { return a.incluir; }).length;
-    var np = (rev.pendencias || []).filter(function(x) { return x.incluir && String(x.texto || '').trim(); }).length;
-    var txtPend = np + ' pendência' + (np !== 1 ? 's' : '');
-    if (!n && np) return 'Confirmar (' + txtPend + ')';
-    return 'Confirmar Andamento (' + n + ' etapa' + (n !== 1 ? 's' : '') + (np ? ' + ' + txtPend : '') + ')';
+    var partes = _partesConfirmar(), pend = ((cronoIARevisao || {}).pendencias || []).filter(function(x) { return x.incluir; });
+    var np = pend.filter(function(x) { return String(x.texto || '').trim(); }).length;
+    if (np) partes.push(np + ' pendência' + (np !== 1 ? 's' : ''));
+    else if (pend.some(function(x) { return x.vazia; })) partes.push('sem pendências');
+    return 'Confirmar Andamento' + (partes.length ? ' (' + partes.join(' · ') + ')' : '');
   }
   function _atualizarBotaoConfirmarAndamento() {
     var b = document.getElementById('crono-rev-and-confirmar');
@@ -8051,7 +8872,7 @@
     cronoIARevisao.atualizacoes[idx].incluir = checked;
     var el = document.getElementById('crono-rev-at-' + idx);
     if (el) el.classList.toggle('desmarcado', !checked);
-    _atualizarBotaoConfirmarAndamento();
+    _atualizarContasRevisao();
   }
   function toggleCronoPend(idx, checked) {
     if (!cronoIARevisao || !cronoIARevisao.pendencias || !cronoIARevisao.pendencias[idx]) return;
@@ -9680,9 +10501,11 @@
         await _comTempoLimite(_docDados(bk.id).set(bk), 12000);
         if (reg) reg.nuvem = bk.id;
       } catch (e) {
-        // A nuvem não aceitou um documento separado: a cópia vai dentro da própria obra.
+        // A nuvem não aceitou um documento separado: a cópia vai dentro da própria obra, se couber
+        // (cada documento da nuvem tem limite de 1 MB). Se não couber, fica só neste aparelho.
         console.warn('Backup da obra na nuvem (documento separado) não foi aceito; vai dentro da obra.', e);
-        if (reg) { reg.dados = bk.obra; reg.nuvem = 'dentro da obra'; }
+        var bytes = new Blob([JSON.stringify(estado.obras), JSON.stringify(bk.obra)]).size;
+        if (reg && bytes < 900000) { reg.dados = bk.obra; reg.nuvem = 'dentro da obra'; }
       }
     }
   }
@@ -9767,16 +10590,18 @@
     if (!user) { telaAtual = 'login'; render(); return; }
     window.__cronoReorganizadoAgora = false;
     window.__metragemCadastradaAgora = false;
+    window.__backupEdicaoIAAgora = false;
     window.__backupsObraParaNuvem = [];
     await carregarDaFirestore();
     if (_firestoreHadData) {
       _guardarBackupsCronogramaNoAparelho();
       // Backup das obras mexidas agora vai para a nuvem ANTES de gravar a mudança.
       if (window.__backupsObraParaNuvem.length) await _enviarBackupsObraParaNuvem();
-      // O cronograma foi organizado / a metragem foi cadastrada agora: grava (aparelho + nuvem).
-      if (window.__cronoReorganizadoAgora || window.__metragemCadastradaAgora) {
+      // O cronograma foi organizado / a metragem foi cadastrada / o backup foi feito agora: grava (aparelho + nuvem).
+      if (window.__cronoReorganizadoAgora || window.__metragemCadastradaAgora || window.__backupEdicaoIAAgora) {
         window.__cronoReorganizadoAgora = false;
         window.__metragemCadastradaAgora = false;
+        window.__backupEdicaoIAAgora = false;
         salvar();
       }
     }
