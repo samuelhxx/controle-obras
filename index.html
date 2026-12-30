@@ -786,6 +786,8 @@
   [data-theme="dark"] .lanc-foto { background:rgba(255,255,255,0.06); }
   /* Ambientes (m²) e pendências de cada etapa principal */
   .crono-principal-area { font-weight:700; color:var(--ink-2); }
+  .crono-principal-peso { font-weight:700; color:var(--purple); }
+  [data-theme="dark"] .crono-principal-peso { color:#C084FC; }
   .crono-pend-chip { font-size:11px; font-weight:700; color:var(--amber); }
   .crono-rep-chip { font-size:11px; font-weight:700; color:var(--red); }
   .crono-box { border:1px solid rgba(115,1,140,0.12); border-radius:12px; padding:10px 12px; margin:10px 0 2px; background:rgba(115,1,140,0.025); }
@@ -6750,6 +6752,7 @@
     (obra.cronograma.etapas || []).concat(obra.diario || []).forEach(function(x) { if (x.principalId === sai.id) x.principalId = fica.id; });
     ['dataInicio', 'dataFim'].forEach(function(c) { if (!fica[c] && sai[c]) fica[c] = sai[c]; });
     if (!_ambientesDe(fica).length && _ambientesDe(sai).length) fica.ambientes = sai.ambientes;
+    if (_pesoPrincipal(fica) === null && _pesoPrincipal(sai) !== null) fica.pesoObra = sai.pesoObra;
     var pend = _pendenciasDe(fica), chaves = pend.map(function(x) { return _chavePendencia(_textoPendencia(x)); });
     var faltam = _pendenciasDe(sai).filter(function(x) { return chaves.indexOf(_chavePendencia(_textoPendencia(x))) === -1; });
     if (faltam.length) fica.pendencias = pend.concat(faltam);
@@ -6822,16 +6825,48 @@
     return total > 0 ? Math.round(soma / total) : null;
   }
 
-  // Como o % geral é calculado: 'area' (m² das etapas principais), 'dias' (duração das sub-etapas) ou 'media'.
+  // Peso da etapa principal na obra (%, de 0 a 100), definido à mão pela AS ao editar a etapa. Sem peso → null.
+  function _pesoPrincipal(p) {
+    var v = p ? p.pesoObra : null;
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) && n >= 0 && n <= 100 ? n : null;
+  }
+  function _principaisComPeso(obra) { return _cronoPrincipais(obra).filter(function(p) { return _pesoPrincipal(p) !== null; }).length; }
+  // A obra usa o peso manual só quando TODAS as etapas principais têm peso.
+  function _usaPesoManual(obra) {
+    var n = _cronoPrincipais(obra).length;
+    return n > 0 && _principaisComPeso(obra) === n;
+  }
+  function _somaPesos(obra) {
+    var t = _cronoPrincipais(obra).reduce(function(s, p) { return s + (_pesoPrincipal(p) || 0); }, 0);
+    return Math.round(t * 100) / 100;
+  }
+  // % geral pelo peso manual: soma de (% concluído da etapa × peso ÷ 100), com os pesos como estão (somem 100 ou não).
+  // Cada etapa entra com o % que aparece na tela (inteiro). Alguma etapa sem peso → null (usa o cálculo de antes).
+  function _pctGeralPorPeso(obra) {
+    if (!_usaPesoManual(obra)) return null;
+    var soma = _cronoPrincipais(obra).reduce(function(s, p) { return s + _pctPrincipal(obra, p) * _pesoPrincipal(p) / 100; }, 0);
+    return Math.round(soma);
+  }
+  // Peso sem casas à toa: 25 → "25%", 12.5 → "12,5%"
+  function _fmtPeso(n) { return (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%'; }
+
+  // Como o % geral é calculado: 'peso' (peso manual de cada etapa principal), 'area' (m² das etapas principais),
+  // 'dias' (duração das sub-etapas) ou 'media'.
   function _modoPctGeral(obra) {
+    if (_usaPesoManual(obra)) return 'peso';
     if (_pctGeralPorArea(obra) !== null) return 'area';
     return _temHierarquia(obra) ? 'dias' : 'media';
   }
 
-  // Conclusão geral: com a metragem cadastrada em todas as etapas principais, média delas pesada
-  // pela área (m²); sem metragem, como antes: ponderada pela duração de todas as sub-etapas
+  // Conclusão geral (a mesma conta na tela da obra, nos relatórios e no relatório de saúde): com o peso de todas as
+  // etapas principais preenchido, soma de "% concluído × peso"; senão, com a metragem cadastrada em todas, média
+  // delas pesada pela área (m²); sem metragem, como antes: ponderada pela duração de todas as sub-etapas
   // (com etapas principais) ou média simples (lista simples).
   function _pctGeralObra(obra) {
+    var porPeso = _pctGeralPorPeso(obra);
+    if (porPeso !== null) return porPeso;
     var porArea = _pctGeralPorArea(obra);
     if (porArea !== null) return porArea;
     var etapas = (obra && obra.cronograma && obra.cronograma.etapas) || [];
@@ -6967,6 +7002,7 @@
     var aberta = !!cronoPrincipaisAbertos[p.id];
     var dias = (p.dataInicio && p.dataFim) ? _duracaoDias(p.dataInicio, p.dataFim) : 0;
     var area = _areaPrincipal(p);
+    var peso = _pesoPrincipal(p);
     var nPend = _pendenciasDe(p).length;
     var copias = _copiasDaPrincipal(obra, p);
     var nRep = _gruposRepetidas(obra, copias.map(function(q) { return q.id; })).reduce(function(s, g) { return s + g.saem.length; }, copias.length - 1);
@@ -6977,6 +7013,7 @@
     html += '<div class="crono-principal-datas">';
     html += '<span class="crono-principal-periodo">' + (p.dataInicio ? dateBR(p.dataInicio) : '—') + ' → ' + (p.dataFim ? dateBR(p.dataFim) : '—') + (dias ? ' · ' + dias + ' dias' : '') + '</span>';
     if (area > 0) html += '<span class="crono-principal-area">' + _fmtM2(area) + '</span>';
+    if (peso !== null) html += '<span class="crono-principal-peso">Peso ' + _fmtPeso(peso) + '</span>';
     html += '<span>' + subs.length + ' sub-etapa' + (subs.length !== 1 ? 's' : '') + '</span>';
     if (nPend) html += '<span class="crono-pend-chip">' + nPend + ' pendência' + (nPend !== 1 ? 's' : '') + '</span>';
     if (nRep) html += '<span class="crono-rep-chip">' + nRep + ' repetida' + (nRep !== 1 ? 's' : '') + '</span>';
@@ -7009,7 +7046,7 @@
     html += '<div class="crono-box-top"><span class="crono-box-titulo">Ambientes' + (area > 0 ? ' · ' + _fmtM2(area) : '') + '</span>';
     html += '<button class="btn-mini" onclick="abrirModalAmbientes(\'' + p.id + '\')">' + (ambs.length ? 'Editar' : '+ Cadastrar') + '</button></div>';
     if (!ambs.length) {
-      html += '<div class="crono-box-vazio">Nenhum ambiente. Cadastre nome e área (m²): a área da etapa é a soma, e o % geral da obra passa a ser pesado pela metragem.</div>';
+      html += '<div class="crono-box-vazio">Nenhum ambiente. Cadastre nome e área (m²): a área da etapa é a soma' + (_usaPesoManual(obra) ? '.' : ', e o % geral da obra passa a ser pesado pela metragem.') + '</div>';
     } else {
       ambs.forEach(function(a) { html += '<div class="crono-amb-linha"><span>' + escapeHtml(a.nome) + '</span><span>' + _fmtM2(a.area) + '</span></div>'; });
       if (total > 0 && area > 0) html += '<div class="crono-box-nota">' + _fmtPct1(area / total * 100) + ' da área total da obra (' + _fmtM2(total) + ')</div>';
@@ -7337,13 +7374,23 @@
       html += '<span style="font-size:12px;color:var(--ink-3);font-weight:600;">CONCLUSÃO GERAL</span>';
       html += '<span id="crono-pct-geral" style="font-size:18px;font-weight:800;color:var(--purple);">' + pctGeral + '%</span>';
       html += '</div>';
-      html += '<div class="crono-geral-bar"><div class="crono-geral-fill" style="width:' + pctGeral + '%;"></div></div>';
+      html += '<div class="crono-geral-bar"><div class="crono-geral-fill" style="width:' + Math.min(100, pctGeral) + '%;"></div></div>';
       var concluidas = etapas.filter(function(e) { return e.status === 'concluida'; }).length;
       var palavra = hier ? 'sub-etapa' : 'etapa';
       var modoPct = _modoPctGeral(obra);
-      var notaPct = modoPct === 'area' ? ' · % geral pesado pela área (m²) de cada etapa principal' : (hier ? ' · % ponderado pela duração de cada sub-etapa' : '');
+      var notaPct = modoPct === 'peso' ? ' · % geral pesado pelo peso de cada etapa principal' : modoPct === 'area' ? ' · % geral pesado pela área (m²) de cada etapa principal' : (hier ? ' · % ponderado pela duração de cada sub-etapa' : '');
       html += '<div id="crono-nota-pct" style="font-size:11px;color:var(--ink-3);">' + concluidas + ' de ' + etapas.length + ' ' + palavra + (etapas.length !== 1 ? 's' : '') + ' concluída' + (etapas.length !== 1 ? 's' : '') + notaPct + '</div>';
-      if (modoPct === 'area') {
+      var nComPeso = _principaisComPeso(obra);
+      if (nComPeso > 0) {
+        // Peso manual: a área continua aparecendo, mas sai da conta
+        if (_pctGeralPorArea(obra) !== null) html += '<div class="crono-area-total" id="crono-area-total">Área total da obra: <strong>' + _fmtM2(_areaTotalObra(obra)) + '</strong></div>';
+        if (modoPct !== 'peso') {
+          var semPeso = principais.length - nComPeso;
+          html += '<div class="crono-aviso" id="crono-aviso-peso" style="margin:8px 0 0;">Falta o peso na obra de ' + semPeso + ' etapa' + (semPeso !== 1 ? 's' : '') + ' principa' + (semPeso !== 1 ? 'is' : 'l') + '. Enquanto faltar, o % geral continua ' + (modoPct === 'area' ? 'pesado pela área (m²)' : 'ponderado pela duração das sub-etapas') + '.</div>';
+        } else if (Math.abs(_somaPesos(obra) - 100) > 0.001) {
+          html += '<div class="crono-aviso" id="crono-aviso-peso" style="margin:8px 0 0;">Os pesos das etapas somam ' + _fmtPeso(_somaPesos(obra)) + '. Devem somar 100%.</div>';
+        }
+      } else if (modoPct === 'area') {
         html += '<div class="crono-area-total" id="crono-area-total">Área total da obra: <strong>' + _fmtM2(_areaTotalObra(obra)) + '</strong></div>';
       } else if (hier && _principaisComArea(obra) > 0) {
         var faltam = principais.length - _principaisComArea(obra);
@@ -7494,6 +7541,8 @@
       + '<label class="field-label">Nome *</label><input type="text" id="princ-nome" placeholder="Ex.: Etapa 1 – 2 banheiros" value="' + escapeHtml(p ? p.nome : '') + '">'
       + '<label class="field-label">Data de início *</label><input type="date" id="princ-ini" value="' + escapeHtml(p ? (p.dataInicio || '') : '') + '">'
       + '<label class="field-label">Data de fim *</label><input type="date" id="princ-fim" value="' + escapeHtml(p ? (p.dataFim || '') : '') + '">'
+      + '<label class="field-label">Peso na obra (%)</label><input type="text" inputmode="decimal" id="princ-peso" placeholder="Opcional. Ex.: 25" value="' + escapeHtml(p && _pesoPrincipal(p) !== null ? String(_pesoPrincipal(p)).replace('.', ',') : '') + '">'
+      + '<p style="font-size:12px;color:var(--ink-3);margin-top:6px;">De 0 a 100. Com o peso de todas as etapas principais preenchido, o % geral da obra passa a ser a soma de "% concluído × peso" (a área sai da conta). Os pesos devem somar 100%.</p>'
       + '<p style="font-size:12px;color:var(--ink-3);margin-top:10px;">O percentual da etapa principal é calculado sozinho: média das sub-etapas ponderada pela duração (dias) de cada uma.</p>'
       + '<div class="modal-actions">'
       +   '<button class="btn-cancel" onclick="fecharModal()">Cancelar</button>'
@@ -7515,15 +7564,25 @@
     if (!nome) { alert('Informe o nome da etapa principal.'); return; }
     if (!ini || !fim) { alert('Informe as datas de início e fim.'); return; }
     if (fim < ini) { alert('A data de fim deve ser igual ou posterior ao início.'); return; }
+    // Peso na obra (%): opcional; aceita "25", "12,5" ou "12.5"
+    var pesoTxt = ((document.getElementById('princ-peso') || {}).value || '').replace('%', '').trim().replace(',', '.');
+    var peso = null;
+    if (pesoTxt !== '') {
+      peso = Number(pesoTxt);
+      if (!isFinite(peso) || peso < 0 || peso > 100) { alert('O peso na obra deve ser um número de 0 a 100 (ou fique em branco).'); return; }
+      peso = Math.round(peso * 100) / 100;
+    }
 
     var p;
     if (id) {
       p = obra.cronograma.principais.find(function(x) { return x.id === id; });
       if (!p) return;
       p.nome = nome; p.dataInicio = ini; p.dataFim = fim;
+      if (peso === null) delete p.pesoObra; else p.pesoObra = peso;
     } else {
       var maxOrdem = obra.cronograma.principais.reduce(function(m, x) { return Math.max(m, Number(x.ordem) || 0); }, 0);
       p = { id: 'principal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), nome: nome, dataInicio: ini, dataFim: fim, ordem: maxOrdem + 1, criadaEm: new Date().toISOString() };
+      if (peso !== null) p.pesoObra = peso;
       obra.cronograma.principais.push(p);
     }
     fecharModal();
@@ -9510,12 +9569,13 @@
     var modo = _modoPctGeral(obra);
     var pctGeral = _pctGeralObra(obra);
     var areaTotal = _areaTotalObra(obra);
+    var pesoManual = modo === 'peso', somaPesos = _somaPesos(obra);   // peso de cada etapa definido pela AS
     var ROXO = [115, 1, 140], ESCURO = [30, 30, 30], CINZA = [100, 100, 100], CLARO = [150, 150, 150];
     var dadosP = principais.map(function(q) {
       var subs = _subEtapasDe(obra, q.id);
       var area = _areaPrincipal(q);
       return { p: q, subs: subs, pct: _pctPrincipal(obra, q), st: _statusPrincipal(subs), ind: _indicadorPrincipal(q, subs), area: area,
-               peso: areaTotal > 0 ? area / areaTotal * 100 : 0, num: _numeroEtapaPrincipal(q.nome) };
+               peso: pesoManual ? _pesoPrincipal(q) : areaTotal > 0 ? area / areaTotal * 100 : 0, num: _numeroEtapaPrincipal(q.nome) };
     });
     var dEtapa = p ? dadosP.find(function(x) { return x.p.id === p.id; }) : null;
     var regsPeriodo = (obra.diario || []).filter(function(d) { return d.data && d.data >= per.ini && d.data <= per.fim && (!p || _registroDaEtapa(obra, d, p)); });
@@ -9665,7 +9725,7 @@
     var kW = (CW - 12) / 3, kH = 27;
     var conclP = dadosP.filter(function(x) { return x.st === 'concluida'; }).length;
     var kpis = [
-      ['% GERAL DA OBRA', pctGeral + '%', modo === 'area' ? 'pesado pela área (m²)' : modo === 'dias' ? 'pesado pela duração' : 'média das etapas'],
+      ['% GERAL DA OBRA', pctGeral + '%', pesoManual ? 'pesado pelo peso de cada etapa' : modo === 'area' ? 'pesado pela área (m²)' : modo === 'dias' ? 'pesado pela duração' : 'média das etapas'],
       ['ÁREA TOTAL', areaTotal > 0 ? _fmtM2(areaTotal) : '—', areaTotal > 0 ? (dadosP.reduce(function(s, x) { return s + _ambientesDe(x.p).length; }, 0) + ' ambientes') : 'sem ambientes cadastrados'],
       dEtapa ? ['ESTA ETAPA', dEtapa.pct + '%', (dEtapa.area > 0 ? _fmtM2(dEtapa.area) + ' · ' : '') + _statusLabel(dEtapa.st).toLowerCase()]
              : hier ? ['ETAPAS CONCLUÍDAS', conclP + ' de ' + dadosP.length, dadosP.length + ' etapa' + (dadosP.length !== 1 ? 's' : '') + ' principa' + (dadosP.length !== 1 ? 'is' : 'l')]
@@ -9691,13 +9751,13 @@
       cor(ROXO); fonte('bold', 9); doc.text('RESUMO DAS ETAPAS', ML, yc); yc += 3;
       var colsCapa = [{ t: 'ETAPA', w: 66 }, { t: 'PERÍODO', w: 40 }, { t: 'ÁREA', w: 26, al: 'right' }, { t: '% DA OBRA', w: 22, al: 'right' }, { t: '% CONCLUÍDO', w: 26, al: 'right' }];
       var linhasCapa = dadosP.map(function(x) {
-        return [x.p.nome, periodoP(x.p), x.area > 0 ? _fmtM2(x.area) : '—', x.area > 0 && areaTotal > 0 ? _fmtPct1(x.peso) : '—', x.pct + '%'];
+        return [x.p.nome, periodoP(x.p), x.area > 0 ? _fmtM2(x.area) : '—', pesoManual ? _fmtPeso(x.peso) : x.area > 0 && areaTotal > 0 ? _fmtPct1(x.peso) : '—', x.pct + '%'];
       });
       var estilosCapa = dadosP.map(function(x) { return dEtapa && x.p.id === dEtapa.p.id ? { fundo: [238, 228, 247], negrito: true, cor: ROXO } : {}; });
-      linhasCapa.push(['Total da obra', '', areaTotal > 0 ? _fmtM2(areaTotal) : '—', areaTotal > 0 ? '100%' : '—', pctGeral + '%']);
+      linhasCapa.push(['Total da obra', '', areaTotal > 0 ? _fmtM2(areaTotal) : '—', pesoManual ? _fmtPeso(somaPesos) : areaTotal > 0 ? '100%' : '—', pctGeral + '%']);
       estilosCapa.push({ negrito: true, fundo: [244, 240, 249] });
       yc = tabela(yc, colsCapa, linhasCapa, { estilos: estilosCapa, tam: 8 });
-      if (modo !== 'area') yc = nota(yc, 'Sem a metragem (m²) de todas as etapas, o % geral é a média das sub-etapas ponderada pela duração (dias).');
+      if (modo !== 'area' && !pesoManual) yc = nota(yc, 'Sem a metragem (m²) de todas as etapas, o % geral é a média das sub-etapas ponderada pela duração (dias).');
     }
     if (doc.getNumberOfPages() === 1 && yc + 26 <= BASE) {
       yc += 3;
@@ -9734,17 +9794,27 @@
     fundo([226, 218, 238]); doc.rect(ML, y, CW, 5, 'F');
     if (pctGeral > 0) { fundo(ROXO); doc.rect(ML, y, CW * Math.min(100, pctGeral) / 100, 5, 'F'); }
     y += 9;
-    if (hier && modo === 'area') {
+    if (hier && (modo === 'area' || pesoManual)) {
       var colsAnd = [{ t: 'ETAPA', w: 72 }, { t: 'ÁREA', w: 26, al: 'right' }, { t: 'PESO NA OBRA', w: 26, al: 'right' }, { t: '% CONCLUÍDO', w: 26, al: 'right' }, { t: 'CONTRIBUI', w: 30, al: 'right' }];
-      var linhasAnd = dadosP.map(function(x) { return [x.p.nome, _fmtM2(x.area), _fmtPct1(x.peso), x.pct + '%', _fmtPct1(x.pct * x.peso / 100)]; });
+      var linhasAnd = dadosP.map(function(x) {
+        return pesoManual ? [x.p.nome, x.area > 0 ? _fmtM2(x.area) : '—', _fmtPeso(x.peso), x.pct + '%', _fmtPeso(x.pct * x.peso / 100)]
+                          : [x.p.nome, _fmtM2(x.area), _fmtPct1(x.peso), x.pct + '%', _fmtPct1(x.pct * x.peso / 100)];
+      });
       var estilosAnd = dadosP.map(function(x) { return dEtapa && x.p.id === dEtapa.p.id ? { fundo: [238, 228, 247], negrito: true, cor: ROXO } : {}; });
-      linhasAnd.push(['Obra inteira', _fmtM2(areaTotal), '100%', '', pctGeral + '%']);
+      linhasAnd.push(pesoManual ? ['Obra inteira', areaTotal > 0 ? _fmtM2(areaTotal) : '—', _fmtPeso(somaPesos), '', pctGeral + '%'] : ['Obra inteira', _fmtM2(areaTotal), '100%', '', pctGeral + '%']);
       estilosAnd.push({ negrito: true, fundo: [244, 240, 249], cor: ROXO });
       y = tabela(y, colsAnd, linhasAnd, { estilos: estilosAnd });
-      var ex = dadosP.find(function(x) { return x.pct > 0; }) || dadosP[0];
-      y = nota(y, 'Como é calculado: cada etapa principal pesa pela sua área (m²). O % geral é a soma de "% concluído × peso na obra"'
-        + (ex ? ' (ex.: ' + _txtPDF(ex.p.nome.split(/\s+[–-]\s+/)[0]) + ': ' + ex.pct + '% × ' + _fmtPct1(ex.peso) + ' = ' + _fmtPct1(ex.pct * ex.peso / 100) + ')' : '')
-        + '. O % de cada etapa é a média das suas sub-etapas ponderada pela duração (dias).');
+      if (pesoManual) {
+        // O exemplo usa a primeira etapa da obra, com os números dela
+        var ex1 = dadosP[0];
+        y = nota(y, 'Como é calculado: cada etapa principal tem um peso na obra, definido pela AS. O % geral é a soma de "% concluído × peso na obra"'
+          + ' (ex.: ' + _txtPDF(ex1.p.nome.split(/\s+[–-]\s+/)[0]) + ': ' + ex1.pct + '% × ' + _fmtPeso(ex1.peso) + ' = ' + _fmtPeso(ex1.pct * ex1.peso / 100) + ').');
+      } else {
+        var ex = dadosP.find(function(x) { return x.pct > 0; }) || dadosP[0];
+        y = nota(y, 'Como é calculado: cada etapa principal pesa pela sua área (m²). O % geral é a soma de "% concluído × peso na obra"'
+          + (ex ? ' (ex.: ' + _txtPDF(ex.p.nome.split(/\s+[–-]\s+/)[0]) + ': ' + ex.pct + '% × ' + _fmtPct1(ex.peso) + ' = ' + _fmtPct1(ex.pct * ex.peso / 100) + ')' : '')
+          + '. O % de cada etapa é a média das suas sub-etapas ponderada pela duração (dias).');
+      }
     } else if (hier) {
       y = nota(y, 'Percentuais ponderados pela duração (em dias) de cada sub-etapa. Cadastre os ambientes (m²) de todas as etapas para o % geral ser pesado pela área.');
       dadosP.forEach(function(x) {
@@ -10245,7 +10315,7 @@
       checkPage(8);
       doc.setTextColor(80, 80, 80); doc.setFontSize(9); doc.setFont('helvetica', 'normal');
       var modoSaude = _modoPctGeral(obra);
-      doc.text(modoSaude === 'area' ? 'Andamento geral (ponderado pela área em m² de cada etapa):' : _temHierarquia(obra) ? 'Andamento geral (ponderado pela duração das sub-etapas):' : 'Andamento geral (média das etapas):', ML + 2, y);
+      doc.text(modoSaude === 'peso' ? 'Andamento geral (ponderado pelo peso de cada etapa):' : modoSaude === 'area' ? 'Andamento geral (ponderado pela área em m² de cada etapa):' : _temHierarquia(obra) ? 'Andamento geral (ponderado pela duração das sub-etapas):' : 'Andamento geral (média das etapas):', ML + 2, y);
       doc.setFont('helvetica', 'bold'); doc.setTextColor(115, 1, 140);
       doc.text(andGeral + '%', PW - MR - 2, y, { align: 'right' });
       y += 8;
