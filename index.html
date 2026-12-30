@@ -385,11 +385,13 @@
     position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
     background: rgba(25, 25, 25, 0.92); color: #fff;
     font-size: 13px; font-weight: 500; padding: 10px 22px;
-    border-radius: 100px; z-index: 9999;
+    border-radius: 22px; z-index: 9999;
     box-shadow: 0 4px 20px rgba(0,0,0,0.3);
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
     animation: toastIn 0.22s var(--ease) both;
-    white-space: nowrap; pointer-events: none;
+    /* uma linha só quando cabe; aviso comprido quebra em vez de sair da tela */
+    box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px);
+    text-align: center; line-height: 1.35; pointer-events: none;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
 
@@ -785,6 +787,7 @@
   /* Ambientes (m²) e pendências de cada etapa principal */
   .crono-principal-area { font-weight:700; color:var(--ink-2); }
   .crono-pend-chip { font-size:11px; font-weight:700; color:var(--amber); }
+  .crono-rep-chip { font-size:11px; font-weight:700; color:var(--red); }
   .crono-box { border:1px solid rgba(115,1,140,0.12); border-radius:12px; padding:10px 12px; margin:10px 0 2px; background:rgba(115,1,140,0.025); }
   .crono-box-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
   .crono-box-titulo { font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--purple); }
@@ -961,6 +964,7 @@
     _migrarCronogramaEmEtapasPrincipais(lista);
     _migrarMetragemAmbientes(lista);
     _backupAntesDaEdicaoPelaIA(lista);
+    _recuperarBackupAnterior(lista);
     return lista;
   }
 
@@ -1088,9 +1092,26 @@
   function _fazerBackupObra(o, motivo) {
     var agora = new Date().toISOString();
     var copia = JSON.parse(JSON.stringify(o));
-    if (copia.backupObra) delete copia.backupObra.dados;   // não guarda um backup dentro do outro
+    // não guarda um backup dentro do outro
+    if (copia.backupObra) delete copia.backupObra.dados;
+    (Array.isArray(copia.backupsAnteriores) ? copia.backupsAnteriores : []).forEach(function(b) { if (b) delete b.dados; });
     var id = 'backup_obra_' + String(o.id || 'obra').replace(/[^A-Za-z0-9_-]/g, '_') + '_' + agora.replace(/\D/g, '').slice(0, 14);
     var bk = { id: id, criadoEm: agora, motivo: motivo, obraId: o.id, obraNome: o.nome, obra: copia };
+    // O backup que já existia continua valendo: a obra guarda onde ele está. Se ele só estava neste aparelho,
+    // a cópia dele muda de nome antes, para o backup novo não ficar por cima.
+    var ant = o.backupObra;
+    if (ant && ant.id && ant.id !== id) {
+      ant.aparelho = '';
+      if (!ant.nuvem) {
+        try {
+          var chaveAnt = _backupObraKey(o.id) + '__' + ant.id;
+          var noAparelho = localStorage.getItem(_backupObraKey(o.id));
+          if (noAparelho && (JSON.parse(noAparelho) || {}).id === ant.id) localStorage.setItem(chaveAnt, noAparelho);
+          if (localStorage.getItem(chaveAnt)) ant.aparelho = chaveAnt;
+        } catch (e) {}
+      }
+      o.backupsAnteriores = [ant].concat(Array.isArray(o.backupsAnteriores) ? o.backupsAnteriores : []);
+    }
     try { localStorage.setItem(_backupObraKey(o.id), JSON.stringify(bk)); } catch (e) {}
     if (!Array.isArray(window.__backupsObraParaNuvem)) window.__backupsObraParaNuvem = [];
     window.__backupsObraParaNuvem.push(bk);
@@ -1170,6 +1191,22 @@
       if (!feitoAgora) _fazerBackupObra(o, 'Obra como estava antes de a IA poder alterar e excluir sub-etapas');
       o.backupEdicaoIAEm = new Date().toISOString();
       window.__backupEdicaoIAAgora = true;
+    });
+  }
+
+  // Quem já abriu a versão anterior desta ganhou o backup novo, mas a obra deixou de apontar para o backup que
+  // existia antes (ele continua na nuvem). A cópia deste aparelho sabe qual era: ele volta a constar na obra.
+  function _recuperarBackupAnterior(obras) {
+    (obras || []).forEach(function(o) {
+      var bo = o && o.backupObra;
+      if (!bo || !bo.id || Array.isArray(o.backupsAnteriores)) return;
+      try {
+        var ls = JSON.parse(localStorage.getItem(_backupObraKey(o.id)) || 'null');
+        var ant = ls && ls.id === bo.id && ls.obra && ls.obra.backupObra;
+        if (!ant || !ant.id || ant.id === bo.id || !ant.nuvem || ant.nuvem === 'dentro da obra') return;
+        o.backupsAnteriores = [{ id: ant.id, criadoEm: ant.criadoEm || '', motivo: ant.motivo || '', aparelho: '', nuvem: ant.nuvem }];
+        window.__backupEdicaoIAAgora = true;
+      } catch (e) {}
     });
   }
 
@@ -6931,6 +6968,8 @@
     var dias = (p.dataInicio && p.dataFim) ? _duracaoDias(p.dataInicio, p.dataFim) : 0;
     var area = _areaPrincipal(p);
     var nPend = _pendenciasDe(p).length;
+    var copias = _copiasDaPrincipal(obra, p);
+    var nRep = _gruposRepetidas(obra, copias.map(function(q) { return q.id; })).reduce(function(s, g) { return s + g.saem.length; }, copias.length - 1);
     var html = '<div class="crono-principal' + (aberta ? ' aberta' : '') + '" id="crono-p-' + p.id + '" data-principal-id="' + escapeHtml(p.id) + '">';
     html += '<div class="crono-principal-head" role="button" tabindex="0" aria-expanded="' + aberta + '" onclick="toggleCronoPrincipal(\'' + p.id + '\')">';
     html += '<div class="crono-principal-top"><div class="crono-principal-nome">' + escapeHtml(p.nome) + '</div>';
@@ -6940,6 +6979,7 @@
     if (area > 0) html += '<span class="crono-principal-area">' + _fmtM2(area) + '</span>';
     html += '<span>' + subs.length + ' sub-etapa' + (subs.length !== 1 ? 's' : '') + '</span>';
     if (nPend) html += '<span class="crono-pend-chip">' + nPend + ' pendência' + (nPend !== 1 ? 's' : '') + '</span>';
+    if (nRep) html += '<span class="crono-rep-chip">' + nRep + ' repetida' + (nRep !== 1 ? 's' : '') + '</span>';
     html += '<span class="crono-indicador ' + ind.cls + '">' + ind.label + '</span>';
     html += '<span class="crono-principal-chevron">▼</span>';
     html += '</div>';
@@ -6951,8 +6991,6 @@
     html += '<button class="btn-mini" onclick="novaSubEtapaEm(\'' + p.id + '\')">+ Sub-etapa</button>';
     html += '<button class="btn-mini" onclick="abrirModalPrincipal(\'' + p.id + '\')">Editar</button>';
     html += '<button class="btn-mini danger" onclick="removerPrincipal(\'' + p.id + '\')">Excluir</button>';
-    var copias = _copiasDaPrincipal(obra, p);
-    var nRep = _gruposRepetidas(obra, copias.map(function(q) { return q.id; })).reduce(function(s, g) { return s + g.saem.length; }, copias.length - 1);
     html += '<button class="btn-mini btn-repetidas' + (nRep ? ' tem' : '') + '" onclick="abrirLimparRepetidas(\'' + p.id + '\')">Limpar repetidas' + (nRep ? ' (' + nRep + ')' : '') + '</button>';
     html += '</div>';
     html += _renderCronoAmbientesBox(obra, p);
@@ -7269,6 +7307,15 @@
       html += '<span style="color:var(--ink-3);">' + ondeBk + '</span>';
       html += '</div>';
       html += '<button class="btn-secondary" onclick="baixarBackupObra()">Baixar backup da obra (.json)</button>';
+      // Backups feitos antes deste continuam guardados
+      var anteriores = (Array.isArray(obra.backupsAnteriores) ? obra.backupsAnteriores : []).filter(function(b) { return b && b.id; });
+      if (anteriores.length) {
+        html += '<div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-top:16px;">' + (anteriores.length === 1 ? 'Backup anterior (continua guardado)' : 'Backups anteriores (continuam guardados)') + '</div>';
+        anteriores.forEach(function(b) {
+          html += '<div style="font-size:12px;color:var(--ink-3);line-height:1.45;margin-top:8px;">' + escapeHtml(_dataHoraBR(b.criadoEm)) + ' · ' + escapeHtml(b.motivo || 'Cópia completa da obra') + '</div>';
+          html += '<button class="btn-secondary" style="margin-top:6px;" onclick="baixarBackupObra(\'' + escapeHtml(b.id) + '\')">Baixar este backup (.json)</button>';
+        });
+      }
       html += '</div>';
     }
     html += '</div>'; // col form
@@ -7629,14 +7676,16 @@
   }
 
   // Backup completo da obra: pega de dentro da obra, deste aparelho ou da nuvem (nessa ordem).
-  async function baixarBackupObra() {
+  // id (opcional): um dos backups anteriores; sem id, o mais recente.
+  async function baixarBackupObra(id) {
     var obra = getObra(obraAtualId);
     var bo = obra && obra.backupObra;
+    if (obra && id && (!bo || bo.id !== id)) bo = (Array.isArray(obra.backupsAnteriores) ? obra.backupsAnteriores : []).find(function(b) { return b && b.id === id; }) || null;
     if (!bo || !bo.id) { alert('Não há backup desta obra.'); return; }
     var bk = null;
     if (bo.dados) bk = { id: bo.id, criadoEm: bo.criadoEm, motivo: bo.motivo, obraId: obra.id, obraNome: obra.nome, obra: bo.dados };
     if (!bk) {
-      try { var ls = JSON.parse(localStorage.getItem(_backupObraKey(obra.id)) || 'null'); if (ls && ls.id === bo.id && ls.obra) bk = ls; } catch (e) {}
+      try { var ls = JSON.parse(localStorage.getItem(bo.aparelho || _backupObraKey(obra.id)) || 'null'); if (ls && ls.id === bo.id && ls.obra) bk = ls; } catch (e) {}
     }
     if (!bk && bo.nuvem && bo.nuvem !== 'dentro da obra' && usuarioAtual && window._fbdb) {
       try { var snap = await _comTempoLimite(_docDados(bo.nuvem).get(), 15000); if (snap.exists) bk = snap.data(); } catch (e) { console.warn('Backup da obra (nuvem):', e); }
